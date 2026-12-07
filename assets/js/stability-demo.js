@@ -31,7 +31,9 @@
 
   function tipDirection(r) {
     if (r.m > 0.01) return "none";
-    if (Math.abs(r.normal.x) > 0.75) return r.normal.x > 0 ? "forward" : "backward";
+    // 0.6, not 0.75: the Burger rests on a single rear caster, so tipping backward
+    // pivots over a diagonal wheel–caster edge (normal ≈ ±0.70 in x)
+    if (Math.abs(r.normal.x) > 0.6) return r.normal.x > 0 ? "forward" : "backward";
     return r.normal.y > 0 ? "left" : "right";
   }
 
@@ -53,7 +55,7 @@
       W: { r: k.W.x, z: k.W.y },
       T: { r: k.W.x, z: k.W.y - A.L3 },
     };
-    const a = (p.pan * Math.PI) / 180;
+    const a = (((A.mountYaw || 0) + p.pan) * Math.PI) / 180; // arm direction in the robot frame
     const at = (r, z) => ({ x: A.mountX + r * Math.cos(a), y: r * Math.sin(a), z });
     const mid = (P, Q) => at((P.r + Q.r) / 2, (P.z + Q.z) / 2);
     const parts = [
@@ -103,7 +105,10 @@
   };
 
   /* ---------- top-down ---------- */
-  const topView = { x0: -0.14, x1: 0.36, y0: -0.27, y1: 0.27 };
+  const topView = { x0: -0.5, x1: 0.12, y0: -0.31, y1: 0.31 };
+  // mount bracket between the body and the arm base, on whichever side the arm is
+  const bracket = () => (A.mountX < R.body.xMin ? [A.mountX - 0.02, R.body.xMin] : [R.body.xMax, A.mountX + 0.02]);
+  const armDir = () => Math.cos((((A.mountYaw || 0) + state.pan) * Math.PI) / 180);
   function drawTop(ctx, w, h) {
     const { s, X, Y } = fit(w, h, topView);
     ctx.clearRect(0, 0, w, h);
@@ -115,7 +120,13 @@
     ctx.fillRect(X(b.xMin), Y(b.yHalf), (b.xMax - b.xMin) * s, 2 * b.yHalf * s);
     ctx.strokeRect(X(b.xMin), Y(b.yHalf), (b.xMax - b.xMin) * s, 2 * b.yHalf * s);
     ctx.fillStyle = "#2a303c";
-    ctx.fillRect(X(b.xMax), Y(0.025), (A.mountX + 0.02 - b.xMax) * s, 0.05 * s);
+    const [k0, k1] = bracket();
+    ctx.fillRect(X(k0), Y(0.025), (k1 - k0) * s, 0.05 * s);
+    if (state.caster) {
+      const p0 = Math.min(R.addedCaster.x, b.xMin), p1 = Math.max(R.addedCaster.x, b.xMax);
+      ctx.fillStyle = "rgba(58,214,255,0.12)";
+      ctx.fillRect(X(R.addedCaster.x < 0 ? p0 - 0.01 : b.xMax), Y(0.045), (R.addedCaster.x < 0 ? b.xMin - p0 + 0.01 : p1 - b.xMax + 0.01) * s, 0.09 * s);
+    }
 
     // support polygon + tipping edge
     ctx.beginPath();
@@ -150,7 +161,7 @@
   }
 
   /* ---------- side view (x forward, z up) ---------- */
-  const sideView = { x0: -0.16, x1: 0.37, y0: -0.05, y1: 0.42 };
+  const sideView = { x0: -0.52, x1: 0.13, y0: -0.05, y1: 0.42 };
   let lean = 0, leanTarget = 0, leanPivot = 0, leanRaf = 0;
 
   function sideLeanTarget(r) {
@@ -159,8 +170,8 @@
     const pivot = r.tip === "forward" ? Math.max(...xs) : Math.min(...xs);
     let angle = Math.min(14, 6 + 1.5 * Math.abs(r.m) * 100) * (Math.PI / 180);
     // whatever is ahead of the pivot touches the floor first and props the robot up
-    const proj = Math.cos((state.pan * Math.PI) / 180);
-    const low = [{ x: A.mountX + r.arm.T.r * proj, z: r.arm.T.z - (state.payload > 0 ? 0.01 : 0) }, { x: R.body.xMax, z: 0.01 }];
+    const proj = armDir();
+    const low = [{ x: A.mountX + r.arm.T.r * proj, z: r.arm.T.z - (state.payload > 0 ? 0.01 : 0) }, { x: r.tip === "forward" ? R.body.xMax : R.body.xMin, z: 0.01 }];
     for (const q of low) {
       const dx = (q.x - pivot) * (r.tip === "forward" ? 1 : -1);
       if (dx > 0.005) angle = Math.min(angle, Math.atan2(Math.max(q.z, 0.002), dx));
@@ -198,16 +209,18 @@
     ctx.beginPath(); ctx.arc(X(R.caster.x), Y(0.008), 0.008 * s, 0, Math.PI * 2); ctx.stroke();
     if (state.caster) {
       ctx.strokeStyle = C.cyan; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(X(b.xMax), Y(0.03)); ctx.lineTo(X(R.addedCaster.x), Y(0.03)); ctx.lineTo(X(R.addedCaster.x), Y(0.016)); ctx.stroke();
+      const edge = R.addedCaster.x < 0 ? b.xMin : b.xMax;
+      ctx.beginPath(); ctx.moveTo(X(edge), Y(0.03)); ctx.lineTo(X(R.addedCaster.x), Y(0.03)); ctx.lineTo(X(R.addedCaster.x), Y(0.016)); ctx.stroke();
       ctx.beginPath(); ctx.arc(X(R.addedCaster.x), Y(0.008), 0.008 * s, 0, Math.PI * 2); ctx.stroke();
     }
     // mount + arm base
     ctx.fillStyle = "#2a303c";
-    ctx.fillRect(X(b.xMax), Y(0.072), (A.mountX + 0.02 - b.xMax) * s, 0.012 * s);
+    const [k0, k1] = bracket();
+    ctx.fillRect(X(k0), Y(0.072), (k1 - k0) * s, 0.012 * s);
     ctx.fillRect(X(A.mountX - 0.02), Y(A.shoulderZ), 0.04 * s, (A.shoulderZ - 0.05) * s);
 
     // arm (foreshortened by the pan angle)
-    const proj = Math.cos((state.pan * Math.PI) / 180);
+    const proj = armDir();
     const P = (k) => ({ x: X(A.mountX + r.arm[k].r * proj), y: Y(r.arm[k].z) });
     const S = P("S"), E = P("E"), W = P("W"), T = P("T");
     ctx.lineCap = "round";
@@ -313,7 +326,7 @@
     ctx.fillStyle = statusColor(res); ctx.fill(); ctx.strokeStyle = "#0c0e12"; ctx.lineWidth = 2; ctx.stroke();
 
     // legend
-    const lg = [["with front caster", C.accent], ["without", "#9aa3b2"]];
+    const lg = [["with caster platform", C.accent], ["without", "#9aa3b2"]];
     ctx.textAlign = "left";
     let lx = w - pad.r - 230;
     lg.forEach(([label, color]) => {

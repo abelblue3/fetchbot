@@ -23,7 +23,7 @@
         <h1>Results</h1>
         <p class="lede">Does it work? Every trial we ran, where it succeeded, and where and why it failed.</p>
         <nav class="toc" aria-label="On this page">
-          <a href="#demo">Demo</a><a href="#synced">Robot's-eye view</a><a href="#trials">Trials</a><a href="#videos">More videos</a><a href="#failures">Failure modes</a><a href="#accuracy">Accuracy</a>
+          <a href="#demo">Demo</a><a href="#trials">Trials</a><a href="#videos">More videos</a><a href="#failures">Failure modes</a><a href="#accuracy">Accuracy</a>
         </nav>
       </div>
     </header>
@@ -34,21 +34,9 @@
         <div class="section-head reveal">
           <span class="eyebrow">Demo</span>
           <h2>End-to-end run</h2>
-          <p><span class="todo">One-sentence summary of what the video shows: start pose, object, time</span></p>
+          <p>The full mission with no human input: search, detect, back in, grasp, verify, deliver, return home. <span class="todo">One sentence: start pose, where the plushie was, total time</span></p>
         </div>
         <div class="reveal" data-media="demoMain"></div>
-      </div>
-    </section>
-
-    <!-- ================= SYNCED ================= -->
-    <section id="synced">
-      <div class="container">
-        <div class="section-head reveal">
-          <span class="eyebrow">Robot's-eye view</span>
-          <h2>One run, three perspectives</h2>
-          <p>The outside view, what the camera and detector see, and what Nav2 is planning in RViz, all on one timeline. Jump to any stage of the state machine.</p>
-        </div>
-        <div class="reveal" id="synced-player"></div>
       </div>
     </section>
 
@@ -97,7 +85,7 @@
           <div class="reveal" data-media="demoStartPoses"></div>
           <div class="reveal" data-media="demoPerception"></div>
           <div class="reveal" data-media="demoRviz"></div>
-          <div class="reveal" data-media="demoShort"></div>
+          <div class="reveal" data-media="demoGrasp"></div>
         </div>
       </div>
     </section>
@@ -113,21 +101,21 @@
         <div class="grid-3">
           <article class="card reveal">
             <div data-media="failDetect"></div>
-            <h4 style="margin-top:18px">Missed detection</h4>
-            <p><strong>Cause:</strong> <span class="todo">e.g. glare, object at frame edge</span></p>
-            <p><strong>Fix:</strong> <span class="todo">what we changed</span></p>
+            <h4 style="margin-top:18px">Missed or wrong detection</h4>
+            <p><strong>Cause:</strong> auto white balance shifted the plushie's color between scenes, and the first thresholds caught only about half of the pale yellow.</p>
+            <p><strong>Fix:</strong> white balance locked at 2800 K, HSV range retuned on measured S/V values. <span class="todo">add a clip, and anything else we saw</span></p>
           </article>
           <article class="card reveal">
             <div data-media="failNav"></div>
-            <h4 style="margin-top:18px">Stopped out of reach</h4>
-            <p><strong>Cause:</strong> <span class="todo">e.g. goal tolerance, localization drift</span></p>
-            <p><strong>Fix:</strong> <span class="todo">e.g. added the ALIGN state</span></p>
+            <h4 style="margin-top:18px">Circling the goal / parking off</h4>
+            <p><strong>Cause:</strong> below about 0.1 m goal tolerance, Nav2's DWB controller circles the goal on the Burger, and a loose tolerance leaves the arm out of reach.</p>
+            <p><strong>Fix:</strong> a loose staging goal, then Nav2 Spin + BackUp to the exact standoff. <span class="todo">add a clip</span></p>
           </article>
           <article class="card reveal">
             <div data-media="failGrasp"></div>
             <h4 style="margin-top:18px">Missed grasp</h4>
-            <p><strong>Cause:</strong> <span class="todo">e.g. position error, gripper pushed the object</span></p>
-            <p><strong>Fix:</strong> <span class="todo">what we changed</span></p>
+            <p><strong>Cause:</strong> <span class="todo">what we saw: position error, jaws pushing the plushie, or a squashed plushie fooling the gripper-angle check</span></p>
+            <p><strong>Fix:</strong> <span class="todo">what we changed (re-look from the scan pose after parking, threshold tuning, …)</span></p>
           </article>
         </div>
       </div>
@@ -163,7 +151,6 @@
   <script src="assets/js/media.js"></script>
   <script src="assets/js/trials.js"></script>
   <script src="assets/js/site.js"></script>
-  <script src="assets/js/synced-video.js"></script>
   <script src="assets/js/results-map.js"></script>
 </body>
 </html>

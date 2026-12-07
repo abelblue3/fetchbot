@@ -6,12 +6,18 @@ document.documentElement.classList.add("js");
 const SITE = {
   name: "FetchBot", // TODO: final project name
   course: "EECS C106A / 206A · Fall 2026",
-  repo: "https://github.com/abelblue3/fetchbot",
+  // The robot's code (ROS 2 workspace). mobile_manipulation lives on abel_branch.
+  repo: "https://github.com/pitothepi/eecs-206-final-project-ws/tree/abel_branch",
+  repoBlob: "https://github.com/pitothepi/eecs-206-final-project-ws/blob/abel_branch/",
+  visionRepo: "https://github.com/gloli3/autonomous_mobile_manipulation/tree/yolo-world-detector",
+  visionBlob: "https://github.com/gloli3/autonomous_mobile_manipulation/blob/yolo-world-detector/",
+  upstreamArm: "https://github.com/legalaspro/so101-ros-physical-ai",
+  websiteRepo: "https://github.com/abelblue3/fetchbot",
   slides: "materials.html#presentation",
   team: ["Abel Cisneros", "Charles (Chase) Ballentine", "Gloria Li", "Corey Won"],
 };
 
-// Order here = order in the nav and the prev/next pager.
+// Order here = order in the nav and the prev/next pager: the 7 sections the course report requires.
 const PAGES = [
   { href: "index.html", label: "Home" },
   { href: "design.html", label: "Design" },
@@ -19,9 +25,10 @@ const PAGES = [
   { href: "results.html", label: "Results" },
   { href: "conclusion.html", label: "Conclusion" },
   { href: "team.html", label: "Team" },
-  { href: "log.html", label: "Build Log" },
   { href: "materials.html", label: "Materials" },
 ];
+// Sub-pages that aren't in the nav: they highlight their parent and link back to it.
+const SUBPAGES = { "simulation.html": "implementation.html" };
 
 const LIBS = {
   katexCss: "https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css",
@@ -45,7 +52,9 @@ function currentPage() {
 
 /* ---------- nav + footer ---------- */
 function renderChrome() {
-  const here = currentPage();
+  const page = currentPage();
+  const parent = SUBPAGES[page];
+  const here = parent || page;
   const nav = document.getElementById("site-nav");
   if (nav) {
     nav.className = "site-nav";
@@ -80,7 +89,8 @@ function renderChrome() {
         </div>
         <ul class="footer-links">
           ${PAGES.map((p) => `<li><a href="${p.href}">${p.label}</a></li>`).join("")}
-          <li><a href="${SITE.repo}">GitHub ↗</a></li>
+          <li><a href="${SITE.repo}">Robot code ↗</a></li>
+          <li><a href="${SITE.websiteRepo}">Website source ↗</a></li>
           <li><a href="#top">Back to top ↑</a></li>
         </ul>
       </div>`;
@@ -89,19 +99,31 @@ function renderChrome() {
   // prev / next pager
   const pager = document.getElementById("pager");
   if (pager) {
-    const i = PAGES.findIndex((p) => p.href === here);
-    const prev = PAGES[i - 1];
-    const next = PAGES[i + 1];
     pager.className = "pager";
-    pager.innerHTML =
-      (prev ? `<a class="prev" href="${prev.href}"><small>← Previous</small><span>${prev.label}</span></a>` : "") +
-      (next ? `<a class="next" href="${next.href}"><small>Next →</small><span>${next.label}</span></a>` : "");
+    if (parent) {
+      const p = PAGES.find((x) => x.href === parent);
+      pager.innerHTML = `<a class="prev" href="${p.href}"><small>← Back to</small><span>${p.label}</span></a>`;
+    } else {
+      const i = PAGES.findIndex((p) => p.href === here);
+      const prev = PAGES[i - 1];
+      const next = PAGES[i + 1];
+      pager.innerHTML =
+        (prev ? `<a class="prev" href="${prev.href}"><small>← Previous</small><span>${prev.label}</span></a>` : "") +
+        (next ? `<a class="next" href="${next.href}"><small>Next →</small><span>${next.label}</span></a>` : "");
+    }
   }
 
   document.querySelectorAll("[data-site]").forEach((el) => {
     const key = el.dataset.site;
     if (el.tagName === "A") el.href = SITE[key];
     else el.textContent = SITE[key];
+  });
+
+  // <a data-code="mobile_manipulation/…"> → file on GitHub (workspace repo);
+  // <a data-code="vision:block_perception/…"> → file in the vision repo
+  document.querySelectorAll("a[data-code]").forEach((a) => {
+    const spec = a.dataset.code;
+    a.href = spec.startsWith("vision:") ? SITE.visionBlob + spec.slice(7) : SITE.repoBlob + spec;
   });
 }
 
@@ -187,28 +209,6 @@ function initReveal() {
   );
   els.forEach((el) => io.observe(el));
 }
-
-Site.countUp = function (el, value, decimals = 0) {
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const fmt = (v) => v.toFixed(decimals);
-  if (reduce || !("IntersectionObserver" in window)) {
-    el.textContent = fmt(value);
-    return;
-  }
-  el.textContent = fmt(0);
-  const io = new IntersectionObserver((entries) => {
-    if (!entries[0].isIntersecting) return;
-    io.disconnect();
-    const t0 = performance.now();
-    const step = (now) => {
-      const k = Math.min(1, (now - t0) / 1200);
-      el.textContent = fmt(value * (1 - Math.pow(1 - k, 3)));
-      if (k < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  });
-  io.observe(el);
-};
 
 /* ---------- copy buttons on code blocks ---------- */
 function initCopy() {
@@ -327,7 +327,7 @@ Site.slider = function (id, onInput, fmt = (v) => v) {
   return input;
 };
 
-/* ---------- trial statistics (used by home stats + results page) ---------- */
+/* ---------- trial statistics (results page) ---------- */
 Site.trialStats = function (trials = window.TRIALS || []) {
   const n = trials.length;
   const stages = ["detect", "nav", "grasp", "deliver"];
@@ -343,42 +343,6 @@ Site.trialStats = function (trials = window.TRIALS || []) {
   };
 };
 
-function initHomeStats() {
-  const box = document.getElementById("home-stats");
-  if (!box || !window.TRIALS) return;
-  const s = Site.trialStats();
-  const set = (key, v, d = 0) => {
-    const el = box.querySelector(`[data-stat="${key}"]`);
-    if (el) Site.countUp(el, v, d);
-  };
-  set("success", s.successRate);
-  set("trials", s.n);
-  set("time", s.avgTime);
-  set("grasp", s.passed.nav ? (100 * s.passed.grasp) / s.passed.nav : 0);
-  if (s.isSample) document.getElementById("home-stats-sample").hidden = false;
-}
-
-/* ---------- build-log progress bar ---------- */
-function initLogProgress() {
-  const bar = document.getElementById("log-progress");
-  if (!bar) return;
-  const entries = [...document.querySelectorAll(".log-entry")];
-  const count = (s) => entries.filter((e) => e.dataset.status === s).length;
-  const n = entries.length || 1;
-  const done = count("done"), doing = count("in-progress");
-  bar.querySelector(".progress-done").style.width = `${(100 * done) / n}%`;
-  bar.querySelector(".progress-doing").style.width = `${(100 * doing) / n}%`;
-  bar.querySelector(".progress-meta").innerHTML =
-    `<span>${done} done</span><span>${doing} in progress</span><span>${n - done - doing} planned</span>`;
-  entries.forEach((e) => {
-    const chip = e.querySelector(".chip[data-status-chip]");
-    if (chip) {
-      chip.textContent = e.dataset.status.replace("-", " ");
-      chip.classList.add(e.dataset.status);
-    }
-  });
-}
-
 /* ---------- 3D model: the TODO overlay stays until the .glb actually loads ---------- */
 function initModelViewer() {
   document.querySelectorAll(".model-wrap").forEach((wrap) => {
@@ -393,7 +357,5 @@ renderMedia();
 initTabs();
 initReveal();
 initCopy();
-initHomeStats();
-initLogProgress();
 initModelViewer();
 initLibs();

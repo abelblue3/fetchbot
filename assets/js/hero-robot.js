@@ -1,9 +1,12 @@
 /* Interactive hero robot (home page).
-   Same art and coordinates as assets/img/robot-hero.svg (viewBox 520×440, y down).
+   Same art and coordinates as assets/img/robot-hero.svg (viewBox 520×440, y down), which is
+   generated from this file's final intro frame. The TurtleBot faces right; the SO-101 is on
+   its back (left), on a caster platform, with a camera on the wrist.
    Drag the elbow/wrist knobs (joint angles), the gripper (inverse kinematics) or the
-   TurtleBot body (drive). Lower the gripper onto the cube to pick it up; set it on the
+   TurtleBot body (drive). Lower the gripper onto the plushie to pick it up; set it on the
    floor to let go. On the first visit per tab, a ~2.6 s intro plays in sync with the
-   headline: drive in → "See it." → "Grab it." → "Bring it back."
+   headline: back in → "See it." → "Grab it." → "Bring it back."
+   (Internally the target keeps its first name, "cube".)
 
    window.HeroModel holds the pure geometry/rules (unit-testable in Node);
    the DOM controller below only runs in a browser. */
@@ -105,7 +108,7 @@
 
   host.innerHTML = `
   <svg class="hero-svg" viewBox="0 0 520 440" fill="none" font-family="JetBrains Mono, ui-monospace, monospace" role="group"
-       aria-label="Interactive robot: a TurtleBot3 with an SO-101 arm next to a cube. Drag the joints, the gripper or the base.">
+       aria-label="Interactive robot: a TurtleBot3 with an SO-101 arm on its back, next to a yellow plushie. Drag the joints, the gripper or the base.">
     <defs>
       <linearGradient id="hr-gv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8ff2e"/><stop offset="1" stop-color="#3ad6ff"/></linearGradient>
       <linearGradient id="hr-up" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3ad6ff"/><stop offset="1" stop-color="#c8ff2e"/></linearGradient>
@@ -114,14 +117,21 @@
     <line x1="10" y1="400" x2="510" y2="400" stroke="#353c4a" stroke-width="2"/>
     <g stroke="#262b36" stroke-width="1.5">${hatch}</g>
 
+    <!-- wrist-camera view cone: follows the wrist (set in render) -->
+    <g data-ref="fov" pointer-events="none">
+      <path data-ref="fovFill" fill="#3ad6ff" fill-opacity="0.05"/>
+      <path data-ref="fovEdge" stroke="#3ad6ff" stroke-opacity="0.45" stroke-dasharray="4 6"/>
+    </g>
+
     <g data-ref="base">
-      <g data-ref="fov" pointer-events="none">
-        <path d="M232 170 L40 400 L210 400 Z" fill="#3ad6ff" fill-opacity="0.05"/>
-        <path d="M232 170 L40 400 M232 170 L210 400" stroke="#3ad6ff" stroke-opacity="0.45" stroke-dasharray="4 6"/>
-      </g>
       <g class="handle" data-handle="base" tabindex="0" role="button" aria-label="TurtleBot base. Drag it, or use the left and right arrow keys, to drive.">
-        <rect class="hit" x="236" y="196" width="172" height="206" rx="8" fill="transparent"/>
-        <g stroke="#8790a0" stroke-width="2">
+        <rect class="hit" x="180" y="196" width="228" height="206" rx="8" fill="transparent"/>
+        <!-- caster platform under the back-mounted arm -->
+        <rect x="180" y="352" width="66" height="9" rx="2" fill="#14171e" stroke="#8790a0" stroke-width="2"/>
+        <circle cx="194" cy="392" r="8" stroke="#8790a0" stroke-width="2"/>
+        <line x1="194" y1="361" x2="194" y2="384" stroke="#8790a0" stroke-width="2"/>
+        <!-- TurtleBot3 Burger, mirrored so it faces right: the arm side (left) is its back -->
+        <g transform="translate(640 0) scale(-1 1)" stroke="#8790a0" stroke-width="2">
           <rect x="240" y="352" width="160" height="9" rx="2" fill="#14171e"/>
           <rect x="240" y="292" width="160" height="9" rx="2" fill="#14171e"/>
           <rect x="240" y="232" width="160" height="9" rx="2" fill="#14171e"/>
@@ -138,15 +148,12 @@
           <circle cx="384" cy="392" r="8"/>
         </g>
       </g>
-      <line x1="246" y1="232" x2="246" y2="176" stroke="#8790a0" stroke-width="2"/>
-      <rect x="226" y="160" width="34" height="20" rx="4" fill="#1b1f28" stroke="#3ad6ff" stroke-width="2"/>
-      <circle cx="234" cy="170" r="5" fill="#3ad6ff"/>
       <rect x="200" y="296" width="44" height="10" fill="#262b36"/>
       <rect x="186" y="290" width="36" height="58" rx="5" fill="#14171e" stroke="url(#hr-gv)" stroke-width="2.5"/>
       <g font-size="11" fill="#8790a0" pointer-events="none">
-        <text x="300" y="150">LiDAR</text><line x1="318" y1="156" x2="322" y2="198" stroke="#353c4a"/>
-        <text x="190" y="128">camera</text><line x1="214" y1="134" x2="236" y2="158" stroke="#353c4a"/>
+        <text x="300" y="150">LiDAR</text><line x1="318" y1="156" x2="316" y2="198" stroke="#353c4a"/>
         <text x="410" y="300">TurtleBot3</text><line x1="408" y1="296" x2="392" y2="296" stroke="#353c4a"/>
+        <text x="420" y="390">front →</text>
       </g>
     </g>
 
@@ -154,7 +161,11 @@
     <rect data-ref="link2" x="-6.5" y="-6.5" height="13" rx="6.5" fill="url(#hr-down)" pointer-events="none"/>
     <line data-ref="palm" stroke="#c8ff2e" stroke-width="7" stroke-linecap="round" pointer-events="none"/>
     <path data-ref="fingers" stroke="#c8ff2e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>
-    <g class="handle" data-handle="gripper" tabindex="0" role="button" aria-label="Gripper. Drag it, or use the arrow keys, to move the arm. Lower it onto the cube to grab it; press Enter to let go on the floor.">
+    <g data-ref="wristCam" pointer-events="none">
+      <rect x="0" y="-6" width="16" height="12" rx="3" fill="#1b1f28" stroke="#3ad6ff" stroke-width="2"/>
+      <circle cx="8" cy="0" r="3" fill="#3ad6ff"/>
+    </g>
+    <g class="handle" data-handle="gripper" tabindex="0" role="button" aria-label="Gripper. Drag it, or use the arrow keys, to move the arm. Lower it onto the plushie to grab it; press Enter to let go on the floor.">
       <rect class="hit" data-ref="gripHit" width="52" height="${L3 - 6}" rx="10" fill="transparent"/>
     </g>
     <circle data-ref="kS" r="9" ${knob} pointer-events="none"/>
@@ -165,19 +176,26 @@
       <circle data-ref="hitW" r="20" fill="transparent"/><circle class="knob" data-ref="kW" r="8" ${knob}/>
     </g>
 
-    <rect data-ref="cube" width="${CUBE.w}" height="${CUBE.h}" rx="3" fill="#ff5c5c" fill-opacity="0.85" pointer-events="none"/>
+    <!-- the target: a yellow plushie, drawn in a ${CUBE.w}×${CUBE.h} box -->
+    <g data-ref="cube" pointer-events="none">
+      <circle cx="7" cy="8" r="5.5" fill="#e8d16a"/><circle cx="25" cy="8" r="5.5" fill="#e8d16a"/>
+      <ellipse cx="16" cy="17" rx="16" ry="11" fill="#f2df7a"/>
+      <circle cx="11.5" cy="16" r="1.7" fill="#3a3420"/><circle cx="20.5" cy="16" r="1.7" fill="#3a3420"/>
+      <path d="M13.5 20.5 Q16 22.5 18.5 20.5" stroke="#3a3420" stroke-width="1.3" stroke-linecap="round"/>
+    </g>
     <g data-ref="det" class="hero-det" pointer-events="none">
       <rect data-ref="detBox" width="56" height="48" stroke="#c8ff2e" stroke-width="1.5" stroke-dasharray="5 4"/>
-      <rect data-ref="detTag" width="70" height="16" fill="#c8ff2e"/>
-      <text data-ref="detText" font-size="10" fill="#0a0b0e" font-weight="700">object 0.94</text>
+      <rect data-ref="detTag" width="48" height="16" fill="#c8ff2e"/>
+      <text data-ref="detText" font-size="10" fill="#0a0b0e" font-weight="700">target</text>
     </g>
     <circle data-ref="reach" class="hero-reach" stroke="#c8ff2e" stroke-dasharray="3 6" stroke-opacity="0.5" pointer-events="none"/>
     <g data-ref="armTag" class="hero-armtag" font-size="11" fill="#8790a0" pointer-events="none">
       <text data-ref="armLabel">SO-101 arm</text><line data-ref="armLead" stroke="#353c4a"/>
+      <text data-ref="camLabel">wrist camera</text>
     </g>
   </svg>
   <div class="hero-robot-ui">
-    <span>Drag the joints, gripper or base. Lower the gripper onto the cube to pick it up.</span>
+    <span>Drag the joints, gripper or base. Lower the gripper onto the plushie to pick it up.</span>
     <button type="button" class="hero-replay">↻ Replay</button>
   </div>`;
 
@@ -199,8 +217,17 @@
     return cube.state === "held" ? { x: P.T.x, bottom: P.T.y + CUBE.h - GRIP.held } : { x: cube.x, bottom: FLOOR };
   }
 
-  function inFov(p, bx) {
-    const a = { x: 232 + bx, y: 170 }, b = { x: 40 + bx, y: 400 }, c = { x: 210 + bx, y: 400 };
+  // The wrist camera rides on the gripper and looks down past the jaws (toward −x, the
+  // side the target is on), so its view cone is recomputed from the wrist every frame.
+  const CAM_OFF = { x: 14, y: 26 }; // lens, relative to the wrist joint
+  const CAM_EDGES = [-38 * D2R, 18 * D2R]; // cone edges, measured from straight down
+  function fovTriangle(P) {
+    const a = { x: P.W.x + CAM_OFF.x, y: P.W.y + CAM_OFF.y };
+    const at = (ang) => ({ x: a.x + (FLOOR - a.y) * Math.tan(ang), y: FLOOR });
+    return [a, at(CAM_EDGES[0]), at(CAM_EDGES[1])];
+  }
+
+  function inFov(p, [a, b, c]) {
     const s = (p1, p2, p3) => (p1.x - p3.x) * (p2.y - p3.y) - (p2.x - p3.x) * (p1.y - p3.y);
     const d1 = s(p, a, b), d2 = s(p, b, c), d3 = s(p, c, a);
     return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
@@ -213,8 +240,14 @@
   function render() {
     const P = points(cur);
     set(ref.base, { transform: `translate(${cur.baseX.toFixed(2)} 0)` });
-    set(ref.wheel, { transform: `rotate(${(wheel / D2R).toFixed(2)} 300 368)` });
+    // the body group is mirrored, so a local rotation shows up reversed on screen
+    set(ref.wheel, { transform: `rotate(${(-wheel / D2R).toFixed(2)} 300 368)` });
+    const tri = fovTriangle(P);
+    const [fa, fb, fc] = tri;
+    set(ref.fovFill, { d: `M${fa.x.toFixed(1)} ${fa.y.toFixed(1)} L${fb.x.toFixed(1)} ${fb.y} L${fc.x.toFixed(1)} ${fc.y} Z` });
+    set(ref.fovEdge, { d: `M${fa.x.toFixed(1)} ${fa.y.toFixed(1)} L${fb.x.toFixed(1)} ${fb.y} M${fa.x.toFixed(1)} ${fa.y.toFixed(1)} L${fc.x.toFixed(1)} ${fc.y}` });
     ref.fov.style.opacity = fov;
+    set(ref.wristCam, { transform: `translate(${(P.W.x + 6).toFixed(2)} ${(P.W.y + 26).toFixed(2)})` });
     link(ref.link1, P.S, cur.t1, L1);
     link(ref.link2, P.E, cur.t1 + cur.t2, L2);
     const fy = P.W.y + PALM;
@@ -225,17 +258,18 @@
     for (const [k, p] of [["kE", P.E], ["hitE", P.E], ["kW", P.W], ["hitW", P.W]]) set(ref[k], { cx: p.x, cy: p.y });
 
     const cb = cubeAt(P);
-    set(ref.cube, { x: cb.x - CUBE.w / 2, y: cb.bottom - CUBE.h });
+    set(ref.cube, { transform: `translate(${(cb.x - CUBE.w / 2).toFixed(2)} ${(cb.bottom - CUBE.h).toFixed(2)})` });
     set(ref.detBox, { x: cb.x - 28, y: cb.bottom - 40 });
     set(ref.detTag, { x: cb.x - 28, y: cb.bottom - 57 });
     set(ref.detText, { x: cb.x - 24, y: cb.bottom - 45 });
-    ref.det.style.opacity = detAllowed && fov > 0.5 && inFov({ x: cb.x, y: cb.bottom - CUBE.h / 2 }, cur.baseX) ? 1 : 0;
+    ref.det.style.opacity = detAllowed && fov > 0.5 && inFov({ x: cb.x, y: cb.bottom - CUBE.h / 2 }, tri) ? 1 : 0;
 
     set(ref.reach, { cx: P.S.x, cy: P.S.y, r: L1 + L2 });
     ref.reach.style.opacity = drag && drag.type === "gripper" ? 1 : 0;
     ref.armTag.style.opacity = armTag ? 1 : 0;
     set(ref.armLabel, { x: P.E.x + 22, y: P.E.y - 46 });
     set(ref.armLead, { x1: P.E.x + 22, y1: P.E.y - 40, x2: P.E.x + 12, y2: P.E.y - 14 });
+    set(ref.camLabel, { x: P.W.x + 28, y: P.W.y + 30 });
   }
 
   function kick() { if (!raf) raf = requestAnimationFrame(frame); }
@@ -315,7 +349,8 @@
 
   function tryPose(cand) {
     if (graspable(cand, cube)) {
-      const held = { ...cube, state: "held", lifted: false };
+      // remember where it was grabbed: "lifted" means raised clearly above that height
+      const held = { ...cube, state: "held", lifted: false, grabY: points(cand).T.y };
       if (valid(cand, held)) {
         tgt = cand;
         cube = held;
@@ -327,7 +362,7 @@
     tgt = cand;
     const T = points(tgt).T;
     // a grabbed cube only counts as "set down" after it has been lifted off the floor once
-    if (cube.state === "held" && !cube.lifted && T.y + CUBE.h - GRIP.held < FLOOR - 10) cube = { ...cube, lifted: true };
+    if (cube.state === "held" && !cube.lifted && T.y < cube.grabY - 12) cube = { ...cube, lifted: true };
     // after a release the fingers must clear the cube's top before they can grab it again
     if (cube.state === "floor" && !cube.armed && T.y < FLOOR - CUBE.h - 4) cube = { ...cube, armed: true };
   }

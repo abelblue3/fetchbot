@@ -1,5 +1,7 @@
-/* Pixel → floor point. Click a pixel in the (simulated) camera image; the pixel's
-   ray is rotated into the robot frame and intersected with the floor plane z = 0. */
+/* Pixel → target position, the way block_pose_node does it. Click a pixel in the
+   (simulated) wrist-camera image; the pixel's ray is rotated into the robot frame and
+   intersected with the plane z = h/2 through the target's center. Intrinsics are the
+   wrist camera's calibration (robot-params.js); lens distortion is left out here. */
 (function () {
   const side = document.getElementById("cam-side");
   const img = document.getElementById("cam-image");
@@ -12,10 +14,10 @@
   };
   const rad = (d) => (d * Math.PI) / 180;
   const W = cam.width, H = cam.height;
-  const fx = W / 2 / Math.tan(rad(cam.hfov) / 2);
-  const fy = H / 2 / Math.tan(rad(cam.vfov) / 2);
-  const cx = W / 2, cy = H / 2;
-  let pix = { u: cx + 40, v: cy + 90 };
+  const { fx, fy, cx, cy } = cam;
+  const vfov = (2 * Math.atan(H / 2 / fy) * 180) / Math.PI;
+  const planeZ = R.objectHeight / 2; // block_pose_node: plane through the target's center
+  let pix = { u: cx + 40, v: cy + 70 };
 
   function axes() {
     const p = rad(cam.tilt);
@@ -27,13 +29,14 @@
     };
   }
 
-  // pixel → floor point in robot frame (or null if the ray never hits the floor)
+  // pixel → point on the plane z = planeZ, in the robot frame (null if the ray never reaches it)
   function pixelToFloor(u, v) {
     const { xc, yc, zc, O } = axes();
     const xn = (u - cx) / fx, yn = (v - cy) / fy;
     const d = [0, 1, 2].map((i) => xn * xc[i] + yn * yc[i] + zc[i]);
     if (d[2] >= -1e-6) return null;
-    const t = -O[2] / d[2];
+    const t = (planeZ - O[2]) / d[2];
+    if (t <= 0) return null;
     return { x: O[0] + t * d[0], y: O[1] + t * d[1], dir: d };
   }
 
@@ -48,7 +51,7 @@
   }
 
   /* ---- side view ---- */
-  const sv = { xMin: -0.15, xMax: 1.95, zMin: -0.05, zMax: 0.65 };
+  const sv = { xMin: -0.15, xMax: 1.65, zMin: -0.05, zMax: 0.55 };
   function drawSide(ctx, w, h) {
     const s = Math.min(w / (sv.xMax - sv.xMin), h / (sv.zMax - sv.zMin));
     const X = (x) => (x - sv.xMin) * s, Y = (z) => (sv.zMax - z) * s;
@@ -62,14 +65,19 @@
     ctx.strokeStyle = C.strong; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(0, Y(0)); ctx.lineTo(w, Y(0)); ctx.stroke();
 
-    // robot + mast
-    ctx.fillStyle = C.surface;
-    ctx.fillRect(X(R.body.xMin), Y(R.body.height), (R.body.xMax - R.body.xMin) * s, R.body.height * s);
-    ctx.strokeStyle = C.strong; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(X(cam.x), Y(R.body.height)); ctx.lineTo(X(cam.x), Y(cam.z)); ctx.stroke();
+    // plane through the target's center (where block_pose_node intersects the ray)
+    ctx.setLineDash([4, 5]); ctx.strokeStyle = "rgba(200,255,46,0.35)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, Y(planeZ)); ctx.lineTo(w, Y(planeZ)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = C.muted; ctx.fillText("plane z = h/2", X(sv.xMax) - 86, Y(planeZ) - 5);
+
+    // wrist + gripper (the camera rides on the arm)
+    ctx.strokeStyle = "#d9dde5"; ctx.lineWidth = 6; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(X(cam.x - 0.12), Y(cam.z + 0.09)); ctx.lineTo(X(cam.x - 0.02), Y(cam.z + 0.02)); ctx.stroke();
+    ctx.strokeStyle = C.accent; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(X(cam.x - 0.02), Y(cam.z + 0.02)); ctx.lineTo(X(cam.x + 0.03), Y(cam.z - 0.05)); ctx.stroke();
 
     const O = { x: cam.x, z: cam.z };
-    const p = rad(cam.tilt), hv = rad(cam.vfov) / 2;
+    const p = rad(cam.tilt), hv = rad(vfov) / 2;
     // FOV wedge
     const edge = (ang) => {
       const dx = Math.cos(ang), dz = -Math.sin(ang);
@@ -89,11 +97,14 @@
     const hit = pixelToFloor(pix.u, pix.v);
     ctx.strokeStyle = hit ? C.accent : C.bad; ctx.lineWidth = 2;
     if (hit) {
-      ctx.beginPath(); ctx.moveTo(X(O.x), Y(O.z)); ctx.lineTo(X(hit.x), Y(0)); ctx.stroke();
-      ctx.beginPath(); ctx.arc(X(hit.x), Y(0), 6, 0, Math.PI * 2); ctx.fillStyle = C.accent; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(X(O.x), Y(O.z)); ctx.lineTo(X(hit.x), Y(planeZ)); ctx.stroke();
+      // the target: a plushie sitting on the floor, centered on the plane
+      ctx.beginPath(); ctx.ellipse(X(hit.x), Y(planeZ), R.objectHeight * 0.55 * s, (R.objectHeight / 2) * s, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(242,223,122,0.85)"; ctx.fill();
+      ctx.beginPath(); ctx.arc(X(hit.x), Y(planeZ), 4, 0, Math.PI * 2); ctx.fillStyle = C.accent; ctx.fill();
     }
     ctx.beginPath(); ctx.arc(X(O.x), Y(O.z), 6, 0, Math.PI * 2); ctx.fillStyle = C.cyan; ctx.fill();
-    ctx.fillStyle = C.muted; ctx.fillText("side view", 8, 14);
+    ctx.fillStyle = C.muted; ctx.fillText("side view · wrist camera in the scan pose", 8, 14);
   }
 
   /* ---- image plane ---- */
@@ -161,17 +172,17 @@
   const status = document.getElementById("cam-status");
   function readout(hit) {
     if (!hit) {
-      status.innerHTML = '<span class="status-pill bad">Above horizon: no floor hit</span>';
+      status.innerHTML = '<span class="status-pill bad">Ray never reaches the target plane</span>';
       out.innerHTML = `<dt>pixel</dt><dd>${Math.round(pix.u)}, ${Math.round(pix.v)}</dd>`;
       return;
     }
     const next = pixelToFloor(pix.u, pix.v - 1);
     const sens = next ? Math.hypot(next.x - hit.x, next.y - hit.y) * 100 : NaN;
-    status.innerHTML = '<span class="status-pill good">Floor point found</span>';
+    status.innerHTML = '<span class="status-pill good">Target located</span>';
     const rows = [
       ["pixel (u, v)", `${Math.round(pix.u)}, ${Math.round(pix.v)}`],
-      ["X forward", `${hit.x.toFixed(3)} m`],
-      ["Y left", `${hit.y.toFixed(3)} m`],
+      ["ahead of camera", `${hit.x.toFixed(3)} m`],
+      ["to the side", `${hit.y.toFixed(3)} m`],
       ["range", `${Math.hypot(hit.x, hit.y).toFixed(2)} m`],
       ["1 px error ≈", `${sens.toFixed(1)} cm`],
     ];

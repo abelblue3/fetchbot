@@ -32,30 +32,49 @@
         <div class="grid-2">
           <article class="card team-card reveal" id="abel">
             <div class="avatar">AC</div>
-            <div><h3>Abel Cisneros</h3><span class="role"><span class="todo">role</span> · 4th-year EECS</span></div>
+            <div><h3>Abel Cisneros</h3><span class="role">Mission pipeline &amp; navigation · 4th-year EECS</span></div>
             <p>Abel is a 4th-year EECS student with experience in software engineering. Abel loves to exploit food apps and play video games, and is currently exploring the hardware side of computers.</p>
-            <ul><li><span class="todo">contribution</span></li><li><span class="todo">contribution</span></li></ul>
+            <ul>
+              <li>Built the <code>mobile_manipulation</code> package: the mission state machine, Nav2 parking (standoff) math and client, the SO-101 arm planner, and the unit tests</li>
+              <li>Reworked the TurtleBot behavior to follow the course labs' Nav2/MoveIt patterns</li>
+              <li>Built this website</li>
+              <li><span class="todo">confirm / add</span></li>
+            </ul>
             <a class="contact" href="mailto:acisneros0030@berkeley.edu">acisneros0030@berkeley.edu</a>
           </article>
           <article class="card team-card reveal" id="chase">
             <div class="avatar">CB</div>
-            <div><h3>Charles (Chase) Ballentine</h3><span class="role"><span class="todo">role</span> · EECS graduate student</span></div>
+            <div><h3>Charles (Chase) Ballentine</h3><span class="role">Arm stack, camera &amp; integration · EECS graduate student</span></div>
             <p>Chase is an EECS graduate student with a few years of industry experience in UAS autonomy, interested in learning approaches to robotics, particularly hierarchical VLA models. Chase provided the SO-101 arm.</p>
-            <ul><li><span class="todo">contribution</span></li><li><span class="todo">contribution</span></li></ul>
+            <ul>
+              <li>Set up the ROS 2 workspace and the SO-101 arm stack with our calibration (ros2_control, Feetech driver)</li>
+              <li>Built the wrist-camera pipeline: gscam, intrinsic calibration, locked white balance, 640×360 @ 10 fps</li>
+              <li>Turned vision into a ROS node publishing a TF, fixed the camera pose and TF tree, tuned HSV for the plushie</li>
+              <li>Moved the arm to the back: LiDAR filter, staging + Spin + BackUp approach, loose drop-off tolerance</li>
+              <li><span class="todo">confirm / add</span></li>
+            </ul>
             <a class="contact" href="mailto:charles_ballentine@berkeley.edu">charles_ballentine@berkeley.edu</a>
           </article>
           <article class="card team-card reveal" id="gloria">
             <div class="avatar">GL</div>
-            <div><h3>Gloria Li</h3><span class="role"><span class="todo">role</span> · 4th-year CS</span></div>
+            <div><h3>Gloria Li</h3><span class="role">Perception · 4th-year CS</span></div>
             <p>Gloria is a 4th-year computer science student. Most of Gloria's experience is on the software side, and Gloria is currently very interested in, and learning about, robotics.</p>
-            <ul><li><span class="todo">contribution</span></li><li><span class="todo">contribution</span></li></ul>
+            <ul>
+              <li>Wrote the block-pose estimation node: HSV detection, pixel ray, floor-plane intersection</li>
+              <li>Built the webcam color-threshold tuning tool and the arm-camera test procedure</li>
+              <li>Added the YOLO-World open-vocabulary detector and its lab distractor classes</li>
+              <li><span class="todo">confirm / add</span></li>
+            </ul>
             <a class="contact" href="mailto:gloria.li@berkeley.edu">gloria.li@berkeley.edu</a>
           </article>
           <article class="card team-card reveal" id="corey">
             <div class="avatar">CW</div>
-            <div><h3>Corey Won</h3><span class="role"><span class="todo">role</span> · ME graduate student</span></div>
+            <div><h3>Corey Won</h3><span class="role">Hardware &amp; CAD <span class="todo">confirm</span> · ME graduate student</span></div>
             <p>Corey is an ME graduate student who runs a small business selling electromechanical products, with experience in CAD, PCB design and 3D printing, and a particular interest in robotics and autonomous systems.</p>
-            <ul><li><span class="todo">contribution</span></li><li><span class="todo">contribution</span></li></ul>
+            <ul>
+              <li><span class="todo">Hardware work isn't in git: the arm mount / caster platform design and build, CAD, printing?</span></li>
+              <li><span class="todo">confirm / add</span></li>
+            </ul>
             <a class="contact" href="mailto:corey_won@berkeley.edu">corey_won@berkeley.edu</a>
           </article>
         </div>
@@ -68,19 +87,20 @@
         <div class="section-head reveal">
           <span class="eyebrow">Who did what</span>
           <h2>Contributions</h2>
-          <p><span class="lead" style="color:var(--accent)">●</span> lead &nbsp; <span style="color:var(--text-2)">○</span> contributed. <span class="todo">Fill in each cell as ● / ○ / –</span></p>
+          <p><span style="color:var(--accent)">●</span> lead &nbsp; <span style="color:var(--text-2)">○</span> contributed &nbsp; ? unknown. Pre-filled from the git history (commits through Dec 6) and the proposal. <span class="todo">Each person: confirm your row</span></p>
         </div>
         <div class="table-wrap reveal">
           <table class="matrix">
             <thead><tr><th>Area</th><th>Abel</th><th>Chase</th><th>Gloria</th><th>Corey</th></tr></thead>
             <tbody>
-              <tr><td>Arm build &amp; mount CAD</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
-              <tr><td>Perception &amp; calibration</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
-              <tr><td>Navigation (Nav2, mapping)</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
-              <tr><td>MoveIt &amp; arm control</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
-              <tr><td>Mission FSM &amp; integration</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
-              <tr><td>Testing &amp; data collection</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
-              <tr><td>Website, video &amp; slides</td><td>–</td><td>–</td><td>–</td><td>–</td></tr>
+              <tr><td>Arm mount &amp; caster platform (CAD, build)</td><td>?</td><td>○</td><td>?</td><td>?</td></tr>
+              <tr><td>SO-101 stack, calibration &amp; bringup</td><td>–</td><td class="lead">●</td><td>–</td><td>?</td></tr>
+              <tr><td>Wrist camera &amp; calibration</td><td>–</td><td class="lead">●</td><td>–</td><td>?</td></tr>
+              <tr><td>Vision (HSV node, tuning, YOLO-World)</td><td>–</td><td class="help">○</td><td class="lead">●</td><td>–</td></tr>
+              <tr><td>Mission state machine, parking, arm planner</td><td class="lead">●</td><td class="help">○</td><td>–</td><td>–</td></tr>
+              <tr><td>Back-mount integration (Spin/BackUp, LiDAR filter)</td><td class="help">○</td><td class="lead">●</td><td>–</td><td>–</td></tr>
+              <tr><td>Testing &amp; data collection</td><td>?</td><td>?</td><td>?</td><td>?</td></tr>
+              <tr><td>Website, video &amp; slides</td><td class="lead">●</td><td>?</td><td>?</td><td>?</td></tr>
             </tbody>
           </table>
         </div>

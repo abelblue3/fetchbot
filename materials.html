@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Materials · FetchBot</title>
-  <meta name="description" content="Code, presentation slides, CAD files and references for FetchBot.">
+  <meta name="description" content="FetchBot code repositories, run commands, launch files and URDFs, CAD, component data sheets, slides and references.">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,12 +18,12 @@
   <main id="main">
     <header class="page-hero">
       <div class="container">
-        <span class="page-num" aria-hidden="true">08</span>
-        <span class="eyebrow">08 · Additional materials</span>
+        <span class="page-num" aria-hidden="true">07</span>
+        <span class="eyebrow">07 · Additional materials</span>
         <h1>Materials</h1>
-        <p class="lede">Everything you need to dig in or rebuild FetchBot: code, slides, CAD and references.</p>
+        <p class="lede">Everything you need to dig in or rebuild FetchBot: code, launch files and URDFs, CAD, data sheets, slides and references.</p>
         <nav class="toc" aria-label="On this page">
-          <a href="#code">Code</a><a href="#presentation">Presentation</a><a href="#cad">CAD</a><a href="#quickstart">Quickstart</a><a href="#references">References</a><a href="#cite">Cite</a>
+          <a href="#code">Code</a><a href="#quickstart">Run it</a><a href="#cad">CAD</a><a href="#datasheets">Data sheets</a><a href="#presentation">Presentation</a><a href="#references">References</a>
         </nav>
       </div>
     </header>
@@ -31,11 +31,106 @@
     <!-- ================= CODE ================= -->
     <section id="code">
       <div class="container">
-        <div class="grid-3">
-          <a class="card card-link reveal" data-site="repo" href="#"><span class="eyebrow">Code</span><h3>GitHub repository</h3><p>ROS 2 workspace: perception, mission, MoveIt config and launch files.</p><span class="arrow">Open ↗</span></a>
-          <a class="card card-link reveal" href="#presentation"><span class="eyebrow">Slides</span><h3>Final presentation</h3><p>The deck from our final presentation, embedded below.</p><span class="arrow">View ↓</span></a>
-          <a class="card card-link reveal" href="#cad"><span class="eyebrow">Hardware</span><h3>CAD files</h3><p>STL files for printing the mount, and STEP files for editing.</p><span class="arrow">Download ↓</span></a>
+        <div class="section-head reveal">
+          <span class="eyebrow">Code</span>
+          <h2>Repositories</h2>
+          <p>Our code, launch files and URDF configuration. <code>main</code> carries the arm bringup and camera work; <code>abel_branch</code> adds the <code>mobile_manipulation</code> pipeline. <span class="todo">update once abel_branch is merged into main</span></p>
         </div>
+        <div class="grid-2">
+          <a class="card card-link reveal" data-site="repo" href="#"><span class="eyebrow">ROS 2 workspace</span><h3>eecs-206-final-project-ws</h3><p>Mission pipeline (<code>mobile_manipulation</code>): state machine, Nav2 parking, arm planner, launch files, tests. Also the vendored SO-101 stack with our calibration and camera pipeline.</p><span class="arrow">Open ↗</span></a>
+          <a class="card card-link reveal" data-site="visionRepo" href="#"><span class="eyebrow">Perception</span><h3>autonomous_mobile_manipulation</h3><p><code>block_perception</code>: the HSV block-pose node, the YOLO-World node, configs, the HSV tuning tool and the camera test procedure.</p><span class="arrow">Open ↗</span></a>
+          <a class="card card-link reveal" data-site="upstreamArm" href="#"><span class="eyebrow">Upstream</span><h3>so101-ros-physical-ai</h3><p>The SO-101 ROS 2 stack we built on: bringup, ros2_control, MoveIt config, description.</p><span class="arrow">Open ↗</span></a>
+          <a class="card card-link reveal" data-site="websiteRepo" href="#"><span class="eyebrow">This site</span><h3>fetchbot (website)</h3><p>Source for this website: plain HTML/CSS/JS, the interactive widgets, and the 3D arm model.</p><span class="arrow">Open ↗</span></a>
+        </div>
+        <div class="subsection table-wrap reveal"><table>
+          <thead><tr><th>Key file</th><th>What it is</th></tr></thead>
+          <tbody>
+            <tr><td><a data-code="mobile_manipulation/launch/mission.launch.py" href="#"><code>mission.launch.py</code></a> · <a data-code="mobile_manipulation/launch/robot_bringup.launch.py" href="#"><code>robot_bringup.launch.py</code></a></td><td>Laptop and Pi launch files</td></tr>
+            <tr><td><a data-code="mobile_manipulation/config/pipeline.yaml" href="#"><code>pipeline.yaml</code></a></td><td>Every tunable value of the mission and the arm planner</td></tr>
+            <tr><td><a data-code="mobile_manipulation/mobile_manipulation/state_machine.py" href="#"><code>state_machine.py</code></a> · <a data-code="mobile_manipulation/mobile_manipulation/geometry.py" href="#"><code>geometry.py</code></a></td><td>Mission logic and the parking/grasp math</td></tr>
+            <tr><td><a data-code="so101-ros-physical-ai/so101_bringup/launch/follower_split.launch.py" href="#"><code>follower_split.launch.py</code></a></td><td>Arm bringup with the wrist-camera frame in the URDF</td></tr>
+            <tr><td><a data-code="so101-ros-physical-ai/so101_description" href="#"><code>so101_description/</code></a></td><td>SO-101 URDF + meshes (also <a href="simulation.html">in 3D here</a>)</td></tr>
+            <tr><td><a data-code="mobile_manipulation/README.md" href="#"><code>mobile_manipulation/README.md</code></a></td><td>Pipeline docs and the tuning table</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- ================= QUICKSTART ================= -->
+    <section id="quickstart">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Reproduce it</span>
+          <h2>Run it</h2>
+          <p>The team's run sheet (<a data-code="magic_words.txt" href="#"><code>magic_words.txt</code></a>), on ROS 2 Humble. Both machines: same <code>ROS_DOMAIN_ID</code>, <code>export TURTLEBOT3_MODEL=burger</code>, clocks synced.</p>
+        </div>
+        <div class="code-block reveal">
+          <div class="code-head"><span>bash</span></div>
+<pre><code class="language-bash"># Build (colcon workspace; the repo is src/)
+source /opt/ros/humble/setup.bash
+colcon build && source install/setup.bash
+
+# One-time map (laptop, while driving with teleop)
+ros2 launch turtlebot3_cartographer cartographer.launch.py
+ros2 run turtlebot3_teleop teleop_keyboard
+ros2 run nav2_map_server map_saver_cli -f ~/maps/lab_map
+
+# 1. Raspberry Pi: TurtleBot3 base (motors, LiDAR, odom)
+ros2 launch turtlebot3_bringup robot.launch.py
+# 2. Raspberry Pi: SO-101 arm + wrist camera + arm mount TF (arm on the back by default)
+ros2 launch mobile_manipulation robot_bringup.launch.py
+# 3. Laptop: Nav2 + vision + move_group + arm planner + state machine + RViz
+ros2 launch mobile_manipulation mission.launch.py map:=$HOME/maps/lab_map.yaml
+# 4. Laptop: click "2D Pose Estimate" in RViz, then
+ros2 service call /state_machine/start std_srvs/srv/Trigger
+ros2 topic echo /state_machine/state           # watch
+ros2 service call /state_machine/cancel std_srvs/srv/Trigger   # stop
+
+# No hardware at all: Gazebo + mock arm + fake target
+ros2 launch turtlebot3_gazebo turtlebot3_world.launch.py
+ros2 launch mobile_manipulation dry_run.launch.py</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CAD ================= -->
+    <section id="cad">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">CAD</span>
+          <h2>Hardware models</h2>
+          <p>Put our own files in <code>assets/cad/</code> and update the links. GitHub's limit is 100 MB per file.</p>
+        </div>
+        <div class="table-wrap reveal"><table>
+          <thead><tr><th>Part</th><th>Format</th><th>Notes</th><th>Download</th></tr></thead>
+          <tbody>
+            <tr><td>Arm mount + caster platform (ours)</td><td>STL · STEP</td><td><span class="todo">material, how it attaches, print settings</span></td><td><span class="todo">assets/cad/…</span></td></tr>
+            <tr><td>Wrist camera mount (ours?)</td><td>STL · STEP</td><td><span class="todo">if we designed one</span></td><td><span class="todo">assets/cad/…</span></td></tr>
+            <tr><td>SO-101 arm (TheRobotStudio)</td><td>STEP · STL · URDF</td><td>Open source, Apache-2.0</td><td><a href="https://github.com/TheRobotStudio/SO-ARM100/tree/main/STEP/SO101">STEP ↗</a> · <a href="https://github.com/TheRobotStudio/SO-ARM100/tree/main/Simulation/SO101">URDF ↗</a></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- ================= DATASHEETS ================= -->
+    <section id="datasheets">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Components</span>
+          <h2>Data sheets &amp; manuals</h2>
+        </div>
+        <div class="table-wrap reveal"><table>
+          <thead><tr><th>Component</th><th>Used for</th><th>Reference</th></tr></thead>
+          <tbody>
+            <tr><td>TurtleBot3 Burger</td><td>Mobile base</td><td><a href="https://emanual.robotis.com/docs/en/platform/turtlebot3/features/">ROBOTIS e-Manual: specifications ↗</a></td></tr>
+            <tr><td>LDS-01 / LDS-02 LiDAR</td><td>Mapping, AMCL, obstacles</td><td><a href="https://emanual.robotis.com/docs/en/platform/turtlebot3/appendix_lds_01/">LDS-01 ↗</a> · <a href="https://emanual.robotis.com/docs/en/platform/turtlebot3/appendix_lds_02/">LDS-02 ↗</a> <span class="todo">which one</span></td></tr>
+            <tr><td>OpenCR 1.0</td><td>Motor control, IMU</td><td><a href="https://emanual.robotis.com/docs/en/parts/controller/opencr10/">ROBOTIS e-Manual ↗</a></td></tr>
+            <tr><td>Raspberry Pi <span class="todo">model</span></td><td>Onboard computer</td><td><a href="https://www.raspberrypi.com/documentation/computers/raspberry-pi.html">Raspberry Pi docs ↗</a></td></tr>
+            <tr><td>SO-101 arm</td><td>Manipulator</td><td><a href="https://huggingface.co/docs/lerobot/so101">LeRobot SO-101 guide ↗</a> · <a href="https://github.com/TheRobotStudio/SO-ARM100">SO-ARM100 ↗</a></td></tr>
+            <tr><td>Feetech STS3215 servo</td><td>Arm joints (6×)</td><td><span class="todo">link to the STS3215 data sheet from the vendor</span></td></tr>
+            <tr><td>130° UVC wrist camera</td><td>Perception</td><td><span class="todo">model + data sheet</span></td></tr>
+          </tbody>
+        </table></div>
       </div>
     </section>
 
@@ -44,7 +139,7 @@
       <div class="container">
         <div class="section-head reveal">
           <span class="eyebrow">Presentation</span>
-          <h2>Final presentation</h2>
+          <h2>Showcase slides</h2>
         </div>
         <!--
           To embed Google Slides: File → Share → Publish to web → Embed → copy the src URL,
@@ -57,50 +152,6 @@
       </div>
     </section>
 
-    <!-- ================= CAD ================= -->
-    <section id="cad">
-      <div class="container">
-        <div class="section-head reveal">
-          <span class="eyebrow">CAD</span>
-          <h2>Mount files</h2>
-          <p>Put files in <code>assets/cad/</code> and update the links. GitHub's limit is 100 MB per file.</p>
-        </div>
-        <div class="table-wrap reveal"><table>
-          <thead><tr><th>Part</th><th>Format</th><th>Print settings</th><th>Download</th></tr></thead>
-          <tbody>
-            <tr><td>Arm mount adapter</td><td>STL · STEP</td><td><span class="todo">material, infill, supports</span></td><td><span class="todo">assets/cad/mount.stl</span></td></tr>
-            <tr><td>Caster bracket</td><td>STL · STEP</td><td><span class="todo">settings</span></td><td><span class="todo">assets/cad/caster.stl</span></td></tr>
-            <tr><td>Camera mount</td><td>STL · STEP</td><td><span class="todo">settings</span></td><td><span class="todo">assets/cad/camera.stl</span></td></tr>
-          </tbody>
-        </table></div>
-      </div>
-    </section>
-
-    <!-- ================= QUICKSTART ================= -->
-    <section id="quickstart">
-      <div class="container">
-        <div class="section-head reveal">
-          <span class="eyebrow">Reproduce it</span>
-          <h2>Quickstart</h2>
-          <p><span class="todo">Replace with the real commands once the repo is final</span></p>
-        </div>
-        <div class="code-block reveal">
-          <div class="code-head"><span>bash</span></div>
-<pre><code class="language-bash"># 1. Build the workspace (ROS 2 Humble)
-mkdir -p ~/fetchbot_ws/src && cd ~/fetchbot_ws/src
-git clone https://github.com/abelblue3/fetchbot.git .
-cd .. && rosdep install --from-paths src -y --ignore-src
-colcon build --symlink-install && source install/setup.bash
-
-# 2. On the robot: base, LiDAR, camera and arm driver
-ros2 launch fetchbot_bringup robot.launch.py
-
-# 3. On the laptop: localization, Nav2, MoveIt, perception and mission
-ros2 launch fetchbot_bringup fetch.launch.py map:=maps/lab.yaml</code></pre>
-        </div>
-      </div>
-    </section>
-
     <!-- ================= REFERENCES ================= -->
     <section id="references">
       <div class="container narrow">
@@ -109,34 +160,16 @@ ros2 launch fetchbot_bringup fetch.launch.py map:=maps/lab.yaml</code></pre>
           <h2>References &amp; resources</h2>
         </div>
         <ol class="reveal">
-          <li>R. M. Murray, Z. Li, S. S. Sastry. <em>A Mathematical Introduction to Robotic Manipulation.</em> CRC Press, 1994. (Product-of-exponentials kinematics.)</li>
+          <li>R. M. Murray, Z. Li, S. S. Sastry. <em>A Mathematical Introduction to Robotic Manipulation.</em> CRC Press, 1994.</li>
           <li>S. Macenski, F. Martín, R. White, J. Clavero. "The Marathon 2: A Navigation System." IROS 2020. · <a href="https://docs.nav2.org/">Nav2 documentation</a></li>
           <li>S. Macenski, T. Foote, B. Gerkey, C. Lalancette, W. Woodall. "Robot Operating System 2: Design, architecture, and uses in the wild." <em>Science Robotics</em>, 2022.</li>
-          <li><a href="https://moveit.picknik.ai/">MoveIt 2 documentation</a></li>
-          <li><a href="https://emanual.robotis.com/docs/en/platform/turtlebot3/overview/">ROBOTIS TurtleBot3 e-Manual</a></li>
-          <li><a href="https://github.com/TheRobotStudio/SO-ARM100">SO-ARM100 / SO-101 hardware</a> · <a href="https://huggingface.co/docs/lerobot/so101">LeRobot SO-101 guide</a></li>
-          <li><span class="todo">Object detector paper / repo we used</span></li>
+          <li>W. Hess, D. Kohler, H. Rapp, D. Andor. "Real-Time Loop Closure in 2D LIDAR SLAM." ICRA 2016. (Cartographer)</li>
+          <li>T. Cheng, L. Song, Y. Ge, W. Liu, X. Wang, Y. Shan. "YOLO-World: Real-Time Open-Vocabulary Object Detection." CVPR 2024.</li>
+          <li>D. Fox, W. Burgard, F. Dellaert, S. Thrun. "Monte Carlo Localization: Efficient Position Estimation for Mobile Robots." AAAI 1999. (AMCL)</li>
+          <li><a href="https://moveit.picknik.ai/">MoveIt 2 documentation</a> · <a href="https://github.com/ros-perception/laser_filters">laser_filters</a> · <a href="https://emanual.robotis.com/docs/en/platform/turtlebot3/overview/">TurtleBot3 e-Manual</a></li>
+          <li><a href="https://github.com/legalaspro/so101-ros-physical-ai">so101-ros-physical-ai</a> · <a href="https://github.com/legalaspro/feetech_ros2_driver">feetech_ros2_driver</a> · <a href="https://github.com/TheRobotStudio/SO-ARM100">SO-ARM100</a></li>
         </ol>
-        <p class="muted" style="margin-top:28px">Built with <a href="https://katex.org/">KaTeX</a>, <a href="https://prismjs.com/">Prism</a> and <a href="https://modelviewer.dev/">model-viewer</a>. Placeholder videos are courtesy of past EECS 106A teams <a href="https://carrombot.github.io/">CarromBot</a> and <a href="https://joshuarmata.github.io/_knotbot/">KnotBot</a>, and will be replaced with our own footage.</p>
-      </div>
-    </section>
-
-    <!-- ================= CITE ================= -->
-    <section id="cite">
-      <div class="container narrow">
-        <div class="section-head reveal">
-          <span class="eyebrow">Cite</span>
-          <h2>BibTeX</h2>
-        </div>
-        <div class="code-block reveal">
-<pre class="plain"><code>@misc{fetchbot2026,
-  title  = {FetchBot: Autonomous Mobile Manipulation with a TurtleBot3 and SO-101 Arm},
-  author = {Cisneros, Abel and Ballentine, Charles and Li, Gloria and Won, Corey},
-  year   = {2026},
-  note   = {EECS C106A Final Project, UC Berkeley},
-  url    = {TODO: site URL}
-}</code></pre>
-        </div>
+        <p class="muted" style="margin-top:28px">Website built with <a href="https://katex.org/">KaTeX</a>, <a href="https://prismjs.com/">Prism</a>, <a href="https://threejs.org/">three.js</a>, <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a> and <a href="https://modelviewer.dev/">model-viewer</a>.</p>
       </div>
     </section>
 

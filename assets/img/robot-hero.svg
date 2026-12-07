@@ -1,74 +1,80 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 440" fill="none" font-family="JetBrains Mono, ui-monospace, monospace">
-  <!-- Placeholder line art. Replace with a real photo/render once the robot is built. -->
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#c8ff2e"/>
-      <stop offset="1" stop-color="#3ad6ff"/>
-    </linearGradient>
-  </defs>
-
-  <!-- floor -->
-  <line x1="10" y1="400" x2="510" y2="400" stroke="#353c4a" stroke-width="2"/>
-  <g stroke="#262b36" stroke-width="1.5">
-    <line x1="20" y1="400" x2="8" y2="414"/><line x1="60" y1="400" x2="48" y2="414"/><line x1="100" y1="400" x2="88" y2="414"/>
-    <line x1="140" y1="400" x2="128" y2="414"/><line x1="180" y1="400" x2="168" y2="414"/><line x1="220" y1="400" x2="208" y2="414"/>
-    <line x1="260" y1="400" x2="248" y2="414"/><line x1="300" y1="400" x2="288" y2="414"/><line x1="340" y1="400" x2="328" y2="414"/>
-    <line x1="380" y1="400" x2="368" y2="414"/><line x1="420" y1="400" x2="408" y2="414"/><line x1="460" y1="400" x2="448" y2="414"/>
-    <line x1="500" y1="400" x2="488" y2="414"/>
-  </g>
-
-  <!-- camera field of view -->
-  <path d="M232 170 L40 400 L210 400 Z" fill="#3ad6ff" fill-opacity="0.05"/>
-  <path d="M232 170 L40 400 M232 170 L210 400" stroke="#3ad6ff" stroke-opacity="0.45" stroke-dasharray="4 6"/>
-
-  <!-- TurtleBot3 Burger -->
-  <g stroke="#8790a0" stroke-width="2">
-    <rect x="240" y="352" width="160" height="9" rx="2" fill="#14171e"/>
-    <rect x="240" y="292" width="160" height="9" rx="2" fill="#14171e"/>
-    <rect x="240" y="232" width="160" height="9" rx="2" fill="#14171e"/>
-    <line x1="252" y1="241" x2="252" y2="292"/><line x1="388" y1="241" x2="388" y2="292"/>
-    <line x1="252" y1="301" x2="252" y2="352"/><line x1="388" y1="301" x2="388" y2="352"/>
-    <rect x="285" y="200" width="78" height="32" rx="6" fill="#1b1f28"/>
-    <line x1="295" y1="216" x2="353" y2="216" stroke="#3ad6ff" stroke-opacity="0.6"/>
-    <rect x="270" y="310" width="100" height="30" rx="3" fill="#1b1f28"/>
-    <circle cx="300" cy="368" r="32" fill="#0f1116"/>
-    <circle cx="300" cy="368" r="12"/>
-    <circle cx="384" cy="392" r="8"/>
-  </g>
-
-  <!-- camera on mast -->
-  <line x1="246" y1="232" x2="246" y2="176" stroke="#8790a0" stroke-width="2"/>
-  <rect x="226" y="160" width="34" height="20" rx="4" fill="#1b1f28" stroke="#3ad6ff" stroke-width="2"/>
-  <circle cx="234" cy="170" r="5" fill="#3ad6ff"/>
-
-  <!-- arm mount + SO-101 -->
-  <rect x="200" y="296" width="44" height="10" fill="#262b36"/>
-  <rect x="186" y="290" width="36" height="58" rx="5" fill="#14171e" stroke="url(#g)" stroke-width="2.5"/>
-  <g stroke="url(#g)" stroke-width="13" stroke-linecap="round">
-    <line x1="204" y1="290" x2="128" y2="206"/>
-    <line x1="128" y1="206" x2="72" y2="300"/>
-  </g>
-  <line x1="72" y1="300" x2="72" y2="346" stroke="#c8ff2e" stroke-width="7" stroke-linecap="round"/>
-  <path d="M52 346 H92 M52 346 V368 M92 346 V368" stroke="#c8ff2e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <g fill="#0a0b0e" stroke="#3ad6ff" stroke-width="3">
-    <circle cx="204" cy="290" r="9"/><circle cx="128" cy="206" r="9"/><circle cx="72" cy="300" r="8"/>
-  </g>
-
-  <!-- target object + detection box -->
-  <rect x="56" y="372" width="32" height="28" rx="3" fill="#ff5c5c" fill-opacity="0.85"/>
-  <rect x="44" y="360" width="56" height="48" stroke="#c8ff2e" stroke-width="1.5" stroke-dasharray="5 4"/>
-  <rect x="44" y="343" width="70" height="16" fill="#c8ff2e"/>
-  <text x="48" y="355" font-size="10" fill="#0a0b0e" font-weight="700">object 0.94</text>
-
-  <!-- callouts -->
-  <g font-size="11" fill="#8790a0">
-    <text x="150" y="160">SO-101 arm</text>
-    <line x1="150" y1="166" x2="140" y2="192" stroke="#353c4a"/>
-    <text x="300" y="150">LiDAR</text>
-    <line x1="318" y1="156" x2="322" y2="198" stroke="#353c4a"/>
-    <text x="190" y="128">camera</text>
-    <line x1="214" y1="134" x2="236" y2="158" stroke="#353c4a"/>
-    <text x="410" y="300">TurtleBot3</text>
-    <line x1="408" y1="296" x2="392" y2="296" stroke="#353c4a"/>
-  </g>
+<!-- Static fallback / social image. Generated from the final intro frame of assets/js/hero-robot.js; regenerate rather than editing by hand. -->
+<svg viewBox="0 0 520 440" fill="none" font-family="JetBrains Mono, ui-monospace, monospace" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="hr-gv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8ff2e"></stop><stop offset="1" stop-color="#3ad6ff"></stop></linearGradient>
+<linearGradient id="hr-up" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3ad6ff"></stop><stop offset="1" stop-color="#c8ff2e"></stop></linearGradient>
+<linearGradient id="hr-down" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#c8ff2e"></stop><stop offset="1" stop-color="#3ad6ff"></stop></linearGradient>
+</defs>
+<line x1="10" y1="400" x2="510" y2="400" stroke="#353c4a" stroke-width="2"></line>
+<g stroke="#262b36" stroke-width="1.5"><line x1="20" y1="400" x2="8" y2="414"></line><line x1="60" y1="400" x2="48" y2="414"></line><line x1="100" y1="400" x2="88" y2="414"></line><line x1="140" y1="400" x2="128" y2="414"></line><line x1="180" y1="400" x2="168" y2="414"></line><line x1="220" y1="400" x2="208" y2="414"></line><line x1="260" y1="400" x2="248" y2="414"></line><line x1="300" y1="400" x2="288" y2="414"></line><line x1="340" y1="400" x2="328" y2="414"></line><line x1="380" y1="400" x2="368" y2="414"></line><line x1="420" y1="400" x2="408" y2="414"></line><line x1="460" y1="400" x2="448" y2="414"></line><line x1="500" y1="400" x2="488" y2="414"></line></g>
+<!-- wrist-camera view cone: follows the wrist (set in render) -->
+<g pointer-events="none">
+<path fill="#3ad6ff" fill-opacity="0.05" d="M86.0 326.0 L28.2 400 L110.0 400 Z"></path>
+<path stroke="#3ad6ff" stroke-opacity="0.45" stroke-dasharray="4 6" d="M86.0 326.0 L28.2 400 M86.0 326.0 L110.0 400"></path>
+</g>
+<g transform="translate(0.00 0)">
+<g>
+<!-- caster platform under the back-mounted arm -->
+<rect x="180" y="352" width="66" height="9" rx="2" fill="#14171e" stroke="#8790a0" stroke-width="2"></rect>
+<circle cx="194" cy="392" r="8" stroke="#8790a0" stroke-width="2"></circle>
+<line x1="194" y1="361" x2="194" y2="384" stroke="#8790a0" stroke-width="2"></line>
+<!-- TurtleBot3 Burger, mirrored so it faces right: the arm side (left) is its back -->
+<g transform="translate(640 0) scale(-1 1)" stroke="#8790a0" stroke-width="2">
+<rect x="240" y="352" width="160" height="9" rx="2" fill="#14171e"></rect>
+<rect x="240" y="292" width="160" height="9" rx="2" fill="#14171e"></rect>
+<rect x="240" y="232" width="160" height="9" rx="2" fill="#14171e"></rect>
+<line x1="252" y1="241" x2="252" y2="292"></line><line x1="388" y1="241" x2="388" y2="292"></line>
+<line x1="252" y1="301" x2="252" y2="352"></line><line x1="388" y1="301" x2="388" y2="352"></line>
+<rect x="285" y="200" width="78" height="32" rx="6" fill="#1b1f28"></rect>
+<line x1="295" y1="216" x2="353" y2="216" stroke="#3ad6ff" stroke-opacity="0.6"></line>
+<rect x="270" y="310" width="100" height="30" rx="3" fill="#1b1f28"></rect>
+<g transform="rotate(893.69 300 368)">
+<circle cx="300" cy="368" r="32" fill="#0f1116"></circle>
+<path d="M300 356 V342 M300 380 V394 M288 368 H274 M312 368 H326" stroke-opacity="0.6"></path>
+<circle cx="300" cy="368" r="12"></circle>
+</g>
+<circle cx="384" cy="392" r="8"></circle>
+</g>
+</g>
+<rect x="200" y="296" width="44" height="10" fill="#262b36"></rect>
+<rect x="186" y="290" width="36" height="58" rx="5" fill="#14171e" stroke="url(#hr-gv)" stroke-width="2.5"></rect>
+<g font-size="11" fill="#8790a0" pointer-events="none">
+<text x="300" y="150">LiDAR</text><line x1="318" y1="156" x2="316" y2="198" stroke="#353c4a"></line>
+<text x="410" y="300">TurtleBot3</text><line x1="408" y1="296" x2="392" y2="296" stroke="#353c4a"></line>
+<text x="420" y="390">front →</text>
+</g>
+</g>
+<rect x="-6.5" y="-6.5" height="13" rx="6.5" fill="url(#hr-up)" pointer-events="none" width="126.28" transform="translate(204.00 290.00) rotate(-132.138)"></rect>
+<rect x="-6.5" y="-6.5" height="13" rx="6.5" fill="url(#hr-down)" pointer-events="none" width="122.42" transform="translate(128.00 206.00) rotate(-239.216)"></rect>
+<line stroke="#c8ff2e" stroke-width="7" stroke-linecap="round" pointer-events="none" x1="72" y1="300" x2="72" y2="346"></line>
+<path stroke="#c8ff2e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" pointer-events="none" d="M52.00 346.00 H92.00 M52.00 346.00 V368.00 M92.00 346.00 V368.00"></path>
+<g pointer-events="none" transform="translate(78.00 326.00)">
+<rect x="0" y="-6" width="16" height="12" rx="3" fill="#1b1f28" stroke="#3ad6ff" stroke-width="2"></rect>
+<circle cx="8" cy="0" r="3" fill="#3ad6ff"></circle>
+</g>
+<g>
+</g>
+<circle r="9" fill="#0a0b0e" stroke="#3ad6ff" stroke-width="3" pointer-events="none" cx="204" cy="290"></circle>
+<g>
+<circle r="9" fill="#0a0b0e" stroke="#3ad6ff" stroke-width="3" cx="128" cy="206"></circle>
+</g>
+<g>
+<circle r="8" fill="#0a0b0e" stroke="#3ad6ff" stroke-width="3" cx="72" cy="300"></circle>
+</g>
+<!-- the target: a yellow plushie, drawn in a 32×28 box -->
+<g pointer-events="none" transform="translate(56.00 372.00)">
+<circle cx="7" cy="8" r="5.5" fill="#e8d16a"></circle><circle cx="25" cy="8" r="5.5" fill="#e8d16a"></circle>
+<ellipse cx="16" cy="17" rx="16" ry="11" fill="#f2df7a"></ellipse>
+<circle cx="11.5" cy="16" r="1.7" fill="#3a3420"></circle><circle cx="20.5" cy="16" r="1.7" fill="#3a3420"></circle>
+<path d="M13.5 20.5 Q16 22.5 18.5 20.5" stroke="#3a3420" stroke-width="1.3" stroke-linecap="round"></path>
+</g>
+<g pointer-events="none">
+<rect width="56" height="48" stroke="#c8ff2e" stroke-width="1.5" stroke-dasharray="5 4" x="44" y="360"></rect>
+<rect width="48" height="16" fill="#c8ff2e" x="44" y="343"></rect>
+<text font-size="10" fill="#0a0b0e" font-weight="700" x="48" y="355">target</text>
+</g>
+<g font-size="11" fill="#8790a0" pointer-events="none">
+<text x="150" y="160">SO-101 arm</text><line stroke="#353c4a" x1="150" y1="166" x2="140" y2="192"></line>
+<text x="100" y="330">wrist camera</text>
+</g>
 </svg>

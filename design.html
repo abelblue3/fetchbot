@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Design · FetchBot</title>
-  <meta name="description" content="Design goals, requirements, system architecture, mission state machine and trade-offs for FetchBot.">
+  <meta name="description" content="FetchBot design: criteria, requirements, the Pi/laptop ROS 2 architecture, the mission state machine, trade-offs, robustness, and arm stability.">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,32 +21,32 @@
         <span class="page-num" aria-hidden="true">02</span>
         <span class="eyebrow">02 · Design</span>
         <h1>Design</h1>
-        <p class="lede">What the robot has to do, how the pieces fit together, and the trade-offs we made along the way.</p>
+        <p class="lede">What the robot has to do, how the pieces fit together, the choices we made, and how those choices hold up for robustness, durability and efficiency.</p>
         <nav class="toc" aria-label="On this page">
-          <a href="#goals">Goals</a><a href="#requirements">Requirements</a><a href="#architecture">Architecture</a>
-          <a href="#state-machine">State machine</a><a href="#tradeoffs">Trade-offs</a><a href="#hard">Why it's hard</a>
+          <a href="#goals">Criteria</a><a href="#requirements">Requirements</a><a href="#architecture">Architecture</a>
+          <a href="#state-machine">State machine</a><a href="#tradeoffs">Trade-offs</a><a href="#robustness">Robustness</a><a href="#stability">Stability</a>
         </nav>
       </div>
     </header>
 
-    <!-- ================= GOALS ================= -->
+    <!-- ================= GOALS / CRITERIA ================= -->
     <section id="goals">
       <div class="container">
         <div class="section-head reveal">
-          <span class="eyebrow">Goals</span>
+          <span class="eyebrow">Design criteria</span>
           <h2>What success looks like</h2>
-          <p>Our primary goal is an autonomous mobile manipulation system that can identify, retrieve and deliver objects with minimal human intervention, even when the robot and object start in different positions.</p>
+          <p>The robot must find, retrieve and deliver an object with no human help after the start command, from different robot and object starting positions.</p>
         </div>
         <div class="grid-2">
           <div class="card reveal">
             <span class="eyebrow">Realistic goal</span>
-            <h3>Reliably retrieve one object type</h3>
-            <p>Detect, navigate to, pick up and deliver a single lightweight, visually distinctive object from varied starting positions.</p>
+            <h3>Reliably fetch one known object</h3>
+            <p>Detect a yellow plushie on the floor, park within arm's reach, pick it up, deliver it to a set drop-off spot, and return home.</p>
           </div>
           <div class="card reveal">
             <span class="eyebrow">Reach goals</span>
             <h3>Search and generalize</h3>
-            <p>Search the room autonomously when the object isn't in view, and retrieve several kinds of everyday objects.</p>
+            <p>Search when the object isn't in view (built: pan the arm, then turn in place). Recognize everyday objects by name instead of color (prototyped: the YOLO-World detector).</p>
           </div>
         </div>
 
@@ -56,11 +56,11 @@
             <table>
               <thead><tr><th>Criterion</th><th>Target</th><th>How we measure it</th></tr></thead>
               <tbody>
-                <tr><td>End-to-end task completion</td><td><span class="todo">e.g. ≥ 70% over 20 trials</span></td><td>A trial succeeds when the object ends up inside the delivery zone with no human touch.</td></tr>
-                <tr><td>Grasp success after arrival</td><td><span class="todo">target %</span></td><td>Grasps that lift the object ÷ runs where navigation reached the grasp pose.</td></tr>
-                <tr><td>Object localization error</td><td><span class="todo">e.g. &lt; 3 cm</span></td><td>Estimated floor position vs. a tape-measured ground truth.</td></tr>
-                <tr><td>Starting-pose variety</td><td><span class="todo">N distinct poses</span></td><td>Robot and object positions spread across the test area (see the results map).</td></tr>
-                <tr><td>Time per run</td><td><span class="todo">e.g. &lt; 90 s</span></td><td>From "start" to object released in the delivery zone.</td></tr>
+                <tr><td>End-to-end task completion</td><td><span class="todo">e.g. ≥ 70% over 10+ trials</span></td><td>A trial succeeds when the plushie ends up at the drop-off spot with no human touch.</td></tr>
+                <tr><td>Grasp success after parking</td><td><span class="todo">target %</span></td><td>Grasps that pass the gripper-angle check ÷ runs where the robot parked successfully.</td></tr>
+                <tr><td>Object localization error</td><td><span class="todo">e.g. &lt; 3 cm</span></td><td>Published position vs. tape-measured position at 5+ spots (the vision team's <a data-code="vision:docs/arm_camera_test.md" href="#">camera test procedure</a>).</td></tr>
+                <tr><td>Starting-pose variety</td><td><span class="todo">N distinct poses</span></td><td>Robot and plushie positions spread across the test area (see the results map).</td></tr>
+                <tr><td>Time per run</td><td><span class="todo">e.g. &lt; 3 min</span></td><td>From <code>/state_machine/start</code> to the plushie set down at the drop-off.</td></tr>
               </tbody>
             </table>
           </div>
@@ -79,23 +79,23 @@
           <div class="card reveal">
             <h3>Functional</h3>
             <ul>
-              <li>Detect the target object in the onboard camera feed.</li>
-              <li>Estimate its position on the floor in the map frame.</li>
-              <li>Plan and drive a collision-free path to a pose where the object is within arm reach.</li>
-              <li>Grasp, lift and hold the object while driving.</li>
-              <li>Drive to the delivery location and place the object down.</li>
-              <li>Recover from failures (lost detection, missed grasp) without a restart.</li>
+              <li>Detect the target in the wrist-camera feed and estimate its position in the <code>map</code> frame.</li>
+              <li>Search when the target isn't in view.</li>
+              <li>Park so the target is inside the arm's reachable floor area.</li>
+              <li>Grasp from above, and confirm the grasp actually worked.</li>
+              <li>Carry the target to a drop-off pose, place it, and return home.</li>
+              <li>Fail safely: stop and report when a step fails or times out.</li>
             </ul>
           </div>
           <div class="card reveal">
             <h3>Constraints</h3>
             <ul>
-              <li><strong>Lab time is scarce:</strong> software must be hardware-agnostic enough to develop and test away from the lab.</li>
-              <li><strong>Payload and stability:</strong> the arm adds mass far from the wheelbase (see <a href="#hard">tip-over</a>).</li>
-              <li><strong>Sensor clearance:</strong> the arm and mount must not block the LiDAR or the camera.</li>
-              <li><strong>Power:</strong> the arm may need its own supply while the TurtleBot drives.</li>
+              <li><strong>Lab time is scarce:</strong> each half (arm, base) must be testable alone, and the whole pipeline must run without hardware.</li>
+              <li><strong>Limited compute:</strong> the TurtleBot's Raspberry Pi can't run vision, Nav2 and MoveIt together.</li>
+              <li><strong>Sensor clearance:</strong> the arm must not blind the LiDAR or show up as an obstacle.</li>
+              <li><strong>Stability:</strong> the arm puts mass outside the Burger's small wheelbase (see <a href="#stability">stability</a>).</li>
               <li><strong>Removable mount:</strong> the TurtleBot is a lab robot and has to go back to stock.</li>
-              <li><span class="todo">Add constraints we discover</span></li>
+              <li><strong>Wi-Fi bandwidth:</strong> camera images go from the Pi to the laptop.</li>
             </ul>
           </div>
         </div>
@@ -108,69 +108,33 @@
         <div class="section-head reveal">
           <span class="eyebrow">Architecture</span>
           <h2>System architecture</h2>
-          <p>Proposed ROS 2 node graph. Sensors are cyan, our nodes are lime, hardware is grey. <span class="todo">Update node and topic names to match the final code</span></p>
+          <p>The Raspberry Pi on the robot runs only the hardware drivers. Everything heavy runs on the laptop. Both machines share one ROS 2 graph (same <code>ROS_DOMAIN_ID</code>, synced clocks). The lime box is the node we wrote to sequence the mission.</p>
         </div>
         <figure class="diagram reveal">
-          <svg viewBox="0 0 1000 460" role="img" aria-label="ROS 2 architecture: camera feeds the perception node, which publishes the target pose to the mission state machine. The mission node sends NavigateToPose goals to Nav2, which drives the TurtleBot base, and MoveGroup goals to MoveIt, which drives the SO-101 arm.">
+          <svg viewBox="0 0 1140 590" role="img" aria-label="ROS 2 architecture split between the Raspberry Pi and the laptop. On the Pi: TurtleBot3 bringup (motors, LiDAR, odometry), the SO-101 follower arm driver, the wrist camera, and the arm mount transform. On the laptop: a LiDAR filter, AMCL and the map server, Nav2, an image relay, the vision node, the mission state machine, the arm planner, MoveIt's move_group, and RViz. The state machine calls Nav2 actions and arm planner services; the arm planner asks move_group for inverse kinematics and sends joint trajectories to the arm on the Pi.">
             <defs>
               <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#8790a0"/></marker>
             </defs>
-            <g font-size="11" fill="#8790a0">
-              <!-- edges -->
-              <g stroke="#8790a0" stroke-width="1.5" fill="none" marker-end="url(#arr)">
-                <path d="M170 58 H246"/>
-                <path d="M460 58 H640 V146"/>
-                <path d="M190 198 H246"/>
-                <path d="M190 278 H222 V222 H246"/>
-                <path d="M355 239 V296"/>
-                <path d="M540 215 H500 V336 H464" marker-start="url(#arr)"/>
-                <path d="M355 372 V408 H536"/>
-                <path d="M740 192 H808" marker-start="url(#arr)"/>
-                <path d="M900 234 V266"/>
-                <path d="M900 326 V376"/>
-              </g>
-              <text x="176" y="50">/image_raw</text>
-              <text x="500" y="50">/target_pose</text>
-              <text x="200" y="190">/scan</text>
-              <text x="200" y="300">/odom</text>
-              <text x="362" y="272">map→odom TF</text>
-              <text x="506" y="300">NavigateToPose</text>
-              <text x="506" y="314">(action)</text>
-              <text x="380" y="400">/cmd_vel</text>
-              <text x="746" y="182" font-size="10">MoveGroup</text>
-              <text x="894" y="254" text-anchor="end">/joint_trajectory</text>
-              <text x="894" y="356" text-anchor="end">serial bus</text>
+            <rect x="16" y="14" width="336" height="532" rx="14" fill="none" stroke="#353c4a" stroke-dasharray="6 6"/>
+            <text x="32" y="40" fill="#8790a0" font-size="12" font-weight="700" letter-spacing="1">RASPBERRY PI · ON THE ROBOT</text>
+            <rect x="396" y="14" width="736" height="532" rx="14" fill="none" stroke="#353c4a" stroke-dasharray="6 6"/>
+            <text x="412" y="40" fill="#8790a0" font-size="12" font-weight="700" letter-spacing="1">LAPTOP · mission.launch.py</text>
+            <g stroke="#8790a0" stroke-width="1.5" fill="none" marker-end="url(#arr)">
+              <path d="M336 84 H406"/><path d="M520 120 V156"/><path d="M336 108 H362 V184 H406"/><path d="M520 220 V252"/><path d="M410 336 H376 V116 H340"/><path d="M336 390 H406"/><path d="M520 432 V462"/><path d="M630 508 H822 V378"/><path d="M735 300 H634" marker-start="url(#arr)"/><path d="M910 296 H954"/><path d="M1041 342 V406"/><path d="M822 112 V222"/><path d="M1124 296 H1136 V574 H24 V229 H32"/>
             </g>
-            <!-- sensor boxes -->
-            <g font-size="14" font-weight="700">
-              <g><rect x="20" y="30" width="150" height="56" rx="10" fill="#0f1a1f" stroke="#3ad6ff" stroke-width="1.5"/><text x="36" y="54" fill="#eef0f4">Camera</text><text x="36" y="72" fill="#8790a0" font-size="11" font-weight="400">Logitech C922</text></g>
-              <g><rect x="20" y="170" width="170" height="56" rx="10" fill="#0f1a1f" stroke="#3ad6ff" stroke-width="1.5"/><text x="36" y="194" fill="#eef0f4">LiDAR</text><text x="36" y="212" fill="#8790a0" font-size="11" font-weight="400">360° LDS</text></g>
-              <g><rect x="20" y="250" width="170" height="56" rx="10" fill="#0f1a1f" stroke="#3ad6ff" stroke-width="1.5"/><text x="36" y="274" fill="#eef0f4">Odometry</text><text x="36" y="292" fill="#8790a0" font-size="11" font-weight="400">wheel encoders + IMU</text></g>
+            <g font-size="10.5" fill="#8790a0">
+              <text x="342" y="76" text-anchor="start">/scan</text><text x="528" y="142" text-anchor="start">/scan_filtered</text><text x="330" y="152" text-anchor="end">/odom · TF</text><text x="528" y="240" text-anchor="start">map→odom TF</text><text x="380" y="364" text-anchor="start">/cmd_vel</text><text x="342" y="382" text-anchor="start">image</text><text x="528" y="452" text-anchor="start">raw image</text><text x="640" y="500" text-anchor="start">TF block</text><text x="684" y="292" text-anchor="middle">NavigateToPose</text><text x="684" y="316" text-anchor="middle">Spin · BackUp</text><text x="932" y="288" text-anchor="middle">Trigger</text><text x="1049" y="378" text-anchor="start">/compute_ik</text><text x="830" y="172" text-anchor="start">start / cancel</text><text x="574" y="568" text-anchor="middle">FollowJointTrajectory + gripper → arm controllers on the Pi</text>
             </g>
-            <!-- our nodes -->
             <g font-size="14" font-weight="700">
-              <g><rect x="250" y="22" width="210" height="72" rx="10" fill="#161c0c" stroke="#c8ff2e" stroke-width="1.5"/><text x="266" y="48" fill="#eef0f4">perception_node</text><text x="266" y="66" fill="#8790a0" font-size="11" font-weight="400">detect → pixel → floor</text><text x="266" y="82" fill="#8790a0" font-size="11" font-weight="400">→ map frame</text></g>
-              <g><rect x="540" y="150" width="200" height="84" rx="10" fill="#161c0c" stroke="#c8ff2e" stroke-width="2.5"/><text x="556" y="178" fill="#c8ff2e">mission_fsm</text><text x="556" y="198" fill="#8790a0" font-size="11" font-weight="400">sequences every stage,</text><text x="556" y="214" fill="#8790a0" font-size="11" font-weight="400">handles retries</text></g>
-            </g>
-            <!-- framework nodes -->
-            <g font-size="14" font-weight="700">
-              <g><rect x="250" y="175" width="210" height="64" rx="10" fill="#14171e" stroke="#353c4a" stroke-width="1.5"/><text x="266" y="201" fill="#eef0f4">AMCL + map_server</text><text x="266" y="219" fill="#8790a0" font-size="11" font-weight="400">localization on a saved map</text></g>
-              <g><rect x="250" y="300" width="210" height="72" rx="10" fill="#14171e" stroke="#353c4a" stroke-width="1.5"/><text x="266" y="326" fill="#eef0f4">Nav2</text><text x="266" y="344" fill="#8790a0" font-size="11" font-weight="400">global planner + controller</text><text x="266" y="360" fill="#8790a0" font-size="11" font-weight="400">costmaps from /scan</text></g>
-              <g><rect x="812" y="150" width="176" height="84" rx="10" fill="#14171e" stroke="#353c4a" stroke-width="1.5"/><text x="828" y="178" fill="#eef0f4">MoveIt 2</text><text x="828" y="198" fill="#8790a0" font-size="11" font-weight="400">IK + collision-free</text><text x="828" y="214" fill="#8790a0" font-size="11" font-weight="400">arm trajectories</text></g>
-              <g><rect x="812" y="270" width="176" height="56" rx="10" fill="#14171e" stroke="#353c4a" stroke-width="1.5"/><text x="828" y="294" fill="#eef0f4">so101_driver</text><text x="828" y="312" fill="#8790a0" font-size="11" font-weight="400">ros2_control / LeRobot</text></g>
-            </g>
-            <!-- hardware -->
-            <g font-size="14" font-weight="700">
-              <g><rect x="540" y="380" width="200" height="56" rx="10" fill="#1b1f28" stroke="#262b36"/><text x="556" y="404" fill="#eef0f4">TurtleBot3 base</text><text x="556" y="422" fill="#8790a0" font-size="11" font-weight="400">OpenCR + Dynamixel wheels</text></g>
-              <g><rect x="812" y="380" width="176" height="56" rx="10" fill="#1b1f28" stroke="#262b36"/><text x="828" y="404" fill="#eef0f4">SO-101 arm</text><text x="828" y="422" fill="#8790a0" font-size="11" font-weight="400">6 × STS3215 servos</text></g>
+              <g><rect x="36" y="60" width="300" height="66" rx="10" fill="#0f1a1f" stroke="#3ad6ff" stroke-width="1.5"/><text x="50" y="84" fill="#eef0f4">turtlebot3_bringup</text><text x="50" y="102" fill="#8790a0" font-size="11" font-weight="400">OpenCR motors · LDS LiDAR · odometry</text><text x="50" y="118" fill="#8790a0" font-size="11" font-weight="400">TURTLEBOT3_MODEL=burger</text></g><g><rect x="36" y="196" width="300" height="66" rx="10" fill="#0f1a1f" stroke="#3ad6ff" stroke-width="1.5"/><text x="50" y="220" fill="#eef0f4">SO-101 follower_split</text><text x="50" y="238" fill="#8790a0" font-size="11" font-weight="400">ros2_control + feetech_ros2_driver</text><text x="50" y="254" fill="#8790a0" font-size="11" font-weight="400">TF prefix follower/</text></g><g><rect x="36" y="330" width="300" height="66" rx="10" fill="#0f1a1f" stroke="#3ad6ff" stroke-width="1.5"/><text x="50" y="354" fill="#eef0f4">Wrist camera (gscam)</text><text x="50" y="372" fill="#8790a0" font-size="11" font-weight="400">130° UVC · 640×360 @ 10 fps</text><text x="50" y="388" fill="#8790a0" font-size="11" font-weight="400">white balance locked at 2800 K</text></g><g><rect x="36" y="460" width="300" height="66" rx="10" fill="#14171e" stroke="#353c4a" stroke-width="1.5"/><text x="50" y="484" fill="#eef0f4">Arm mount TF</text><text x="50" y="502" fill="#8790a0" font-size="11" font-weight="400">base_link → follower/base_link</text><text x="50" y="518" fill="#8790a0" font-size="11" font-weight="400">x −0.12 m · yaw π (arm on back)</text></g><g><rect x="410" y="60" width="220" height="60" rx="10" fill="#14171e" stroke="#353c4a" stroke-width="1.5"/><text x="424" y="84" fill="#eef0f4">laser_filters</text><text x="424" y="102" fill="#8790a0" font-size="11" font-weight="400">hide π ± 22.5° (the arm)</text></g><g><rect x="410" y="160" width="220" height="60" rx="10" fill="#14171e" stroke="#353c4a" stroke-width="1.5"/><text x="424" y="184" fill="#eef0f4">AMCL + map_server</text><text x="424" y="202" fill="#8790a0" font-size="11" font-weight="400">localize on the saved map</text></g><g><rect x="410" y="256" width="220" height="92" rx="10" fill="#14171e" stroke="#353c4a" stroke-width="1.5"/><text x="424" y="280" fill="#eef0f4">Nav2</text><text x="424" y="298" fill="#8790a0" font-size="11" font-weight="400">planner + DWB controller</text><text x="424" y="314" fill="#8790a0" font-size="11" font-weight="400">behavior_server: Spin, BackUp</text><text x="424" y="330" fill="#8790a0" font-size="11" font-weight="400">patched footprint, reversing</text></g><g><rect x="410" y="380" width="220" height="52" rx="10" fill="#14171e" stroke="#353c4a" stroke-width="1.5"/><text x="424" y="404" fill="#eef0f4">image relay</text><text x="424" y="422" fill="#8790a0" font-size="11" font-weight="400">compressed → raw</text></g><g><rect x="410" y="466" width="220" height="76" rx="10" fill="#161c0c" stroke="#c8ff2e" stroke-width="1.5"/><text x="424" y="490" fill="#eef0f4">block_pose_node</text><text x="424" y="508" fill="#8790a0" font-size="11" font-weight="400">HSV → pixel ray → plane</text><text x="424" y="524" fill="#8790a0" font-size="11" font-weight="400">(alt: yolo_world_node)</text></g><g><rect x="735" y="60" width="175" height="52" rx="10" fill="#14171e" stroke="#353c4a" stroke-width="1.5"/><text x="749" y="84" fill="#eef0f4">RViz</text><text x="749" y="102" fill="#8790a0" font-size="11" font-weight="400">2D Pose Estimate</text></g><g><rect x="735" y="226" width="175" height="148" rx="10" fill="#161c0c" stroke="#c8ff2e" stroke-width="2.5"/><text x="749" y="250" fill="#c8ff2e">state_machine</text><text x="749" y="268" fill="#8790a0" font-size="11" font-weight="400">async, 10 Hz tick</text><text x="749" y="284" fill="#8790a0" font-size="11" font-weight="400">step queues + timeouts</text><text x="749" y="300" fill="#8790a0" font-size="11" font-weight="400">search · approach ·</text><text x="749" y="316" fill="#8790a0" font-size="11" font-weight="400">grasp · verify · deliver</text><text x="749" y="332" fill="#8790a0" font-size="11" font-weight="400">→ FAILED on any error</text></g><g><rect x="958" y="250" width="166" height="92" rx="10" fill="#161c0c" stroke="#c8ff2e" stroke-width="1.5"/><text x="972" y="274" fill="#eef0f4">so101_arm_planner</text><text x="972" y="292" fill="#8790a0" font-size="11" font-weight="400">scan · pregrasp</text><text x="972" y="308" fill="#8790a0" font-size="11" font-weight="400">grasp · lift · place</text><text x="972" y="324" fill="#8790a0" font-size="11" font-weight="400">tuck · open / close</text></g><g><rect x="958" y="410" width="166" height="60" rx="10" fill="#14171e" stroke="#353c4a" stroke-width="1.5"/><text x="972" y="434" fill="#eef0f4">move_group</text><text x="972" y="452" fill="#8790a0" font-size="11" font-weight="400">MoveIt IK</text><text x="972" y="468" fill="#8790a0" font-size="11" font-weight="400">group manipulator</text></g>
             </g>
           </svg>
         </figure>
 
         <div class="subsection grid-3">
-          <div class="card reveal"><h4>Perception</h4><p>Runs the detector on each frame, back-projects the detection to the floor, and publishes a <code>PoseStamped</code> in the <code>map</code> frame.</p></div>
-          <div class="card reveal"><h4>Mission state machine</h4><p>The only node that knows the task. It calls Nav2 and MoveIt through actions, so every step can be cancelled, timed out and retried.</p></div>
-          <div class="card reveal"><h4>Hardware-agnostic</h4><p>Every node talks through standard ROS 2 interfaces, so we can swap the real robot for a Gazebo simulation or bag playback when we're away from the lab.</p></div>
+          <div class="card reveal"><h4>Perception</h4><p><code>block_pose_node</code> finds the plushie by color and publishes its position as the TF frame <code>block</code>. A YOLO-World variant publishes the same frame, so the two are interchangeable.</p></div>
+          <div class="card reveal"><h4>Mission state machine</h4><p>The only node that knows the whole task. It calls Nav2 through actions and the arm through Trigger services, so every step can be timed out, cancelled and reported.</p></div>
+          <div class="card reveal"><h4>Arm planner</h4><p>Turns the target's position into pre-grasp, grasp and lift poses, asks MoveIt for joint angles (<code>/compute_ik</code>), and sends them to the arm as joint trajectories.</p></div>
         </div>
       </div>
     </section>
@@ -181,50 +145,45 @@
         <div class="section-head reveal">
           <span class="eyebrow">Behavior</span>
           <h2>Mission state machine</h2>
-          <p>Click a state to see what it does and where it goes on success or failure. <span class="todo">Confirm states against the final mission_fsm</span></p>
+          <p>These are the real states in <a data-code="mobile_manipulation/mobile_manipulation/state_machine.py" href="#">state_machine.py</a>. Each one is a queue of steps (an action, a service call or a check) with its own timeout. Click a state for its steps and failure path.</p>
         </div>
         <div class="reveal" data-tabs>
           <div class="tabs fsm" role="tablist" aria-label="Mission states">
-            <button class="tab" role="tab" id="t-search" aria-controls="p-search" aria-selected="true">SEARCH</button>
-            <button class="tab" role="tab" id="t-detect" aria-controls="p-detect">DETECT</button>
-            <button class="tab" role="tab" id="t-nav" aria-controls="p-nav">NAVIGATE</button>
-            <button class="tab" role="tab" id="t-align" aria-controls="p-align">ALIGN</button>
-            <button class="tab" role="tab" id="t-grasp" aria-controls="p-grasp">GRASP</button>
-            <button class="tab" role="tab" id="t-verify" aria-controls="p-verify">VERIFY</button>
-            <button class="tab" role="tab" id="t-deliver" aria-controls="p-deliver">DELIVER</button>
-            <button class="tab" role="tab" id="t-release" aria-controls="p-release">RELEASE</button>
+            <button class="tab" role="tab" id="t-perceive" aria-controls="p-perceive" aria-selected="true">PERCEIVE_OBJECT</button>
+            <button class="tab" role="tab" id="t-standoff" aria-controls="p-standoff">COMPUTE_STANDOFF</button>
+            <button class="tab" role="tab" id="t-approach" aria-controls="p-approach">NAV2_APPROACH</button>
+            <button class="tab" role="tab" id="t-ik" aria-controls="p-ik">COMPUTE_ARM_IK</button>
+            <button class="tab" role="tab" id="t-grasp" aria-controls="p-grasp">EXECUTE_GRASP</button>
+            <button class="tab" role="tab" id="t-deliver" aria-controls="p-deliver">NAV2_DELIVER</button>
+            <button class="tab" role="tab" id="t-failed" aria-controls="p-failed">FAILED</button>
           </div>
-          <div class="tab-panel" role="tabpanel" id="p-search" aria-labelledby="t-search">
-            <h3>Search</h3><p>Rotate in place (and later, visit waypoints) until the detector reports the target with enough confidence.</p>
-            <dl><dt>success</dt><dd>Target seen for N consecutive frames → DETECT</dd><dt>failure</dt><dd>Full rotation with no detection → move to next waypoint (reach goal) or abort</dd><dt>uses</dt><dd><code>/cmd_vel</code>, <code>/detections</code></dd></dl>
+          <div class="tab-panel" role="tabpanel" id="p-perceive" aria-labelledby="t-perceive">
+            <h3>Perceive (and search)</h3><p>Open the gripper and move the arm to the scan pose, so the wrist camera looks down past the jaws. Collect 5 fresh <code>block</code> transforms in <code>map</code>, and accept their median only if every sample is within 5 cm of it.</p>
+            <dl><dt>success</dt><dd>Stable position → COMPUTE_STANDOFF</dd><dt>not seen</dt><dd>After 3 s, search: look left and right by panning the arm, then turn the base 1.05 rad in place and look again (5 turns ≈ a full circle).</dd><dt>failure</dt><dd>Searched every direction → FAILED "block not found"</dd></dl>
           </div>
-          <div class="tab-panel" role="tabpanel" id="p-detect" aria-labelledby="t-detect" hidden>
-            <h3>Detect &amp; localize</h3><p>Average several floor-position estimates to reduce noise, then transform into the <code>map</code> frame.</p>
-            <dl><dt>success</dt><dd>Stable estimate (spread &lt; threshold) → NAVIGATE</dd><dt>failure</dt><dd>Estimate jumps around → back to SEARCH</dd><dt>uses</dt><dd><code>/target_pose</code>, TF</dd></dl>
+          <div class="tab-panel" role="tabpanel" id="p-standoff" aria-labelledby="t-standoff" hidden>
+            <h3>Compute standoff</h3><p>Compute a staging pose 0.7 m from the target, on the line from the robot to it, facing it, so the robot has room to turn around.</p>
+            <dl><dt>success</dt><dd>Goal computed → NAV2_APPROACH</dd><dt>failure</dt><dd>No robot pose in <code>map</code> (not localized) → FAILED</dd></dl>
           </div>
-          <div class="tab-panel" role="tabpanel" id="p-nav" aria-labelledby="t-nav" hidden>
-            <h3>Navigate</h3><p>Compute a grasp pose at standoff distance <em>d</em> from the object, facing it, and send it to Nav2.</p>
-            <dl><dt>success</dt><dd>Nav2 reports goal reached → ALIGN</dd><dt>failure</dt><dd>Planner fails / timeout → Nav2 recovery behaviors, then re-detect</dd><dt>uses</dt><dd><code>NavigateToPose</code> action</dd></dl>
+          <div class="tab-panel" role="tabpanel" id="p-approach" aria-labelledby="t-approach" hidden>
+            <h3>Nav2 approach: staging → Spin → BackUp</h3><p>Tuck the arm, then:</p>
+            <ol><li><code>NavigateToPose</code> to the staging pose (loose 0.15 m tolerance).</li><li>Nav2 <code>Spin</code> so the arm side (the back) points at the target from wherever the robot actually stopped.</li><li>Nav2 <code>BackUp</code> straight in until <code>base_footprint</code> is <code>d_standoff</code> = 0.35 m from the target.</li></ol>
+            <dl><dt>success</dt><dd>Parked → COMPUTE_ARM_IK</dd><dt>failure</dt><dd>Planner failure or 120 s timeout → FAILED</dd></dl>
           </div>
-          <div class="tab-panel" role="tabpanel" id="p-align" aria-labelledby="t-align" hidden>
-            <h3>Align (final approach)</h3><p>Nav2's goal tolerance is looser than the arm's reach band, so we re-detect the object up close and creep forward or rotate until it's in the sweet spot.</p>
-            <dl><dt>success</dt><dd>Object inside the reach band → GRASP</dd><dt>failure</dt><dd>Object lost → DETECT</dd><dt>uses</dt><dd><code>/cmd_vel</code>, <code>/target_pose</code></dd></dl>
+          <div class="tab-panel" role="tabpanel" id="p-ik" aria-labelledby="t-ik" hidden>
+            <h3>Compute arm IK</h3><p>Open the gripper, return to the scan pose (the target is now close, so the estimate is better), then call the planner's <code>~/compute_ik</code>, which asks MoveIt for pre-grasp and grasp joint angles.</p>
+            <dl><dt>success</dt><dd>IK found → EXECUTE_GRASP</dd><dt>failure</dt><dd>No solution or step timeout (30 s) → FAILED</dd></dl>
           </div>
           <div class="tab-panel" role="tabpanel" id="p-grasp" aria-labelledby="t-grasp" hidden>
-            <h3>Grasp</h3><p>Pre-grasp above the object → descend → close gripper → lift. MoveIt plans each segment.</p>
-            <dl><dt>success</dt><dd>Trajectory finished → VERIFY</dd><dt>failure</dt><dd>IK has no solution → back up and ALIGN again</dd><dt>uses</dt><dd><code>MoveGroup</code> action, gripper controller</dd></dl>
-          </div>
-          <div class="tab-panel" role="tabpanel" id="p-verify" aria-labelledby="t-verify" hidden>
-            <h3>Verify</h3><p>Check the object is actually held: gripper joint position (didn't fully close) and/or the object is gone from the floor in the camera.</p>
-            <dl><dt>success</dt><dd>Object held → DELIVER</dd><dt>failure</dt><dd>Empty gripper → retry GRASP (max 2), then DETECT</dd><dt>uses</dt><dd><code>/joint_states</code>, <code>/detections</code></dd></dl>
+            <h3>Execute grasp</h3><p>Pre-grasp (10 cm above the target), grasp, close the gripper, lift, then <strong>verify</strong>: if the gripper joint closed past −0.6 rad, the jaws met nothing. Then tuck for driving.</p>
+            <dl><dt>success</dt><dd>Holding → NAV2_DELIVER</dd><dt>failure</dt><dd>Empty gripper → FAILED "missed the block"</dd></dl>
           </div>
           <div class="tab-panel" role="tabpanel" id="p-deliver" aria-labelledby="t-deliver" hidden>
-            <h3>Deliver</h3><p>Stow the arm close to the body (keeps the center of mass inside the support polygon) and navigate to the delivery pose.</p>
-            <dl><dt>success</dt><dd>At delivery pose → RELEASE</dd><dt>failure</dt><dd>Object dropped (VERIFY check while driving) → DETECT</dd><dt>uses</dt><dd><code>NavigateToPose</code></dd></dl>
+            <h3>Deliver</h3><p>Drive to <code>drop_pose</code>. The goal counts as reached within 0.35 m (heading ignored), because the robot only has to present the object. Then place, open, lift, tuck, and drive back to the start pose.</p>
+            <dl><dt>success</dt><dd>Home → IDLE "done"</dd><dt>failure</dt><dd>Navigation failure or timeout → FAILED</dd></dl>
           </div>
-          <div class="tab-panel" role="tabpanel" id="p-release" aria-labelledby="t-release" hidden>
-            <h3>Release</h3><p>Lower the object, open the gripper, retract, and report success.</p>
-            <dl><dt>success</dt><dd>Done → idle</dd><dt>failure</dt><dd><span class="todo">decide</span></dd><dt>uses</dt><dd><code>MoveGroup</code></dd></dl>
+          <div class="tab-panel" role="tabpanel" id="p-failed" aria-labelledby="t-failed" hidden>
+            <h3>Failed</h3><p>Any step that returns false, or runs past its timeout, cancels navigation and stops the robot. The reason is published on <code>/state_machine/state</code>. Calling <code>/state_machine/start</code> again restarts from PERCEIVE_OBJECT. <code>/state_machine/cancel</code> aborts at any time.</p>
           </div>
         </div>
       </div>
@@ -236,58 +195,77 @@
         <div class="section-head reveal">
           <span class="eyebrow">Decisions</span>
           <h2>Design choices &amp; trade-offs</h2>
-          <p>Each row lists the options we weighed and what we picked. Fill in the "Chosen" column as decisions land.</p>
+          <p>The options we weighed, what we picked, and what it cost us.</p>
         </div>
         <div class="table-wrap reveal">
           <table>
             <thead><tr><th>Decision</th><th>Options</th><th>Trade-off</th><th>Chosen</th></tr></thead>
             <tbody>
-              <tr><td>Arm mount</td><td>Side / front mount · top mount</td><td>A low front mount reaches the floor easily and keeps the center of mass low, but shifts weight ahead of the wheels. A top mount clears the floor less easily and may block the LiDAR.</td><td><span class="todo">pick</span></td></tr>
-              <tr><td>Object detector</td><td>Color threshold / ArUco · YOLO-type · open-vocabulary (e.g. Grounding DINO) · VLM</td><td>Simple methods are fast and reliable but only work for one object. Open-vocabulary detectors and VLMs generalize to new objects (a reach goal) but are slower, heavier and may need offboard compute.</td><td><span class="todo">pick</span></td></tr>
-              <tr><td>Object localization</td><td>Monocular + ground plane · depth camera</td><td>The C922 has no depth. Assuming the object sits on a flat floor turns one pixel into a 3D point using only the calibration and the camera pose.</td><td>Ground plane <span class="todo">confirm</span></td></tr>
-              <tr><td>Where compute runs</td><td>Onboard (Raspberry Pi) · offboard laptop over Wi-Fi</td><td>Offboard gets a GPU for detection but adds Wi-Fi latency and dropped images. Onboard is self-contained but slow.</td><td><span class="todo">pick</span></td></tr>
-              <tr><td>Arm motion</td><td>MoveIt 2 · scripted joint poses</td><td>MoveIt handles IK and collisions for any object position. Scripted poses are simpler but only work at a fixed relative position.</td><td>MoveIt 2</td></tr>
-              <tr><td>Final approach</td><td>Nav2 only · Nav2 + visual alignment</td><td>Nav2's goal tolerance (0.25 m by default) is wider than the arm's reach band. Tightening it makes the controller oscillate, so a short camera-guided creep is more reliable (see the <a href="implementation.html#reach">reach map</a>).</td><td><span class="todo">pick</span></td></tr>
-              <tr><td>Arm power</td><td>TurtleBot battery · separate battery pack</td><td>Sharing the battery is lighter but servo current spikes can brown out the TurtleBot's computer. A separate pack is isolated but adds weight.</td><td><span class="todo">pick</span></td></tr>
+              <tr><td>Arm mount</td><td>Front · back</td><td>A back mount leaves the front clear for driving, but the robot must park facing away and reverse in. The arm also sits in the LiDAR's rear view (fixed with a scan filter) and widens the footprint Nav2 has to plan around.</td><td><strong>Back</strong> (<code>mount_yaw</code> π) <span class="todo">add the team's reason</span></td></tr>
+              <tr><td>Camera</td><td>Fixed body camera · wrist camera</td><td>A wrist camera can be aimed by the arm (search by panning, a close-up look before grasping), but its pose changes all the time, so every image needs the TF from its exact timestamp.</td><td><strong>Wrist camera</strong></td></tr>
+              <tr><td>Detector</td><td>HSV color threshold · YOLO-World (open vocabulary)</td><td>HSV is fast and simple but depends on lighting and color. YOLO-World finds a "stuffed animal" by name, but it needs a GPU-class machine, runs at about 3 Hz, and needs distractor classes to avoid false hits.</td><td><strong>HSV</strong>, with YOLO-World as a drop-in alternative</td></tr>
+              <tr><td>3D position</td><td>Depth camera · monocular + known plane</td><td>No depth sensor on the robot. Assuming the object sits on the floor turns one pixel into a 3D point, using only the calibration and the camera's pose.</td><td><strong>Ray–plane</strong> at z = h/2</td></tr>
+              <tr><td>Where compute runs</td><td>All on the Pi · Pi drivers + laptop</td><td>The Pi can't run vision, Nav2 and MoveIt together. Splitting adds Wi-Fi latency and needs synced clocks, so we cut the camera stream from 31 to 6.9 MB/s.</td><td><strong>Split</strong></td></tr>
+              <tr><td>Arm motion</td><td>MoveIt planning · MoveIt IK + direct trajectories · scripted poses</td><td>IK from <code>/compute_ik</code> handles any target position. Sending the resulting joint goals straight to the trajectory controller is simpler and more predictable than full path planning near the floor.</td><td><strong>IK + FollowJointTrajectory</strong></td></tr>
+              <tr><td>Final approach</td><td>Nav2 only · Nav2 + straight-line finish</td><td>Nav2's goal tolerance can't go much below 0.1 m, or the DWB controller circles the goal. A loose staging goal, then Spin, then BackUp gets precise distance from a short straight move.</td><td><strong>Staging → Spin → BackUp</strong></td></tr>
+              <tr><td>Grasp check</td><td>None · vision re-check · gripper joint angle</td><td>The gripper angle is instant and needs no extra sensing. A squashy plushie closes further than a rigid object, so the threshold has to be tuned.</td><td><strong>Joint angle</strong> (−0.6 rad)</td></tr>
+              <tr><td>Arm power</td><td>TurtleBot battery · separate pack</td><td>Sharing the battery is lighter, but servo current spikes can brown out the Pi.</td><td><span class="todo">pick</span></td></tr>
             </tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <!-- ================= WHY IT'S HARD ================= -->
-    <section id="hard">
+    <!-- ================= ROBUSTNESS (2d) ================= -->
+    <section id="robustness">
       <div class="container">
         <div class="section-head reveal">
-          <span class="eyebrow">Challenges</span>
-          <h2>Why this is hard</h2>
+          <span class="eyebrow">Engineering criteria</span>
+          <h2>Robustness, durability &amp; efficiency</h2>
+          <p>How the design choices above hold up against the criteria a real deployment would care about.</p>
         </div>
-        <div class="grid-2">
-          <div class="callout reveal"><h4>The arm can tip the robot</h4><p>A TurtleBot3 Burger rests on two wheels and one rear caster. Hang an arm off the front and the center of mass can slide past the wheel axle.</p></div>
-          <div class="callout reveal"><h4>Reaching the floor</h4><p>The SO-101 was designed for tabletops. From a low mount, its reachable floor area is a thin ring only a few centimeters wide.</p></div>
-          <div class="callout reveal"><h4>The arm blocks the sensors</h4><p>Any pose the arm holds while driving can show up in the LiDAR scan as an "obstacle" or cover the camera.</p></div>
-          <div class="callout reveal"><h4>Errors stack up</h4><p>Camera calibration, TF, localization and Nav2 tolerance errors all add up before the gripper closes. The grasp has to tolerate a few centimeters of slop.</p></div>
+        <div class="grid-3">
+          <div class="card reveal"><span class="eyebrow">Robustness</span><h4>No single noisy frame</h4><p>The target's position is the median of 5 fresh detections, and it's rejected if any sample is more than 5 cm off. One bad frame can't send the robot to the wrong place.</p></div>
+          <div class="card reveal"><span class="eyebrow">Robustness</span><h4>Every step can fail cleanly</h4><p>Each step has a timeout. A failure cancels navigation, stops the base, and reports why. The gripper uses explicit open/close commands instead of a toggle, so a retried step can't flip it the wrong way.</p></div>
+          <div class="card reveal"><span class="eyebrow">Robustness</span><h4>Never blocking</h4><p>The state machine is fully asynchronous (a 10 Hz tick that polls futures). Calling Nav2 and the arm from one node with blocking waits deadlocked the executor.</p></div>
+          <div class="card reveal"><span class="eyebrow">Robustness</span><h4>Stable colors</h4><p>Auto white balance made the plushie's color drift between scenes. Locking it at 2800 K keeps the HSV thresholds valid.</p></div>
+          <div class="card reveal"><span class="eyebrow">Efficiency</span><h4>Less data over Wi-Fi</h4><p>640×360 is an exact 3× downscale of the 1080p sensor (full field of view), sent at 10 fps: 6.9 MB/s instead of 31 MB/s.</p></div>
+          <div class="card reveal"><span class="eyebrow">Efficiency</span><h4>Don't over-park</h4><p>Delivery only needs to present the object, so it accepts 0.35 m and ignores heading. That skips minutes of fine-tuning near the goal.</p></div>
+          <div class="card reveal"><span class="eyebrow">Durability</span><h4>Arm stays tucked</h4><p>The arm drives in a tucked pose below the LiDAR plane, and in-place turns are slow (≤ 0.5 rad/s) because the arm is out during searches.</p></div>
+          <div class="card reveal"><span class="eyebrow">Durability</span><h4>Testable in halves</h4><p><code>arm_only</code>, <code>nav_only</code> and a Gazebo dry run let us test without the full robot, and pytest suites cover the geometry, the vision math and the Nav2 parameters.</p></div>
+          <div class="card reveal"><span class="eyebrow">Durability</span><h4>Removable</h4><p>The arm mount is just a measured TF (<code>mount_x/y/z/yaw</code>). The TurtleBot's own software is untouched; ours runs alongside it.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= STABILITY ================= -->
+    <section id="stability">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Stability</span>
+          <h2>Why we added a caster platform</h2>
+          <p>A TurtleBot3 Burger rests on two wheels and one small rear caster. Hanging the arm off the back moves the center of mass toward that caster. Extend the arm and it can tip backward. A caster platform under the arm widens the support base.</p>
         </div>
 
-        <div class="widget reveal" id="stability">
+        <div class="widget reveal" id="stability-widget">
           <div class="widget-head"><h4>Try it: will it tip over?</h4><span class="eyebrow">Interactive · top-down + side view</span></div>
           <div class="widget-body">
             <div class="widget-canvas stab-views">
               <figure class="stab-view"><canvas id="stab-canvas" style="--ar: 1 / 1" aria-label="Top-down view of the robot's support polygon and combined center of mass"></canvas><figcaption>Top-down</figcaption></figure>
-              <figure class="stab-view"><canvas id="stab-side" style="--ar: 1 / 1" aria-label="Side view of the robot and arm with the center of mass and its plumb line; the robot leans when it tips"></canvas><figcaption>Side view</figcaption></figure>
-              <figure class="stab-view wide"><canvas id="stab-chart" style="--ar: 3 / 1" aria-label="Chart of stability margin versus arm extension, with and without a front caster"></canvas><figcaption>Margin vs. arm extension</figcaption></figure>
+              <figure class="stab-view"><canvas id="stab-side" style="--ar: 1 / 1" aria-label="Side view of the robot and back-mounted arm with the center of mass and its plumb line; the robot leans when it tips"></canvas><figcaption>Side view</figcaption></figure>
+              <figure class="stab-view wide"><canvas id="stab-chart" style="--ar: 3 / 1" aria-label="Chart of stability margin versus arm extension, with and without the caster platform"></canvas><figcaption>Margin vs. arm extension</figcaption></figure>
             </div>
             <div class="widget-side">
               <div id="stab-status"></div>
-              <div class="control"><label for="stab-ext">Arm extension <output for="stab-ext"></output></label><input type="range" id="stab-ext" min="0.02" max="0.25" step="0.005" value="0.12"></div>
+              <div class="control"><label for="stab-ext">Arm extension <output for="stab-ext"></output></label><input type="range" id="stab-ext" min="0.02" max="0.25" step="0.005" value="0.2"></div>
               <div class="control"><label for="stab-pan">Arm pan <output for="stab-pan"></output></label><input type="range" id="stab-pan" min="-110" max="110" step="1" value="0"></div>
               <div class="control"><label for="stab-payload">Payload <output for="stab-payload"></output></label><input type="range" id="stab-payload" min="0" max="0.3" step="0.01" value="0.05"></div>
-              <label class="check"><input type="checkbox" id="stab-caster"> Add front caster</label>
+              <label class="check"><input type="checkbox" id="stab-caster"> Add caster platform</label>
               <dl class="readout" id="stab-readout"></dl>
             </div>
           </div>
           <p class="widget-note">The robot stays upright while the combined center of mass
-            $\bar{\mathbf{p}} = \frac{\sum_i m_i \mathbf{p}_i}{\sum_i m_i}$ lies inside the support polygon of its contact points. The side view follows the plumb line from the center of mass down to the floor: once it falls outside the support span, the robot pivots on its front contact. The chart sweeps the arm's whole reach for the current pan and payload. Braking at deceleration $a$ shifts the effective center forward by $h\,a/g$, so the margin $m$ allows $a_{\max} = g\,m/h$. Masses and positions are estimates in <code>assets/js/robot-params.js</code>. <span class="todo">replace with measured values</span></p>
+            $\bar{\mathbf{p}} = \frac{\sum_i m_i \mathbf{p}_i}{\sum_i m_i}$ lies inside the support polygon of its contact points. The side view drops a plumb line from the center of mass to the floor. Once it falls outside the support span, the robot pivots on its rear contact. The chart sweeps the arm's whole reach for the current pan and payload. Braking at deceleration $a$ shifts the effective center by $h\,a/g$, so a margin $m$ allows $a_{\max} = g\,m/h$. Masses and positions are estimates in <code>assets/js/robot-params.js</code>. <span class="todo">replace with measured values</span></p>
         </div>
       </div>
     </section>

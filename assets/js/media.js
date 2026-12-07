@@ -7,63 +7,34 @@
      { kind: "mp4", src: "assets/video/file.mp4", poster: "…" } local file (keep < 50 MB)
      { kind: "none", todo: "what to record" }                  dashed TODO box
 
-   placeholder: true  → shows a "Placeholder video from …" badge.
-   Every placeholder:true entry MUST be replaced before submission.
+   Borrowing someone else's video as a stand-in? Add
+     placeholder: true, credit: "Team · course", creditUrl: "…"
+   and it shows a "Placeholder video from …" badge. Replace all of those before submitting.
+   The course report needs at least one video of our own (demoMain).
    ========================================================================= */
 window.MEDIA = {
   // Full-bleed looping background on the home hero. Use a short (10–20 s),
   // muted, H.264 .mp4 under ~10 MB. Until then the animated grid is shown.
-  heroLoop: { kind: "none", todo: "10–20 s muted loop of the robot fetching an object" },
+  heroLoop: { kind: "none", todo: "10–20 s muted loop of the robot backing up to the plushie and grabbing it" },
 
-  // Main end-to-end demo (home + results)
+  // Main end-to-end demo (home + results). REQUIRED for the report.
   demoMain: {
-    kind: "youtube",
-    id: "CL-KuPaDHxg",
-    title: "Full demo: detect → navigate → grasp → deliver",
-    placeholder: true,
-    credit: "CarromBot · EECS 106A Sp26",
-    creditUrl: "https://carrombot.github.io/",
-  },
-
-  // Vertical / phone-shot clip (results grid)
-  demoShort: {
-    kind: "youtube",
-    id: "gUvkJyTCKFg",
-    vertical: true,
-    title: "Close-up of a grasp",
-    placeholder: true,
-    credit: "KnotBot · EECS 106A Sp26",
-    creditUrl: "https://joshuarmata.github.io/_knotbot/",
+    kind: "none",
+    title: "Full run: search → detect → back in → grasp → deliver",
+    todo: "Our demo video: one full run, start command to delivery (YouTube link → kind: \"youtube\")",
   },
 
   // Results video grid
-  demoStartPoses: { kind: "none", todo: "Trials from 3+ different starting poses (montage)" },
-  demoPerception: { kind: "none", todo: "Screen capture: camera feed with detection boxes + estimated floor position" },
-  demoRviz:       { kind: "none", todo: "RViz: costmap, Nav2 path and approach pose" },
+  demoStartPoses: { kind: "none", todo: "Montage: runs from 3+ different starting poses" },
+  demoPerception: { kind: "none", todo: "Screen capture: /block_detector/debug_image while the arm scans and searches" },
+  demoRviz:       { kind: "none", todo: "RViz: map, costmap, staging goal, Spin + BackUp, state markers" },
+  demoGrasp:      { kind: "none", todo: "Close-up: wrist camera view of pre-grasp → grasp → lift" },
 
   // Failure reel (results → failure modes)
   failDetect: { kind: "none", todo: "Clip: missed / false detection" },
-  failNav:    { kind: "none", todo: "Clip: robot stops out of arm reach" },
-  failGrasp:  { kind: "none", todo: "Clip: gripper closes on air / object slips" },
+  failNav:    { kind: "none", todo: "Clip: Nav2 circling the goal, or parking out of reach" },
+  failGrasp:  { kind: "none", todo: "Clip: gripper closes on air / plushie slips" },
 
-  // Hardware page
-  mountTest: { kind: "none", todo: "Clip: arm sweeping full range on the mount, LiDAR still unobstructed" },
-
-  // Synced three-view player (results). The three clips must be trimmed to start
-  // on the same frame. Chapter times are seconds into the clips.
-  synced: {
-    duration: 60, // used only while no clips exist, so the controls still work
-    panes: [
-      { label: "External camera", src: "", todo: "External view of the whole run" },
-      { label: "Robot camera + detections", src: "", todo: "Onboard camera with bounding boxes drawn" },
-      { label: "RViz", src: "", todo: "RViz screen recording (map, costmap, path, TF)" },
-    ],
-    chapters: [
-      { name: "SEARCH", t: 0 },
-      { name: "DETECT", t: 8 },
-      { name: "NAVIGATE", t: 14 },
-      { name: "GRASP", t: 32 },
-      { name: "DELIVER", t: 44 },
-    ],
-  },
+  // Implementation page
+  mountTest: { kind: "none", todo: "Clip: arm sweeping its range on the back mount, LiDAR still clear" },
 };

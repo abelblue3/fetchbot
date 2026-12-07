@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Implementation · FetchBot</title>
-  <meta name="description" content="Hardware, perception, navigation and manipulation for FetchBot, with the math, code and interactive demos.">
+  <meta name="description" content="How FetchBot is built: TurtleBot3 + back-mounted SO-101 hardware, ROS 2 packages, launch files and URDF, wrist-camera perception, Nav2 parking, MoveIt grasping, and a step-by-step full run.">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,10 +22,10 @@
         <span class="page-num" aria-hidden="true">03</span>
         <span class="eyebrow">03 · Implementation</span>
         <h1>Implementation</h1>
-        <p class="lede">How we built it: the hardware, then each software stage with the math behind it, code, and demos you can play with.</p>
+        <p class="lede">How we built it: the hardware, the ROS 2 software stage by stage with its math and real code, the launch files and robot description, and how a full run goes from power-on to delivery.</p>
         <nav class="toc" aria-label="On this page">
-          <a href="#hardware">Hardware</a><a href="#mount">Arm mount</a><a href="#bom">Bill of materials</a><a href="#software">Software</a>
-          <a href="#perception">Perception</a><a href="#navigation">Navigation</a><a href="#manipulation">Manipulation</a><a href="#reach">Reach map</a><a href="#mission">Mission control</a>
+          <a href="#hardware">Hardware</a><a href="#mount">Arm mount</a><a href="#bom">Parts</a><a href="#software">Software</a><a href="#launch">Launch files &amp; URDF</a>
+          <a href="#perception">Perception</a><a href="#navigation">Navigation</a><a href="#manipulation">Manipulation</a><a href="#mission">Mission</a><a href="#run">Full run</a><a href="#testing">Testing</a>
         </nav>
       </div>
     </header>
@@ -36,17 +36,17 @@
         <div class="section-head reveal">
           <span class="eyebrow">Hardware</span>
           <h2>The robot</h2>
-          <p>A stock TurtleBot3 base, a LeRobot SO-101 arm on a custom removable mount, and a USB camera.</p>
+          <p>A stock TurtleBot3 Burger, an SO-101 follower arm on the back on a caster platform, and a wide-angle camera on the arm's wrist.</p>
         </div>
         <div class="grid-4">
-          <div class="card reveal"><span class="eyebrow">Base</span><h4>TurtleBot3 <span class="todo">Burger/Waffle?</span></h4><p>Differential drive, 360° LiDAR, OpenCR board, onboard Raspberry Pi.</p></div>
-          <div class="card reveal"><span class="eyebrow">Arm</span><h4>LeRobot SO-101</h4><p>5 joints + gripper on Feetech STS3215 serial servos. Provided by Chase.</p></div>
-          <div class="card reveal"><span class="eyebrow">Camera</span><h4>Logitech C922</h4><p>RGB USB webcam, calibrated with the ROS <code>camera_calibration</code> checkerboard tool.</p></div>
-          <div class="card reveal"><span class="eyebrow">Compute</span><h4><span class="todo">Pi only / Pi + laptop?</span></h4><p>Where detection, Nav2 and MoveIt each run.</p></div>
+          <div class="card reveal"><span class="eyebrow">Base</span><h4>TurtleBot3 Burger</h4><p>Differential drive, 360° LDS LiDAR, OpenCR board, onboard Raspberry Pi.</p></div>
+          <div class="card reveal"><span class="eyebrow">Arm</span><h4>LeRobot SO-101 (follower)</h4><p>5 joints + gripper on 6 Feetech STS3215 serial servos, driven through ros2_control and <code>feetech_ros2_driver</code>. Provided by Chase.</p></div>
+          <div class="card reveal"><span class="eyebrow">Camera</span><h4>130° UVC wrist camera</h4><p>Mounted on the gripper. Streams 640×360 @ 10 fps through gscam, with white balance locked at 2800 K. <span class="todo">camera model</span></p></div>
+          <div class="card reveal"><span class="eyebrow">Compute</span><h4>Raspberry Pi + laptop</h4><p>The Pi runs drivers only. The laptop runs localization, Nav2, vision, MoveIt and the mission. Both run ROS 2 Humble.</p></div>
         </div>
         <div class="subsection grid-2">
-          <figure class="reveal"><div class="placeholder ratio-4x3" data-todo="Photo: the full robot, side view, arm extended"></div></figure>
-          <figure class="reveal"><div class="placeholder ratio-4x3" data-todo="Photo: wiring and power (servo bus, battery, USB)"></div></figure>
+          <figure class="reveal"><div class="placeholder ratio-4x3" data-todo="Photo: the full robot, side view, arm tucked on the back"></div></figure>
+          <figure class="reveal"><div class="placeholder ratio-4x3" data-todo="Photo: the wrist camera on the gripper, and the wiring (servo bus, USB, power)"></div></figure>
         </div>
       </div>
     </section>
@@ -56,37 +56,27 @@
       <div class="container">
         <div class="section-head reveal">
           <span class="eyebrow">Mechanical</span>
-          <h2>Custom arm mount</h2>
-          <p>A 3D-printed adapter attaches the SO-101 to the TurtleBot's plate holes without permanent changes. <span class="todo">Describe the final design, material, infill and fasteners</span></p>
+          <h2>Back mount &amp; caster platform</h2>
+          <p>The arm sits behind the TurtleBot on a removable platform with its own caster (see <a href="design.html#stability">why</a>). To ROS, the mount is just a static transform from the TurtleBot's <code>base_link</code> to the arm's <code>follower/base_link</code>: <code>mount_x</code> −0.12 m and <code>mount_yaw</code> π (the arm faces backward). <span class="todo">Describe the platform: material, how it attaches, caster</span></p>
         </div>
         <div class="split">
           <div class="reveal">
             <div class="model-wrap">
-              <model-viewer src="assets/models/mount.glb" alt="3D model of the arm mount" camera-controls auto-rotate shadow-intensity="1" exposure="1.1"></model-viewer>
-              <div class="placeholder" data-todo="Export the mount CAD as assets/models/mount.glb (drag to rotate once it's there)"></div>
+              <model-viewer src="assets/models/mount.glb" alt="3D model of the arm mount and caster platform" camera-controls auto-rotate shadow-intensity="1" exposure="1.1"></model-viewer>
+              <div class="placeholder" data-todo="Export the platform/mount CAD as assets/models/mount.glb (drag to rotate once it's there)"></div>
             </div>
           </div>
           <div class="reveal">
-            <h3>Requirements for the mount</h3>
+            <h3>What the mount had to do</h3>
             <ul>
-              <li>Removable: mounts on existing TurtleBot plate holes.</li>
-              <li>Keeps the arm's full range of motion.</li>
-              <li>Doesn't block the LiDAR's field of view.</li>
-              <li>Stiff enough that the arm base doesn't wobble during grasps.</li>
-              <li>Room for a front caster or stabilizer (see the <a href="design.html#hard">tip-over demo</a>).</li>
+              <li>Attach without permanent changes to the lab's TurtleBot.</li>
+              <li>Keep the arm's full range for reaching the floor behind the robot.</li>
+              <li>Carry the arm's weight on its own caster, so the robot can't tip backward.</li>
+              <li>Stay out of the LiDAR's view as much as possible. The remaining rear window (π ± 22.5°) is filtered out in software.</li>
             </ul>
-            <p><a href="materials.html#cad">Download STL / STEP files →</a></p>
+            <p class="muted">The measured transform goes in as launch arguments: <code>robot_bringup.launch.py mount_x:=… mount_y:=… mount_z:=… mount_yaw:=…</code></p>
           </div>
         </div>
-        <div class="subsection reveal">
-          <h3>Iterations</h3>
-          <div class="grid-3">
-            <figure><div class="placeholder ratio-4x3" data-todo="Mount v1 photo / render"></div><figcaption>v1 · <span class="todo">what went wrong</span></figcaption></figure>
-            <figure><div class="placeholder ratio-4x3" data-todo="Mount v2 photo / render"></div><figcaption>v2 · <span class="todo">what changed</span></figcaption></figure>
-            <figure><div class="placeholder ratio-4x3" data-todo="Final mount photo"></div><figcaption>Final · <span class="todo">why it works</span></figcaption></figure>
-          </div>
-        </div>
-        <div class="subsection reveal" data-media="mountTest" data-caption="Range-of-motion test on the mount using the default LeRobot software."></div>
       </div>
     </section>
 
@@ -102,23 +92,27 @@
             <h4>Lab resources</h4>
             <div class="table-wrap"><table>
               <thead><tr><th>Item</th><th class="num">Qty</th></tr></thead>
-              <tbody><tr><td>TurtleBot3</td><td class="num">1</td></tr><tr><td>Logitech C922 RGB camera</td><td class="num">1</td></tr></tbody>
+              <tbody><tr><td>TurtleBot3 Burger (Raspberry Pi, OpenCR, LDS LiDAR)</td><td class="num">1</td></tr><tr><td>Laptop running ROS 2 Humble</td><td class="num">1</td></tr></tbody>
             </table></div>
-            <h4 style="margin-top:28px">Other robotic platforms</h4>
+            <h4 style="margin-top:28px">Team-provided</h4>
             <div class="table-wrap"><table>
               <thead><tr><th>Item</th><th class="num">Qty</th><th>Owner</th></tr></thead>
-              <tbody><tr><td>LeRobot SO-101 robotic arm</td><td class="num">1</td><td>Charles Ballentine</td></tr></tbody>
+              <tbody>
+                <tr><td>LeRobot SO-101 follower arm (6 × STS3215)</td><td class="num">1</td><td>Charles Ballentine</td></tr>
+                <tr><td>130° UVC wrist camera</td><td class="num">1</td><td><span class="todo">owner</span></td></tr>
+              </tbody>
             </table></div>
           </div>
           <div class="reveal">
-            <h4>Other purchases</h4>
+            <h4>Built / purchased</h4>
             <div class="table-wrap"><table>
               <thead><tr><th>Item</th><th class="num">Qty</th><th>Purpose</th></tr></thead>
               <tbody>
-                <tr><td>3D printing filament</td><td class="num"><span class="todo">qty</span></td><td>Custom removable arm mount</td></tr>
+                <tr><td>Caster platform + arm mount</td><td class="num">1</td><td>Carries the back-mounted arm (<span class="todo">material</span>)</td></tr>
+                <tr><td>Caster</td><td class="num"><span class="todo">qty</span></td><td>Keeps the robot from tipping backward</td></tr>
                 <tr><td>Mounting hardware</td><td class="num"><span class="todo">qty</span></td><td>Screws, nuts, standoffs</td></tr>
-                <tr><td>Casters / stabilizers</td><td class="num"><span class="todo">qty</span></td><td>Keep the robot from tipping under the arm's weight</td></tr>
-                <tr><td>Portable power source</td><td class="num"><span class="todo">qty</span></td><td>Power the arm while driving, if needed</td></tr>
+                <tr><td>Arm power</td><td class="num"><span class="todo">qty</span></td><td><span class="todo">TurtleBot battery or separate pack?</span></td></tr>
+                <tr><td>Target: yellow plushie</td><td class="num">1</td><td>The object to fetch</td></tr>
               </tbody>
             </table></div>
           </div>
@@ -131,29 +125,76 @@
       <div class="container">
         <div class="section-head reveal">
           <span class="eyebrow">Software</span>
-          <h2>ROS 2 packages</h2>
-          <p>See the <a href="design.html#architecture">architecture diagram</a> for how they connect. <span class="todo">Match to the final repo</span></p>
+          <h2>ROS 2 packages &amp; nodes</h2>
+          <p>A colcon workspace on ROS 2 Humble. See the <a href="design.html#architecture">architecture diagram</a> for how the nodes connect, and <a data-site="repo" href="#">the repository</a> for everything below.</p>
         </div>
-        <div class="split">
+        <div class="table-wrap reveal"><table>
+          <thead><tr><th>Package</th><th>What it does</th><th>Ours?</th></tr></thead>
+          <tbody>
+            <tr><td><code>mobile_manipulation</code></td><td>The mission: state machine, standoff/parking math, arm planner, Nav2 parameter patching, launch files, tests.</td><td>Yes</td></tr>
+            <tr><td><code>block_perception</code> (<a data-site="visionRepo" href="#">vision repo</a>)</td><td>Finds the target in the wrist image and publishes its position (HSV node, plus the YOLO-World alternative).</td><td>Yes</td></tr>
+            <tr><td><code>so101_bringup</code>, <code>so101_moveit_config</code>, <code>so101_description</code></td><td>SO-101 arm drivers, controllers, cameras, MoveIt config and URDF, vendored from <a data-site="upstreamArm" href="#">so101-ros-physical-ai</a> with our calibration, camera pipeline and TF fixes.</td><td>Adapted</td></tr>
+            <tr><td><code>feetech_ros2_driver</code></td><td>ros2_control hardware interface for the STS3215 servos (submodule, fork branch <code>feat/joint-config-and-calibration</code>).</td><td>Upstream</td></tr>
+            <tr><td>turtlebot3, Nav2, laser_filters, Cartographer</td><td>Base drivers, mapping, localization and navigation.</td><td>Upstream</td></tr>
+          </tbody>
+        </table></div>
+
+        <div class="subsection split">
           <div class="table-wrap reveal"><table>
-            <thead><tr><th>Node</th><th>In</th><th>Out</th></tr></thead>
+            <thead><tr><th>Node</th><th>Role</th></tr></thead>
             <tbody>
-              <tr><td><code>perception_node</code></td><td><code>/image_raw</code>, TF</td><td><code>/target_pose</code>, <code>/detections</code></td></tr>
-              <tr><td><code>mission_fsm</code></td><td><code>/target_pose</code>, <code>/joint_states</code></td><td>Nav2 + MoveIt action goals</td></tr>
-              <tr><td>Nav2 (stock)</td><td><code>/scan</code>, <code>/odom</code>, map</td><td><code>/cmd_vel</code></td></tr>
-              <tr><td>MoveIt 2 (configured)</td><td>pose goals, <code>/joint_states</code></td><td>joint trajectories</td></tr>
-              <tr><td><code>so101_driver</code></td><td>joint trajectories</td><td><code>/joint_states</code>, servo bus</td></tr>
+              <tr><td><a data-code="mobile_manipulation/mobile_manipulation/state_machine.py" href="#"><code>state_machine</code></a></td><td>Runs the mission. Services <code>/state_machine/start</code> and <code>/state_machine/cancel</code>; publishes <code>/state_machine/state</code> and RViz markers.</td></tr>
+              <tr><td><a data-code="mobile_manipulation/mobile_manipulation/standoff_calculator.py" href="#"><code>standoff_calculator</code></a></td><td>Parking-pose math, and the Nav2 goal it sends.</td></tr>
+              <tr><td><a data-code="mobile_manipulation/mobile_manipulation/so101_arm_planner.py" href="#"><code>so101_arm_planner</code></a></td><td>IK via <code>/compute_ik</code>, then FollowJointTrajectory. Services for scan, pre-grasp, grasp, lift, place and tuck, plus the gripper.</td></tr>
+              <tr><td><a data-code="vision:block_perception/block_pose_node.py" href="#"><code>block_pose_node</code></a></td><td>HSV detection → floor position → TF <code>block</code>.</td></tr>
+              <tr><td><a data-code="mobile_manipulation/mobile_manipulation/fake_block_publisher.py" href="#"><code>fake_block_publisher</code></a></td><td>Testing: a fake target TF for runs without the camera.</td></tr>
             </tbody>
           </table></div>
           <div class="code-block reveal">
             <div class="code-head"><span>repository layout</span><a data-site="repo" href="#">GitHub →</a></div>
-<pre class="plain"><code>fetchbot_ws/src/
-├── fetchbot_bringup/     # launch files, params, maps
-├── fetchbot_perception/  # detector + pixel → floor
-├── fetchbot_mission/     # state machine
-├── so101_description/    # URDF / meshes (arm + mount)
-├── so101_moveit_config/  # MoveIt Setup Assistant output
-└── so101_driver/         # ros2_control hardware interface</code></pre>
+<pre class="plain"><code>src/                          # git repo = colcon src/
+├── mobile_manipulation/      # our pipeline
+│   ├── mobile_manipulation/  # state_machine, geometry, arm planner, …
+│   ├── launch/               # robot_bringup, mission, dry_run, record
+│   ├── config/               # pipeline.yaml, laser_filter.yaml
+│   └── test/                 # pytest suites
+├── vision/                   # block_perception (submodule)
+├── so101-ros-physical-ai/    # SO-101 stack (vendored)
+└── magic_words.txt           # run commands, in order</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= LAUNCH FILES & URDF (3c) ================= -->
+    <section id="launch">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Launch files &amp; robot description</span>
+          <h2>What starts where</h2>
+          <p>Two machines, two launch files. Most tunable values live in <a data-code="mobile_manipulation/config/pipeline.yaml" href="#"><code>pipeline.yaml</code></a> and the launch arguments.</p>
+        </div>
+        <div class="table-wrap reveal"><table>
+          <thead><tr><th>File</th><th>Runs on</th><th>Starts</th></tr></thead>
+          <tbody>
+            <tr><td><code>turtlebot3_bringup robot.launch.py</code></td><td>Pi</td><td>Stock TurtleBot3 stack: motors, LiDAR, odometry.</td></tr>
+            <tr><td><a data-code="mobile_manipulation/launch/robot_bringup.launch.py" href="#"><code>robot_bringup.launch.py</code></a></td><td>Pi</td><td>The SO-101 via <code>follower_split.launch.py</code> (ros2_control, <code>follower/</code> TF prefix), the wrist camera only, and the arm mount transform.</td></tr>
+            <tr><td><a data-code="mobile_manipulation/launch/mission.launch.py" href="#"><code>mission.launch.py</code></a></td><td>Laptop</td><td>LiDAR filter, Nav2 with patched parameters (map + AMCL), image relay, <code>block_pose_node</code>, <code>move_group</code>, <code>so101_arm_planner</code>, <code>state_machine</code>, RViz. Modes <code>full | arm_only | nav_only</code>, plus <code>bench:=true</code>.</td></tr>
+            <tr><td><a data-code="mobile_manipulation/launch/dry_run.launch.py" href="#"><code>dry_run.launch.py</code></a></td><td>Laptop</td><td>The whole mission in Gazebo with a mock arm and a fake target: no hardware needed.</td></tr>
+            <tr><td><a data-code="mobile_manipulation/launch/record.launch.py" href="#"><code>record.launch.py</code></a></td><td>Laptop</td><td>Records a trial to a rosbag (<code>~/bags/&lt;name&gt;</code>).</td></tr>
+          </tbody>
+        </table></div>
+        <div class="subsection split">
+          <div class="reveal">
+            <h3>Robot description (URDF)</h3>
+            <p>The arm uses the SO-101 URDF from <code>so101_description</code> (generated from TheRobotStudio's Onshape CAD). Its <code>follower/</code> prefix keeps the arm's <code>base_link</code> from clashing with the TurtleBot's. MoveIt's model isn't prefixed, so the planner computes targets in <code>follower/base_link</code> and sends them to IK as <code>base_link</code> (the same frame under a different name).</p>
+            <p>The wrist camera is added to the URDF as a fixed joint on <code>gripper_link</code> (<code>cam_wrist_xyz</code> 0.0202, 0.0388, −0.0234 m), so its pose is always known through TF.</p>
+          </div>
+          <div class="card reveal">
+            <span class="eyebrow">Interactive</span>
+            <h3>Explore the arm model in 3D</h3>
+            <p>The same SO-101 URDF and meshes, loaded in your browser and mounted on a TurtleBot: move each joint, drag a target to watch inverse kinematics solve, or play a pick-and-place.</p>
+            <a class="btn btn-primary btn-sm" href="simulation.html">Open the 3D arm model →</a>
           </div>
         </div>
       </div>
@@ -164,75 +205,71 @@
       <div class="container">
         <div class="section-head reveal">
           <span class="eyebrow">Stage 1 · Sense</span>
-          <h2>Perception: from pixels to a floor position</h2>
-          <p>The camera gives us a 2D bounding box. To drive to the object we need its 3D position in the map. The C922 has no depth sensor, so we assume the object rests on the floor plane.</p>
+          <h2>Perception: from a pixel to a position</h2>
+          <p>The wrist camera gives a 2D image with no depth. Because the plushie rests on the floor, its center lies on a known plane, and that's enough to recover its 3D position from one pixel.</p>
         </div>
 
         <div class="split">
           <div class="reveal">
-            <h3>1 · Detection</h3>
-            <p>We take the <strong>bottom-center</strong> of the bounding box as the pixel where the object touches the floor. <span class="todo">Which detector and why</span></p>
-            <div class="table-wrap"><table>
-              <thead><tr><th>Detector</th><th class="num">FPS</th><th class="num">Precision</th><th>Notes</th></tr></thead>
-              <tbody>
-                <tr><td>Color threshold</td><td class="num"><span class="todo">–</span></td><td class="num"><span class="todo">–</span></td><td>Baseline</td></tr>
-                <tr><td>YOLO <span class="todo">version</span></td><td class="num"><span class="todo">–</span></td><td class="num"><span class="todo">–</span></td><td></td></tr>
-                <tr><td>Open-vocab <span class="todo">model</span></td><td class="num"><span class="todo">–</span></td><td class="num"><span class="todo">–</span></td><td>Text prompt</td></tr>
-              </tbody>
-            </table></div>
+            <h3>1 · Find it (HSV)</h3>
+            <ol>
+              <li>Convert to HSV and keep pixels in <code>[27, 30, 110]</code>–<code>[37, 100, 255]</code>, the plushie's pale yellow (tuned with <code>tools/hsv_tune.py</code>).</li>
+              <li>Morphological open, then close, to remove specks and fill holes.</li>
+              <li>Keep the largest blob above <code>min_area_px</code>, and take its centroid $(u, v)$ from image moments.</li>
+            </ol>
+            <p class="muted">Alternative: <code>yolo_world_node</code> (YOLO-World, prompt "stuffed animal") finds the target by name. Distractor classes and box-shape checks reject false hits, and an optional HSV gate adds a second opinion. It publishes the same TF, so it's a drop-in swap.</p>
           </div>
           <div class="reveal">
             <h3>2 · Camera model</h3>
-            <p>The pinhole model maps a 3D point to a pixel through the intrinsics $K$ (from calibration) and the camera pose $[R\,|\,t]$:</p>
+            <p>The camera is calibrated (intrinsics $K$, plumb-bob distortion). At 640×360: $f_x = 413.0$, $f_y = 413.8$, $c_x = 326.9$, $c_y = 189.9$.</p>
             <div class="math-block">$$\lambda\begin{bmatrix}u\\v\\1\end{bmatrix} = K\begin{bmatrix}R & t\end{bmatrix}\begin{bmatrix}X\\Y\\Z\\1\end{bmatrix},\qquad K = \begin{bmatrix}f_x & 0 & c_x\\ 0 & f_y & c_y\\ 0&0&1\end{bmatrix}$$</div>
-            <p class="muted">Calibrated $K$: <span class="todo">paste values from camera_calibration</span></p>
+            <p class="muted">The 640×360 calibration is the 1080p one scaled by ⅓ (an exact 3× downscale of the full field of view).</p>
           </div>
         </div>
 
         <div class="subsection reveal">
-          <h3>3 · Back-project and intersect the floor</h3>
-          <p>Inverting the projection gives a <em>ray</em>, not a point. We rotate it into the robot frame with the camera's mounted pose $g_{bc} = (R_{bc}, \mathbf{o}_b)$ and intersect it with the floor $z = 0$:</p>
-          <div class="math-block">$$\mathbf{d}_c = K^{-1}\begin{bmatrix}u\\v\\1\end{bmatrix},\qquad \mathbf{d}_b = R_{bc}\,\mathbf{d}_c,\qquad \mathbf{p}(s) = \mathbf{o}_b + s\,\mathbf{d}_b$$
-          $$p_z(s^\ast) = 0 \;\Rightarrow\; s^\ast = -\frac{o_z}{d_z}\quad(d_z < 0),\qquad \mathbf{p}_{\text{map}} = g_{\text{map},b}\;\mathbf{p}(s^\ast)$$</div>
-          <p>The last step uses the TF chain <code>camera_link → base_link → odom → map</code>, which AMCL keeps up to date.</p>
-          <div class="callout"><p><strong>Error grows with distance squared.</strong> For a camera at height $h$ seeing a point at range $r$, a pixel error $\Delta v$ becomes a range error of about $\Delta r \approx \dfrac{h^2 + r^2}{h}\cdot\dfrac{\Delta v}{f_y}$. That's why we re-detect up close before grasping. Try it below: click near the horizon and watch the "1 px error" readout.</p></div>
+          <h3>3 · Undistort, cast a ray, hit the plane</h3>
+          <p>Undistort the pixel and turn it into a ray, then rotate it into the robot frame using the camera pose $g_{bc} = (R_{bc}, \mathbf{o}_b)$ from TF <strong>at the image's own timestamp</strong> (the camera moves with the arm). Finally, intersect it with the horizontal plane through the target's center, $z = h/2$:</p>
+          <div class="math-block">$$\mathbf{d}_c = \frac{\text{undistort}(u, v)}{\lVert\cdot\rVert},\qquad \mathbf{d}_b = R_{bc}\,\mathbf{d}_c,\qquad \mathbf{p}(s) = \mathbf{o}_b + s\,\mathbf{d}_b$$
+          $$s^\ast = \frac{h/2 - o_z}{d_z}\quad(s^\ast > 0),\qquad \mathbf{p}_{\text{target}} = \mathbf{o}_b + s^\ast\,\mathbf{d}_b$$</div>
+          <div class="callout"><p><strong>Error grows with distance squared.</strong> For a camera at height $h_c$ seeing a point at range $r$, a pixel error $\Delta v$ becomes a range error of about $\Delta r \approx \dfrac{h_c^2 + r^2}{h_c}\cdot\dfrac{\Delta v}{f_y}$. That's why the robot looks again from the scan pose after parking, when the target is close.</p></div>
         </div>
 
         <div class="widget reveal" id="camera-demo">
-          <div class="widget-head"><h4>Try it: pixel → floor</h4><span class="eyebrow">Interactive · click the camera image</span></div>
+          <div class="widget-head"><h4>Try it: pixel → target position</h4><span class="eyebrow">Interactive · click the camera image</span></div>
           <div class="widget-body">
             <div class="widget-canvas cam-views">
-              <canvas id="cam-side" style="--ar: 3 / 1" aria-label="Side view of the camera's field of view and the selected ray hitting the floor"></canvas>
-              <div><canvas id="cam-image" style="--ar: 4 / 3" tabindex="0" aria-label="Simulated camera image. Click or use arrow keys to choose a pixel."></canvas></div>
+              <canvas id="cam-side" style="--ar: 3 / 1" aria-label="Side view of the wrist camera's field of view and the selected ray reaching the target plane"></canvas>
+              <div><canvas id="cam-image" style="--ar: 16 / 9" tabindex="0" aria-label="Simulated 640 by 360 wrist-camera image. Click or use arrow keys to choose a pixel."></canvas></div>
             </div>
             <div class="widget-side">
               <div id="cam-status"></div>
-              <div class="control"><label for="cam-h">Camera height <output for="cam-h"></output></label><input type="range" id="cam-h" min="0.1" max="0.45" step="0.01" value="0.2"></div>
-              <div class="control"><label for="cam-tilt">Tilt down <output for="cam-tilt"></output></label><input type="range" id="cam-tilt" min="0" max="70" step="1" value="30"></div>
+              <div class="control"><label for="cam-h">Camera height <output for="cam-h"></output></label><input type="range" id="cam-h" min="0.1" max="0.45" step="0.01" value="0.22"></div>
+              <div class="control"><label for="cam-tilt">Tilt down <output for="cam-tilt"></output></label><input type="range" id="cam-tilt" min="10" max="80" step="1" value="44"></div>
               <dl class="readout" id="cam-readout"></dl>
             </div>
           </div>
-          <p class="widget-note">The cyan grid is the floor projected into the image, in 25 cm steps. Intrinsics come from the C922's nominal field of view. <span class="todo">swap in our calibrated K</span></p>
+          <p class="widget-note">Uses the wrist camera's calibrated focal lengths and image size. The cyan grid is the floor projected into the image, in 25 cm steps. Height and tilt default to the scan pose (estimated from the arm's forward kinematics). Lens distortion is left out here, but the real node removes it.</p>
         </div>
 
         <div class="code-block reveal">
-          <div class="code-head"><span>fetchbot_perception/perception_node.py · illustrative sketch</span><a data-site="repo" href="#">full source →</a></div>
-<pre><code class="language-python"># TODO: replace with our real code
-def image_callback(self, msg):
-    frame = self.bridge.imgmsg_to_cv2(msg, "bgr8")
-    box = self.detector(frame)                    # our detector
-    if box is None:
-        return
-    u, v = box.bottom_center()                    # floor contact pixel
-    d_cam = self.K_inv @ np.array([u, v, 1.0])    # ray in camera frame
+          <div class="code-head"><span>block_perception/block_pose_node.py · real code</span><a data-code="vision:block_perception/block_pose_node.py" href="#">full source →</a></div>
+<pre><code class="language-python">def ray_plane_intersection(origin, direction, plane_z):
+    # direction_z close to 0 means the ray is level, so it never reaches the plane
+    if abs(direction[2]) &lt; 1e-9:
+        return None
+    # How far to travel along the ray to reach the plane's height.
+    s = (plane_z - origin[2]) / direction[2]
+    # s &lt;= 0 means the plane is behind the camera
+    if s &lt;= 0:
+        return None
+    return origin + s * direction
 
-    tf = self.tf_buffer.lookup_transform("base_link", msg.header.frame_id, Time())
-    o, R = to_origin_and_rotation(tf)
-    d = R @ d_cam
-    if d[2] >= 0:                                 # ray points above the horizon
-        return
-    p_base = o + (-o[2] / d[2]) * d               # intersect z = 0
-    self.publish_target(p_base, frame_id="base_link")</code></pre>
+# in image_callback, after the TF lookup at the image stamp:
+d_cam = self.pixel_to_camera_ray(u, v)     # undistorted, unit length
+d_tgt = R @ d_cam                          # rotate into target_frame
+plane_z = self.block_height / 2.0          # plane through the object's center
+hit = ray_plane_intersection(origin, d_tgt, plane_z)</code></pre>
         </div>
       </div>
     </section>
@@ -242,37 +279,60 @@ def image_callback(self, msg):
       <div class="container">
         <div class="section-head reveal">
           <span class="eyebrow">Stage 2 · Plan</span>
-          <h2>Navigation: getting within arm's reach</h2>
-          <p>We map the lab once with <span class="todo">slam_toolbox / Cartographer</span>, then localize with AMCL and plan with Nav2. Our job is choosing <em>where</em> to stop.</p>
+          <h2>Navigation: parking with your back to the target</h2>
+          <p>We map the lab once with Cartographer while driving by teleop, then localize on that map with AMCL. Nav2's stock TurtleBot parameters are patched at launch (<a data-code="mobile_manipulation/mobile_manipulation/nav2_params.py" href="#"><code>nav2_params.py</code></a>): a footprint polygon that includes the platform and tucked arm, 0.15 m / 0.10 rad goal tolerances, reversing allowed, the filtered scan topic, and a <code>behavior_server</code> for Spin and BackUp.</p>
         </div>
         <div class="split">
           <div class="reveal">
-            <h3>Approach pose</h3>
-            <p>Stop at a standoff distance $d^\ast$ from the object, along the line from the robot to it, facing the object:</p>
-            <div class="math-block">$$\hat{\mathbf{u}} = \frac{\mathbf{p}_o - \mathbf{p}_r}{\lVert \mathbf{p}_o - \mathbf{p}_r\rVert},\qquad \mathbf{p}_g = \mathbf{p}_o - d^\ast\,\hat{\mathbf{u}},\qquad \psi_g = \operatorname{atan2}(\hat u_y, \hat u_x)$$</div>
-            <p>Nav2 takes orientation as a quaternion: $q = \big(0,\,0,\,\sin\tfrac{\psi_g}{2},\,\cos\tfrac{\psi_g}{2}\big)$. The best $d^\ast$ puts the object in the middle of the arm's reachable floor band (see the <a href="#reach">reach map</a>).</p>
+            <h3>Where to park</h3>
+            <p>We want the target to end up at $\mathbf{p}_{des}$ in the robot's own frame. For a back-mounted arm that's straight behind, $\mathbf{p}_{des} = (-d, 0)$ with $d$ = 0.35 m. Keeping the target's current bearing $\beta$ from the robot, solve for the base pose $(\mathbf{r}, \psi)$:</p>
+            <div class="math-block">$$\psi = \beta - \operatorname{atan2}(p_y, p_x),\qquad \mathbf{r} = \mathbf{b} - R(\psi)\,\mathbf{p}_{des}$$</div>
+            <p>With $p_x &lt; 0$, $\psi = \beta - \pi$, so the robot parks facing away from the target.</p>
           </div>
           <div class="reveal">
-            <figure><div class="placeholder ratio-4x3" data-todo="Screenshot: SLAM map of the lab with the costmap and a planned path"></div></figure>
+            <h3>How to get there</h3>
+            <ol>
+              <li><strong>Staging:</strong> <code>NavigateToPose</code> to 0.7 m from the target, facing it (room to turn, loose tolerance).</li>
+              <li><strong>Spin:</strong> Nav2 turns in place so the back points at the target from where the robot actually stopped.</li>
+              <li><strong>BackUp:</strong> a short straight reverse to exactly $d$. This small odometry move gives the precision that Nav2's goal tolerance can't.</li>
+            </ol>
           </div>
         </div>
+
+        <div class="widget reveal" id="reach">
+          <div class="widget-head"><h4>Try it: does the parked arm reach the target?</h4><span class="eyebrow">Interactive · top-down view</span></div>
+          <div class="widget-body">
+            <div class="widget-canvas"><canvas id="reach-canvas" style="--ar: 4 / 3" aria-label="Top-down view of the robot with the back-mounted arm's reachable floor region and the target's position error"></canvas></div>
+            <div class="widget-side">
+              <div id="reach-status"></div>
+              <div class="control"><label for="reach-d">Standoff d <output for="reach-d"></output></label><input type="range" id="reach-d" min="0.15" max="0.6" step="0.005"></div>
+              <div class="control"><label for="reach-tol">Position error <output for="reach-tol"></output></label><input type="range" id="reach-tol" min="0" max="0.25" step="0.005"></div>
+              <dl class="readout" id="reach-readout"></dl>
+            </div>
+          </div>
+          <p class="widget-note">The lime ring is where a straight-down gripper can touch the floor from the parked robot. The default $d$ is <code>pipeline.yaml</code>'s 0.35 m. Drag the error to Nav2's 0.15 m tolerance to see why the final BackUp matters. Arm dimensions are estimates in <code>robot-params.js</code>.</p>
+        </div>
+
         <div class="code-block reveal">
-          <div class="code-head"><span>fetchbot_mission/approach.py · illustrative sketch</span><a data-site="repo" href="#">full source →</a></div>
-<pre><code class="language-python"># TODO: replace with our real code
-from nav2_simple_commander.robot_navigator import BasicNavigator, TaskResult
+          <div class="code-head"><span>mobile_manipulation/geometry.py · real code</span><a data-code="mobile_manipulation/mobile_manipulation/geometry.py" href="#">full source →</a></div>
+<pre><code class="language-python">def solve_standoff(block_xy, robot_xy, p_des):
+    """Base pose (x, y, yaw) that places the block at ``p_des`` in the base frame.
 
-def approach_pose(p_obj, p_robot, d_star):
-    u = (p_obj - p_robot) / np.linalg.norm(p_obj - p_robot)
-    goal = p_obj - d_star * u
-    yaw = math.atan2(u[1], u[0])
-    return make_pose_stamped("map", goal, yaw)   # sets q = (0, 0, sin(yaw/2), cos(yaw/2))
-
-nav = BasicNavigator()
-nav.goToPose(approach_pose(p_obj, p_robot, D_STAR))
-while not nav.isTaskComplete():
-    feedback = nav.getFeedback()
-if nav.getResult() != TaskResult.SUCCEEDED:
-    ...  # recovery: re-detect and retry</code></pre>
+    The heading keeps the block's current bearing from the robot: the robot faces
+    the block for a front-mounted arm (p_des.x > 0) and faces away for a
+    back-mounted arm (p_des.x < 0).
+        block_in_base = R(-yaw) (block - r) = p_des   =>   r = block - R(yaw) p_des
+    """
+    bx, by = float(block_xy[0]), float(block_xy[1])
+    rx, ry = float(robot_xy[0]), float(robot_xy[1])
+    px, py = float(p_des[0]), float(p_des[1])
+    dx, dy = bx - rx, by - ry
+    bearing = math.atan2(dy, dx) if math.hypot(dx, dy) &gt; 1e-6 else 0.0
+    yaw = wrap_angle(bearing - math.atan2(py, px))
+    c, s = math.cos(yaw), math.sin(yaw)
+    x = bx - (c * px - s * py)
+    y = by - (s * px + c * py)
+    return (x, y, yaw)</code></pre>
         </div>
       </div>
     </section>
@@ -282,100 +342,47 @@ if nav.getResult() != TaskResult.SUCCEEDED:
       <div class="container">
         <div class="section-head reveal">
           <span class="eyebrow">Stage 3 · Act</span>
-          <h2>Manipulation: kinematics of the SO-101</h2>
-          <p>MoveIt 2 does the full 5-DOF inverse kinematics and collision checking from our URDF. The math below is the model it works from, plus a planar version that shows how floor grasps work.</p>
+          <h2>Manipulation: a top-down grasp with five joints</h2>
+          <p>The arm planner finds the target in the arm's own frame, builds pre-grasp and grasp poses, asks MoveIt's <code>/compute_ik</code> (group <code>manipulator</code>, tip <code>gripper_frame_link</code> at the fingertips) for joint angles, and sends them to <code>arm_trajectory_controller</code> as a FollowJointTrajectory goal.</p>
         </div>
 
         <div class="split">
           <div class="reveal">
-            <h3>Forward kinematics (product of exponentials)</h3>
-            <p>With joint twists $\xi_i$ expressed in the base frame at the zero configuration:</p>
-            <div class="math-block">$$g_{st}(\theta) = e^{\hat{\xi}_1\theta_1}\,e^{\hat{\xi}_2\theta_2}\,e^{\hat{\xi}_3\theta_3}\,e^{\hat{\xi}_4\theta_4}\,e^{\hat{\xi}_5\theta_5}\;g_{st}(0),\qquad \xi_i = \begin{bmatrix}-\omega_i\times q_i\\ \omega_i\end{bmatrix}$$</div>
+            <h3>Orientation: tied to the pan</h3>
+            <p>A 6-DOF arm could point its gripper anywhere. The SO-101 has five joints, so for a top-down grasp the gripper's yaw can't be chosen freely: it follows the shoulder pan $\varphi = \operatorname{atan2}(y, x)$. So we take the "gripper down" rotation ($\pi$ about $y$) and rotate it about $z$ by the pan:</p>
+            <div class="math-block">$$q_{grasp} = q_z(\varphi)\otimes q_{down},\qquad q_{down} = \big(0,\ \sin\tfrac{\pi}{2},\ 0,\ \cos\tfrac{\pi}{2}\big)$$</div>
           </div>
-          <div class="table-wrap reveal"><table>
-            <thead><tr><th>Joint</th><th>$\omega_i$</th><th>$q_i$</th></tr></thead>
-            <tbody>
-              <tr><td>1 shoulder pan</td><td>$(0,0,1)$</td><td><span class="todo">from URDF</span></td></tr>
-              <tr><td>2 shoulder lift</td><td><span class="todo">axis</span></td><td><span class="todo">point</span></td></tr>
-              <tr><td>3 elbow flex</td><td><span class="todo">axis</span></td><td><span class="todo">point</span></td></tr>
-              <tr><td>4 wrist flex</td><td><span class="todo">axis</span></td><td><span class="todo">point</span></td></tr>
-              <tr><td>5 wrist roll</td><td><span class="todo">axis</span></td><td><span class="todo">point</span></td></tr>
-            </tbody>
-          </table></div>
-        </div>
-
-        <div class="subsection reveal">
-          <h3>Inverse kinematics for a top-down floor grasp</h3>
-          <p>Pan to face the object, $\theta_0 = \operatorname{atan2}(y, x)$. Pointing the gripper straight down fixes the wrist $L_3$ above the object, which leaves a 2-link problem in the arm's plane for the wrist point $(r, z)$:</p>
-          <div class="math-block">$$\cos\theta_2 = \frac{r^2 + z^2 - L_1^2 - L_2^2}{2L_1L_2},\qquad \theta_1 = \operatorname{atan2}(z, r) - \operatorname{atan2}\!\big(L_2\sin\theta_2,\; L_1 + L_2\cos\theta_2\big)$$
-          $$\theta_3 = -\tfrac{\pi}{2} - \theta_1 - \theta_2 \quad\text{(keeps the gripper vertical)}$$</div>
-          <p>A solution exists only when $|L_1 - L_2| \le \sqrt{r^2+z^2} \le L_1 + L_2$. Of the two solutions ($\pm\theta_2$) we use elbow-up, which keeps the forearm clear of the floor.</p>
-        </div>
-
-        <div class="widget reveal" id="ik-demo">
-          <div class="widget-head"><h4>Try it: floor-grasp IK</h4><span class="eyebrow">Interactive · drag the target</span></div>
-          <div class="widget-body">
-            <div class="widget-canvas"><canvas id="ik-canvas" style="--ar: 16 / 10" tabindex="0" aria-label="Side view of the arm. Drag or use arrow keys to move the grasp target."></canvas></div>
-            <div class="widget-side">
-              <div id="ik-status"></div>
-              <dl class="readout" id="ik-readout"></dl>
-              <label class="check"><input type="checkbox" id="ik-elbow"> Elbow-down solution</label>
-            </div>
-          </div>
-          <p class="widget-note">Link lengths L₁, L₂, L₃ and the shoulder height are estimates in <code>assets/js/robot-params.js</code>. The lime strip on the floor is where a vertical grasp is possible. <span class="todo">measure our arm</span></p>
-        </div>
-
-        <div class="subsection" id="reach">
           <div class="reveal">
-            <h3>Reach map: where Nav2 needs to stop</h3>
-            <p>Sweeping the IK solution around the pan joint gives the robot's reachable floor region: a ring from $r_{\min}$ to $r_{\max} = \sqrt{(L_1 + L_2)^2 - (L_3 - z_s)^2}$ around the shoulder. Nav2 only gets the robot within its goal tolerance, so the whole tolerance disc has to fit inside that ring.</p>
-          </div>
-          <div class="widget reveal">
-            <div class="widget-head"><h4>Try it: standoff distance vs. Nav2 tolerance</h4><span class="eyebrow">Interactive · top-down view</span></div>
-            <div class="widget-body">
-              <div class="widget-canvas"><canvas id="reach-canvas" style="--ar: 4 / 3" aria-label="Top-down view of the robot with its reachable floor region and the object's tolerance disc"></canvas></div>
-              <div class="widget-side">
-                <div id="reach-status"></div>
-                <div class="control"><label for="reach-d">Standoff d <output for="reach-d"></output></label><input type="range" id="reach-d" min="0.05" max="0.5" step="0.005"></div>
-                <div class="control"><label for="reach-tol">Nav2 xy tolerance <output for="reach-tol"></output></label><input type="range" id="reach-tol" min="0" max="0.25" step="0.005"></div>
-                <dl class="readout" id="reach-readout"></dl>
-              </div>
-            </div>
-            <p class="widget-note">Drag the tolerance to Nav2's default (25 cm) and the object falls out of reach most of the time. That's why we added the ALIGN state.</p>
+            <h3>Heights</h3>
+            <p>With $z_{obj}$ the target's center and $z_f$ the floor (both in the arm frame):</p>
+            <div class="math-block">$$z_{grasp} = \max\!\big(z_{obj} - 0.01,\ z_f + 0.01\big),\qquad z_{pre} = z_{grasp} + 0.10$$</div>
+            <p>The fingertips close 1 cm below the center, around the plushie's widest part, but never closer than 1 cm to the floor. The pre-grasp solution seeds the grasp IK, so the arm moves smoothly between them.</p>
           </div>
         </div>
 
-        <div class="subsection grid-2">
-          <div class="reveal">
-            <h3>Grasp sequence</h3>
-            <ol>
-              <li><strong>Pre-grasp</strong>: 8 cm above the object, gripper open, vertical.</li>
-              <li><strong>Descend</strong>: straight down (Cartesian path) to grasp height.</li>
-              <li><strong>Close</strong>: gripper to target effort, not position, so it doesn't crush.</li>
-              <li><strong>Lift</strong> and <strong>stow</strong> close to the body for driving.</li>
-            </ol>
-            <p class="muted"><span class="todo">Real numbers + MoveIt setup notes (URDF source, SRDF groups, planner used)</span></p>
-          </div>
-          <div class="code-block reveal">
-            <div class="code-head"><span>fetchbot_mission/grasp.py · illustrative sketch</span><a data-site="repo" href="#">full source →</a></div>
-<pre><code class="language-python"># TODO: replace with our real code
-from moveit.planning import MoveItPy
+        <div class="subsection grid-3">
+          <div class="card reveal"><span class="eyebrow">Gripper</span><h4>Open 1.5 · closed −0.75 rad</h4><p>From the SRDF's "open" pose. After closing, if the joint reads below −0.6 rad the jaws met nothing, so the grasp failed.</p></div>
+          <div class="card reveal"><span class="eyebrow">Poses</span><h4>Scan, tuck, place</h4><p>Scan <code>[0, −1.0, 0.6, 1.2, 0]</code> aims the camera down past the gripper. Tuck (SRDF "rest") stays below the LiDAR for driving. Place is 0.22 m out from the arm base.</p></div>
+          <div class="card reveal"><span class="eyebrow">See it</span><h4>3D arm model</h4><p>The <a href="simulation.html">3D arm model</a> runs IK on the same URDF in your browser, holding the gripper as close to vertical as the joint limits allow.</p></div>
+        </div>
 
-robot = MoveItPy(node_name="fetchbot_grasp")
-arm = robot.get_planning_component("arm")
-
-def move_to(pose):
-    arm.set_start_state_to_current_state()
-    arm.set_goal_state(pose_stamped_msg=pose, pose_link="gripper_link")
-    plan = arm.plan()
-    if not plan:
-        raise GraspError("no IK / path")
-    robot.execute(plan.trajectory, controllers=[])
-
-move_to(above(obj, 0.08)); open_gripper()
-move_to(above(obj, 0.0));  close_gripper(effort=0.4)
-move_to(STOW_POSE)</code></pre>
-          </div>
+        <div class="code-block reveal">
+          <div class="code-head"><span>mobile_manipulation/so101_arm_planner.py · real code</span><a data-code="mobile_manipulation/mobile_manipulation/so101_arm_planner.py" href="#">full source →</a></div>
+<pre><code class="language-python">def _compute_grasp_ik(self):
+    block = self._locator.locate(self.arm_base_frame)
+    if block is None:
+        return False, f"block not visible in {self.arm_base_frame}"
+    z_pre, z_grasp = wrist_z_targets(block[2], self.gripper_length, self.pre_grasp_clearance,
+                                     self.table_clearance, self._floor_z(),
+                                     self.min_floor_clearance)
+    quat = top_down_quat(block[:2], self.grasp_base_rotvec)
+    pre = self.compute_ik((block[0], block[1], z_pre), quat)
+    grasp = self.compute_ik((block[0], block[1], z_grasp), quat, seed=pre) if pre else None
+    if pre is None or grasp is None:
+        self._pregrasp = self._grasp = None
+        return False, "IK failed (see log); re-park closer or adjust p_des"
+    self._pregrasp, self._grasp = pre, grasp
+    return True, ...</code></pre>
         </div>
       </div>
     </section>
@@ -385,33 +392,97 @@ move_to(STOW_POSE)</code></pre>
       <div class="container">
         <div class="section-head reveal">
           <span class="eyebrow">Integration</span>
-          <h2>Mission control</h2>
-          <p>A single state machine node ties everything together. See the <a href="design.html#state-machine">interactive state diagram</a>.</p>
+          <h2>Mission control: states as step queues</h2>
+          <p>Each state is a list of steps. A 10 Hz timer polls the current step's future, advances on success, and fails the state on a false result or a timeout, so no callback ever blocks. See the <a href="design.html#state-machine">interactive state diagram</a>.</p>
         </div>
         <div class="code-block reveal">
-          <div class="code-head"><span>fetchbot_mission/mission_fsm.py · illustrative sketch</span><a data-site="repo" href="#">full source →</a></div>
-<pre><code class="language-python"># TODO: replace with our real code
-class State(Enum):
-    SEARCH = auto(); DETECT = auto(); NAVIGATE = auto(); ALIGN = auto()
-    GRASP = auto(); VERIFY = auto(); DELIVER = auto(); RELEASE = auto(); DONE = auto()
+          <div class="code-head"><span>mobile_manipulation/state_machine.py · real code</span><a data-code="mobile_manipulation/mobile_manipulation/state_machine.py" href="#">full source →</a></div>
+<pre><code class="language-python">def _compute_standoff(self):
+    self._enter(S.COMPUTE_STANDOFF)
+    # Staging pose: staging_distance out, FACING the block, so Nav2 never has to
+    # manoeuvre or reverse near it. Spin + straight approach do the rest.
+    goal = self._standoff.compute(self._block_map[:2],
+                                  distance=max(self.staging_distance,
+                                               self._standoff.d_standoff),
+                                  face_front=True)
+    if goal is None:
+        self._fail("no robot pose in map (localized?)")
+        return
+    self._standoff_goal = goal
+    self._enter(S.NAV2_APPROACH, [
+        self._call("tuck"),
+        self._nav("staging", lambda: self._standoff_goal),  # 1. room to turn
+        self._spin_to_face_block(),                          # 2. aim the arm side
+        self._final_approach(),                              # 3. straight in
+    ], after=self._compute_arm_ik)
 
-def step(self):
-    match self.state:
-        case State.SEARCH:
-            self.rotate_in_place()
-            if self.target_seen(frames=5):
-                self.state = State.DETECT
-        case State.NAVIGATE:
-            result = self.nav_to(approach_pose(self.target, self.pose(), D_STAR))
-            self.state = State.ALIGN if result.ok else State.DETECT
-        case State.VERIFY:
-            if self.holding_object():
-                self.state = State.DELIVER
-            else:
-                self.retries += 1
-                self.state = State.GRASP if self.retries &lt; 2 else State.DETECT
-        # ...</code></pre>
+def _execute_grasp(self):
+    steps = [
+        self._call("pregrasp"), self._call("grasp"),
+        self._call("close"), self._call("lift"),
+        self._check("verify_grasp", self._holding_block),
+        self._call("tuck"),
+    ]
+    self._enter(S.EXECUTE_GRASP, steps, after=self._deliver)</code></pre>
         </div>
+      </div>
+    </section>
+
+    <!-- ================= FULL RUN (3d) ================= -->
+    <section id="run">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">The complete system</span>
+          <h2>A full run, step by step</h2>
+          <p>From <a data-code="magic_words.txt" href="#"><code>magic_words.txt</code></a>, the team's run sheet. Both machines use the same <code>ROS_DOMAIN_ID</code> and <code>TURTLEBOT3_MODEL=burger</code>, with clocks synced to within 10 ms.</p>
+        </div>
+        <div class="grid-2">
+          <div class="reveal">
+            <h3>Setup</h3>
+            <ol>
+              <li><strong>Map once:</strong> drive with teleop while Cartographer builds the map, then save it (<code>map_saver_cli</code>).</li>
+              <li><strong>Pi:</strong> <code>ros2 launch turtlebot3_bringup robot.launch.py</code></li>
+              <li><strong>Pi:</strong> <code>ros2 launch mobile_manipulation robot_bringup.launch.py</code> (arm, wrist camera, mount TF)</li>
+              <li><strong>Laptop:</strong> <code>ros2 launch mobile_manipulation mission.launch.py map:=…/lab_map.yaml</code></li>
+              <li><strong>Localize:</strong> click <em>2D Pose Estimate</em> in RViz on the robot's real position (or pass <code>initial_pose:=</code>).</li>
+              <li><strong>Go:</strong> <code>ros2 service call /state_machine/start std_srvs/srv/Trigger</code></li>
+            </ol>
+          </div>
+          <div class="reveal">
+            <h3>What the robot does</h3>
+            <ol>
+              <li>Opens the gripper and raises the wrist camera into the scan pose.</li>
+              <li>Finds the plushie, or searches: arm left/right, then 60° base turns.</li>
+              <li>Averages 5 sightings into one position in <code>map</code>.</li>
+              <li>Tucks the arm, drives to the staging pose, spins, backs up to 0.35 m.</li>
+              <li>Looks again up close, solves IK, and moves to pre-grasp, then grasp.</li>
+              <li>Closes, lifts, checks the gripper angle, and tucks.</li>
+              <li>Drives to the drop-off, places the plushie, opens, lifts, tucks.</li>
+              <li>Drives home. The state goes back to <code>IDLE (done)</code>.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TESTING ================= -->
+    <section id="testing">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Testing</span>
+          <h2>Testing without the full robot</h2>
+          <p>Lab time with the robot was limited, so each part can run on its own.</p>
+        </div>
+        <div class="table-wrap reveal"><table>
+          <thead><tr><th>How</th><th>Needs</th><th>Tests</th></tr></thead>
+          <tbody>
+            <tr><td><code>mission.launch.py bench:=true</code> (<code>arm_only</code>)</td><td>Arm + camera on a table</td><td>Scan → IK → grasp → place in front → tuck.</td></tr>
+            <tr><td><code>mode:=nav_only fake_block_xy:="[1.5, 0.3]"</code></td><td>TurtleBot, no arm</td><td>Park by a fake target, pause, deliver.</td></tr>
+            <tr><td><code>dry_run.launch.py</code></td><td>Just a laptop (Gazebo)</td><td>The whole mission with a mock arm and a fake target.</td></tr>
+            <tr><td><code>colcon test --packages-select mobile_manipulation</code></td><td>Nothing</td><td><code>test_geometry.py</code> (parking math for front/back mounts, grasp orientation, floor clamp, outlier rejection), <code>test_pipeline_math.py</code> (back-projection, floor-ray depth, standoff, turn controller, search order), <code>test_nav2_params.py</code> (footprint, tolerances, reversing, scan topic, initial pose).</td></tr>
+            <tr><td><code>record.launch.py name:=trial01</code></td><td>Full robot</td><td>Records every trial to a rosbag for later analysis.</td></tr>
+          </tbody>
+        </table></div>
       </div>
     </section>
 
@@ -422,9 +493,7 @@ def step(self):
   <script src="assets/js/media.js"></script>
   <script src="assets/js/robot-params.js"></script>
   <script src="assets/js/site.js"></script>
-  <script src="assets/js/kinematics.js"></script>
   <script src="assets/js/camera-demo.js"></script>
-  <script src="assets/js/ik-demo.js"></script>
   <script src="assets/js/reach-demo.js"></script>
 </body>
 </html>
