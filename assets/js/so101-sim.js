@@ -30,6 +30,7 @@ const JOINTS = [
 ];
 const IK_JOINTS = ["shoulder_pan", "shoulder_lift", "elbow_flex", "wrist_flex"];
 const CUBE = 0.03; // cube edge (m)
+let mountBox = null; // arm base_link visuals' bounding box, arm frame (test hook)
 // start and drop spots, relative to the shoulder-pan axis (checked reachable with the real limits)
 // Distances are in the ARM's frame (x = outward from the shoulder-pan axis, y = arm's left):
 // see armPt(). Checked reachable with the real joint limits.
@@ -122,7 +123,7 @@ part(new THREE.SphereGeometry(0.008, 16, 12), mat("#8790a0"), R.caster.x, 0, 0.0
 const target = new THREE.Mesh(new THREE.SphereGeometry(0.011, 24, 16), new THREE.MeshStandardMaterial({ color: "#c8ff2e", emissive: "#4a5e10" }));
 world.add(target);
 // The target is a yellow plushie (a rounded stand-in sized to the sim's gripper calibration;
-// the real one is ~6.5 cm). `cube` keeps its old name: it's the object being picked.
+// the real one is ~10 cm). `cube` keeps its old name: it's the object being picked.
 const cube = new THREE.Group();
 {
   const fur = mat("#f2df7a", { roughness: 0.95 });
@@ -240,7 +241,8 @@ function init() {
   gripLink = robot.links.gripper_link;
 
   // The arm is on the BACK (robot_bringup.launch.py: mount_yaw π). Rotate it to face
-  // backward and set its base on a caster platform just behind the TurtleBot body.
+  // backward and put its base_link where the CAD-measured mount puts it: mount_x/mount_z
+  // relative to the TurtleBot's base_link (which sits 1 cm above base_footprint).
   const box = new THREE.Box3();
   robot.updateMatrixWorld(true);
   const inv = robot.matrixWorld.clone().invert();
@@ -248,23 +250,33 @@ function init() {
     const bb = new THREE.Box3().setFromObject(v);
     box.union(bb.applyMatrix4(inv));
   });
-  const deck = PLATES[0] + 0.003;
+  mountBox = box;
+  const TB3_BASE_LINK_Z = 0.010; // turtlebot3_burger.urdf base_joint
+  const mz = TB3_BASE_LINK_Z + (R.arm.mountZ || 0);
+  const deck = mz + box.min.z; // platform top = underside of the arm's base
   armMount.rotation.z = MOUNT_YAW;
-  // with the 180° turn, arm-local x maps to −x: its rear edge (local min.x) faces the body
-  armMount.position.set(b.xMin - 0.006 + box.min.x, 0, deck - box.min.z);
+  armMount.position.set(R.arm.mountX, 0, mz);
   armMount.updateMatrixWorld(true);
   const px0 = armMount.position.x - box.max.x - 0.01, px1 = b.xMin + 0.01;
   part(new THREE.BoxGeometry(px1 - px0, Math.max(0.06, box.max.y - box.min.y), 0.006), mat("#2a2f3a"), (px0 + px1) / 2, 0, deck - 0.003);
-  part(new THREE.SphereGeometry(0.012, 16, 12), mat("#8790a0"), px0 + 0.02, 0, 0.012); // platform caster
-  part(new THREE.CylinderGeometry(0.004, 0.004, deck - 0.024, 10), mat("#8790a0"), px0 + 0.02, 0, (deck + 0.024) / 2).rotation.x = Math.PI / 2;
+  const cr = Math.min(0.012, Math.max(0.004, (deck - 0.006) / 2)); // platform caster radius
+  part(new THREE.SphereGeometry(cr, 16, 12), mat("#8790a0"), px0 + 0.02, 0, cr); // platform caster
+  if (deck - 2 * cr > 0.004)
+    part(new THREE.CylinderGeometry(0.004, 0.004, deck - 2 * cr, 10), mat("#8790a0"), px0 + 0.02, 0, (deck + 2 * cr) / 2).rotation.x = Math.PI / 2;
   panX = armMount.position.x + Math.cos(MOUNT_YAW) * robot.joints.shoulder_pan.position.x;
 
-  // Wrist camera at its real mount offset from gripper_link (follower_split.launch.py
-  // cam_wrist_xyz). The upstream URDF has no camera mesh, so this box is a stand-in.
-  const camBox = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.022, 0.018), mat("#1b1f28"));
-  camBox.position.set(0.0202, 0.0388, -0.0234);
+  // Wrist camera at its CAD-measured pose on gripper_link (follower_split.launch.py
+  // cam_wrist_xyz / cam_wrist_rpy). The upstream URDF has no camera mesh, so this box is a
+  // stand-in. ROS fixed-axis rpy = R_z(yaw)·R_y(pitch)·R_x(roll) = three.js Euler order "ZYX";
+  // the lens sits on the box's +x face (camera_link looks along +x).
+  const camBox = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.03, 0.022), mat("#1b1f28"));
+  const cm = R.camera.mountXyz || [0.002669, 0.068404, -0.004105];
+  const cr3 = (R.camera.mountRpy || [-90, 65, -90]).map((d) => (d * Math.PI) / 180);
+  camBox.position.set(cm[0], cm[1], cm[2]);
+  camBox.rotation.set(cr3[0], cr3[1], cr3[2], "ZYX");
   const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.004, 16), mat("#3ad6ff", { emissive: "#0d3a46" }));
-  lens.position.set(0, 0.012, 0);
+  lens.position.set(0.0105, 0, 0);
+  lens.rotation.z = Math.PI / 2;
   camBox.add(lens);
   camBox.castShadow = true;
   gripLink.add(camBox);
@@ -475,9 +487,13 @@ function stepPlay(dt) {
 }
 
 /* ---------- render loop (only while the viewport is on screen) ---------- */
+let lastSize = "";
 function resize() {
   const w = view.clientWidth, h = view.clientHeight;
   if (!w || !h) return;
+  const key = `${w}x${h}`;
+  if (key === lastSize) return; // ResizeObserver can fire again for the same size
+  lastSize = key;
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
@@ -532,6 +548,7 @@ const hooks = {
   play,
   reset,
   get panX() { return panX; },
+  get mount() { return { x: armMount.position.x, z: armMount.position.z, box: mountBox && { min: mountBox.min.toArray(), max: mountBox.max.toArray() } }; },
   armPt: (d, lat = 0, z = 0) => { const p = armPt(d, lat, z); return { x: p.x, y: p.y, z: p.z }; },
   get state() {
     const c = V();

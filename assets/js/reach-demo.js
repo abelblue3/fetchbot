@@ -1,6 +1,8 @@
 /* Top-down reach map for the back-mounted arm. After the approach (staging → Spin →
-   BackUp) the robot is parked with its back to the target, d_standoff away. Which floor
-   points can the gripper grasp from there, and how much position error can it absorb? */
+   re-measure → BackUp → check) the robot is parked with its back to the target, d_standoff
+   away. Which floor points can the gripper grasp from there, and how much position error
+   can it absorb? Reach limits are the team's pick_ik results (robot-params.js arm.reach):
+   straight down out to ~0.30 m from the arm base, tilted up to 45° out to ~0.40 m. */
 (function () {
   const canvas = document.getElementById("reach-canvas");
   if (!canvas) return;
@@ -16,10 +18,11 @@
   const yawA = rad(A.mountYaw); // arm direction in the robot frame (π = backward)
   const back = Math.cos(yawA) < 0 ? -1 : 1; // the target sits on this side of the robot
 
-  // horizontal distance from the pan axis at which a straight-down gripper touches the floor
+  // horizontal distance from the pan axis: closest grasp, straight-down limit, tilted limit
   const dz = A.L3 - A.shoulderZ;
-  const rFar = Math.sqrt(Math.max(0, (A.L1 + A.L2) ** 2 - dz * dz));
   const rNear = Math.max(A.minReach, Math.sqrt(Math.max(0, (A.L1 - A.L2) ** 2 - dz * dz)));
+  const rDown = A.reach.down;
+  const rFar = A.reach.tilt45;
   const mountDist = Math.abs(A.mountX); // base_footprint → arm pan axis
   const sweet = mountDist + (rNear + rFar) / 2;
 
@@ -62,8 +65,16 @@
     ctx.arc(mx, my, rFar * s, -yawA - lim, -yawA + lim);
     ctx.arc(mx, my, rNear * s, -yawA + lim, -yawA - lim, true);
     ctx.closePath();
-    ctx.fillStyle = "rgba(200,255,46,0.14)"; ctx.fill();
+    ctx.fillStyle = "rgba(200,255,46,0.08)"; ctx.fill();
     ctx.strokeStyle = C.accent; ctx.lineWidth = 1.5; ctx.stroke();
+    // inner zone: reachable with the gripper straight down (no tilt needed)
+    ctx.beginPath();
+    ctx.arc(mx, my, rDown * s, -yawA - lim, -yawA + lim);
+    ctx.arc(mx, my, rNear * s, -yawA + lim, -yawA - lim, true);
+    ctx.closePath();
+    ctx.fillStyle = "rgba(200,255,46,0.12)"; ctx.fill();
+    ctx.setLineDash([4, 4]); ctx.strokeStyle = "rgba(200,255,46,0.6)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(mx, my, rDown * s, -yawA - lim, -yawA + lim); ctx.stroke(); ctx.setLineDash([]);
 
     // caster platform + robot body (drawn over the sector = unreachable)
     const b = R.body;
@@ -101,6 +112,15 @@
     ctx.fillText("forward →", X(view.xMax) - 72, Y(view.yMin) - 8);
     ctx.fillText("← arm side", X(view.xMin) + 6, Y(view.yMin) - 8);
     ctx.fillText("sweet spot", X(back * sweet) + 4, Y(view.yMax) + 14);
+    // label each limit where its arc crosses y = 0.17 m (inside the view)
+    const arcLabel = (r, text) => {
+      const yl = 0.17, xl = A.mountX + back * Math.sqrt(Math.max(0, r * r - yl * yl));
+      ctx.textAlign = back < 0 ? "left" : "right";
+      ctx.fillText(text, X(xl) + (back < 0 ? 6 : -6), Y(yl));
+      ctx.textAlign = "left";
+    };
+    arcLabel(rDown, "straight down");
+    arcLabel(rFar, "tilted");
     readout(cov);
   }
 
@@ -114,6 +134,7 @@
       : '<span class="status-pill bad">Out of reach</span>';
     const rows = [
       ["reach band", `${((mountDist + rNear) * 100).toFixed(0)}–${((mountDist + rFar) * 100).toFixed(0)} cm`],
+      ["straight down to", `${((mountDist + rDown) * 100).toFixed(0)} cm`],
       ["sweet spot", `${(sweet * 100).toFixed(1)} cm`],
       ["max error", `±${(((rFar - rNear) / 2) * 100).toFixed(1)} cm`],
     ];

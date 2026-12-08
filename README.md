@@ -6,8 +6,8 @@ Static site for our TurtleBot3 + SO-101 mobile manipulation project (the course'
 
 The site describes the robot as built in our ROS 2 workspace. When the robot changes, update the site from these:
 
-- **Workspace:** https://github.com/pitothepi/eecs-206-final-project-ws. `main` has the arm bringup and camera work; `abel_branch` adds the `mobile_manipulation` pipeline. Its `CLAUDE.md`, `magic_words.txt` and `mobile_manipulation/README.md` are the best summaries.
-- **Vision:** https://github.com/gloli3/autonomous_mobile_manipulation (`yolo-world-detector` branch; the workspace's `vision/` submodule).
+- **Workspace:** https://github.com/pitothepi/eecs-206-final-project-ws. The team works on the **`corey-cad-transforms`** branch (the full `mobile_manipulation` pipeline, CAD-measured transforms, fixes from real runs); `main` has only the arm bringup and camera work so far. Its `CLAUDE.md`, `magic_words.txt` and `mobile_manipulation/README.md` are the best summaries. Code links follow `SITE.repoBlob` in `assets/js/site.js`: switch it to `main` once the branch is merged.
+- **Vision:** https://github.com/gloli3/autonomous_mobile_manipulation (`corey-hsv-improvements` branch, which is what the workspace's `vision/` submodule pins).
 - **Numbers used by the widgets:** `assets/js/robot-params.js`. Each value names the repo file it came from.
 
 ## Report requirements → pages

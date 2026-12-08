@@ -21,7 +21,7 @@
         <span class="page-num" aria-hidden="true">05</span>
         <span class="eyebrow">05 · Conclusion</span>
         <h1>Conclusion</h1>
-        <p class="lede"><span class="todo">One- or two-sentence verdict: did FetchBot do what we set out to do?</span></p>
+        <p class="lede">Yes: on the real robot, FetchBot now finds the plushie, backs in, picks it up and brings it back to where it started, with nobody touching it. Next: a proper pose for carrying the object, and finding the person to hand it to. <span class="todo">confirm, and add numbers once trials are logged</span></p>
         <nav class="toc" aria-label="On this page">
           <a href="#criteria">Criteria</a><a href="#challenges">Challenges</a><a href="#timeline">Timeline</a><a href="#flaws">Flaws &amp; hacks</a><a href="#future">Future work</a>
         </nav>
@@ -46,7 +46,7 @@
               <tr><td>Starting-pose variety</td><td><span class="todo">target</span></td><td><span class="todo">result</span></td><td><span class="todo">✓ / ✗</span></td></tr>
               <tr><td>Time per run</td><td><span class="todo">target</span></td><td><span class="todo">result</span></td><td><span class="todo">✓ / ✗</span></td></tr>
               <tr><td>Reach goal: autonomous search</td><td>Find a target not initially in view</td><td>Search pattern built (arm pan + base turns) <span class="todo">tested on hardware?</span></td><td><span class="todo">✓ / ✗</span></td></tr>
-              <tr><td>Reach goal: everyday objects</td><td>Detect objects by name, not color</td><td>YOLO-World detector prototyped <span class="todo">used in runs?</span></td><td><span class="todo">✓ / ✗</span></td></tr>
+              <tr><td>Reach goal: everyday objects</td><td>Detect objects by name, not color</td><td>YOLO-World detector built, selectable with <code>detector:=yolo</code> <span class="todo">used in runs?</span></td><td><span class="todo">✓ / ✗</span></td></tr>
             </tbody>
           </table>
         </div>
@@ -71,6 +71,11 @@
             <tr><td>The arm's <code>base_link</code> clashed with the TurtleBot's <code>base_link</code> in TF.</td><td>Prefixed the arm's frames with <code>follower/</code>, and mapped them back for MoveIt's unprefixed model.</td></tr>
             <tr><td>Calling Nav2 and the arm from one node with blocking waits deadlocked the executor.</td><td>Rewrote the state machine to be fully asynchronous: a 10 Hz tick that polls futures.</td></tr>
             <tr><td>The target's position published as a pose was awkward to use from a moving camera.</td><td>Publish it as a TF frame (<code>block</code>) stamped with the image time, so any node can look it up in any frame.</td></tr>
+            <tr><td>The arm ran ROS 2 Jazzy while the TurtleBot and laptop ran Humble. Jazzy's discovery messages don't decode on Humble, which stalled the TurtleBot and broke AMCL.</td><td>Moved the arm to a Humble container, switched the gripper to the <code>GripperCommand</code> controller, and translated MoveIt's newer pipeline config for Humble.</td></tr>
+            <tr><td>Position estimates from far away were off by up to 0.2 m (1° of camera pitch error at 1.7 m), and the blind BackUp landed short or ran over the target.</td><td>A level search pose to see far, then a closed loop: re-measure from staging, re-aim, back in, check from close up and back up the rest.</td></tr>
+            <tr><td>The 5-DOF arm couldn't reach the plushie straight down past about 0.30 m, and the moving jaw ended up on the wrong side.</td><td>Try gripper tilts up to 45° (reach about 0.40 m) and rolls that put the moving jaw on the robot's side.</td></tr>
+            <tr><td>A squashed plushie lets the gripper close as far as an empty grasp, so the grasp check rejected good grasps.</td><td>Squeeze past the fingertip-touch angle (−0.95 rad) and turn the check off for the plushie.</td></tr>
+            <tr><td>The tape-measured mount and camera transforms and a scaled calibration added up to grasp offsets.</td><td>Mount, camera and footprint transforms measured from our CAD model, and a fresh ChArUco calibration at 640×360.</td></tr>
             <tr><td>Limited lab time with the robot.</td><td><code>arm_only</code>, <code>nav_only</code> and Gazebo dry-run modes, plus unit tests for all the math.</td></tr>
           </tbody>
         </table></div>
@@ -91,7 +96,8 @@
             <tr><td class="mono">Nov 29</td><td>Vision becomes a ROS node publishing a TF; camera pose on the arm fixed; TF fixes; bring-up split across two machines.</td></tr>
             <tr><td class="mono">Dec 5</td><td>TurtleBot movement planner and Nav2 template.</td></tr>
             <tr><td class="mono">Dec 6</td><td>Arm moved to the back; LiDAR filter; staging + Spin + BackUp approach; white balance and 640×360 camera; YOLO-World detector; HSV retuned for the plushie.</td></tr>
-            <tr><td class="mono"><span class="todo">date</span></td><td><span class="todo">Full runs on the real robot, showcase demo, final trials</span></td></tr>
+            <tr><td class="mono">Dec 7</td><td>Mount, wrist-camera and footprint transforms from CAD; ChArUco camera calibration at 640×360; whole system on ROS 2 Humble; YOLO-World selectable at launch; level search pose; closed-loop approach (re-measure, re-aim, check); tilted grasps; gripper closes fully; delivery back to the start pose. First full fetches on the real robot. <span class="todo">confirm date of the first full run</span></td></tr>
+            <tr><td class="mono"><span class="todo">date</span></td><td><span class="todo">Showcase demo, final trials</span></td></tr>
           </tbody>
         </table></div>
       </div>
@@ -106,13 +112,14 @@
           <p>Things that work but that we wouldn't ship as-is.</p>
         </div>
         <div class="grid-2">
-          <div class="callout warn reveal"><h4>Legacy names</h4><p>The target started as a block, then a tennis ball, then a plushie. The code and TF frame still say <code>block</code>, and several defaults (6.5 cm diameter, gripper thresholds) were tuned for a rigid ball.</p></div>
+          <div class="callout warn reveal"><h4>Legacy names</h4><p>The target started as a block, then a tennis ball, then a plushie. The code and TF frame still say <code>block</code>, and the target height (10 cm) is an estimate that hasn't been measured on the plushie yet. It sets the vision plane and the grasp height.</p></div>
           <div class="callout warn reveal"><h4>Search turns aren't collision-checked</h4><p>The in-place search turns go straight to <code>/cmd_vel</code>, outside Nav2, so they need clear space around the robot. They're deliberately slow (≤ 0.5 rad/s).</p></div>
-          <div class="callout warn reveal"><h4>Hand-measured mount</h4><p>The arm mount transform (<code>mount_x/y/z/yaw</code>) is tape-measured, not calibrated. Any error shows up directly as a grasp offset.</p></div>
-          <div class="callout warn reveal"><h4>Interim camera calibration</h4><p>The 640×360 intrinsics are the 1080p calibration scaled by ⅓, not a fresh calibration at that resolution.</p></div>
+          <div class="callout warn reveal"><h4>Mount from CAD, not calibrated</h4><p>The arm mount and camera transforms come from our CAD model, not from a calibration on the assembled robot. Any build error still shows up directly as a grasp offset.</p></div>
           <div class="callout warn reveal"><h4>Color is fragile</h4><p>HSV thresholding depends on lighting and on nothing else in the room being the same yellow. YOLO-World helps, but needs more compute.</p></div>
-          <div class="callout warn reveal"><h4>Grasp check by one number</h4><p>"Did we grab it?" is a single gripper-angle threshold. A squashed plushie or a partial grasp can fool it.</p></div>
-          <div class="callout warn reveal"><h4>Still being tested on hardware</h4><p>The Nav2 approach was written and tested in simulation and in halves. <span class="todo">Update after full-robot testing.</span></p></div>
+          <div class="callout warn reveal"><h4>No grasp check</h4><p>"Did we grab it?" isn't checked at all right now (<code>verify_grasp: false</code>): a squashed plushie closes the jaws as far as an empty grasp. A missed grasp drives back empty-handed.</p></div>
+          <div class="callout warn reveal"><h4>Carried in the tuck pose</h4><p>After lifting, the arm simply tucks with the plushie in its jaws. That pose was designed for driving empty, not for holding an object securely.</p></div>
+          <div class="callout warn reveal"><h4>"The person" is the start pose</h4><p>The robot delivers to where the run started and assumes the person is there. It doesn't look for them yet.</p></div>
+          <div class="callout warn reveal"><h4>Works, but not measured yet</h4><p>The full fetch works on the real robot, but we haven't logged enough trials to give a success rate. <span class="todo">update after trials</span></p></div>
           <div class="callout warn reveal"><h4><span class="todo">Anything else</span></h4><p><span class="todo">Hacks from the showcase (zip ties, magic numbers, manual resets…)</span></p></div>
         </div>
       </div>
@@ -126,10 +133,10 @@
           <h2>What we'd improve with more time</h2>
         </div>
         <div class="grid-2">
-          <div class="card reveal"><div class="card-icon">01</div><h3>Close the loop on the grasp</h3><p>Visual servoing from the wrist camera during the final descent, instead of one position estimate.</p></div>
-          <div class="card reveal"><div class="card-icon">02</div><h3>Any object, by name</h3><p>Make YOLO-World the default and add grasp-pose prediction, so the robot handles shapes other than a plushie.</p></div>
-          <div class="card reveal"><div class="card-icon">03</div><h3>Smarter search</h3><p>Frontier exploration or room-level waypoints when the target isn't visible from the start, with Nav2 checking every move.</p></div>
-          <div class="card reveal"><div class="card-icon">04</div><h3>"Bring me the …"</h3><p>Natural-language requests through a vision-language model or a hierarchical VLA policy on top of the same skills.</p></div>
+          <div class="card reveal"><div class="card-icon">01</div><h3>A proper carry pose</h3><p>An arm pose that holds the plushie securely while driving, stays clear of the LiDAR, and keeps the robot stable. We're working on this now.</p></div>
+          <div class="card reveal"><div class="card-icon">02</div><h3>Find the person</h3><p>Detect the person with the camera and drive to them for the hand-off, instead of assuming they're at the start pose. We're working on this now.</p></div>
+          <div class="card reveal"><div class="card-icon">03</div><h3>A grasp you can trust</h3><p>Straight-line descents, retries from a fresh look, and a grasp check that works on soft objects (Corey's <code>corey-grasping-improvements</code> branch is a start), or visual servoing from the wrist camera.</p></div>
+          <div class="card reveal"><div class="card-icon">04</div><h3>Any object, by name</h3><p>Make YOLO-World the default and add grasp-pose prediction, so the robot handles shapes other than a plushie.</p></div>
         </div>
       </div>
     </section>

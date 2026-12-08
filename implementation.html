@@ -40,9 +40,9 @@
         </div>
         <div class="grid-4">
           <div class="card reveal"><span class="eyebrow">Base</span><h4>TurtleBot3 Burger</h4><p>Differential drive, 360° LDS LiDAR, OpenCR board, onboard Raspberry Pi.</p></div>
-          <div class="card reveal"><span class="eyebrow">Arm</span><h4>LeRobot SO-101 (follower)</h4><p>5 joints + gripper on 6 Feetech STS3215 serial servos, driven through ros2_control and <code>feetech_ros2_driver</code>. Provided by Chase.</p></div>
+          <div class="card reveal"><span class="eyebrow">Arm</span><h4>LeRobot SO-101 (follower)</h4><p>5 joints + gripper on 6 Feetech STS3215 serial servos, driven through ros2_control and <code>feetech_ros2_driver</code>; the gripper uses a <code>GripperCommand</code> controller. Provided by Chase.</p></div>
           <div class="card reveal"><span class="eyebrow">Camera</span><h4>130° UVC wrist camera</h4><p>Mounted on the gripper. Streams 640×360 @ 10 fps through gscam, with white balance locked at 2800 K. <span class="todo">camera model</span></p></div>
-          <div class="card reveal"><span class="eyebrow">Compute</span><h4>Raspberry Pi + laptop</h4><p>The Pi runs drivers only. The laptop runs localization, Nav2, vision, MoveIt and the mission. Both run ROS 2 Humble.</p></div>
+          <div class="card reveal"><span class="eyebrow">Compute</span><h4>Raspberry Pi + laptop</h4><p>The Pi runs drivers only. The laptop runs localization, Nav2, vision, MoveIt and the mission. Everything runs ROS 2 Humble: the arm's drivers moved from Jazzy to a Humble container, because the two versions can't share one ROS graph.</p></div>
         </div>
         <div class="subsection grid-2">
           <figure class="reveal"><div class="placeholder ratio-4x3" data-todo="Photo: the full robot, side view, arm tucked on the back"></div></figure>
@@ -57,7 +57,7 @@
         <div class="section-head reveal">
           <span class="eyebrow">Mechanical</span>
           <h2>Back mount &amp; caster platform</h2>
-          <p>The arm sits behind the TurtleBot on a removable platform with its own caster (see <a href="design.html#stability">why</a>). To ROS, the mount is just a static transform from the TurtleBot's <code>base_link</code> to the arm's <code>follower/base_link</code>: <code>mount_x</code> −0.12 m and <code>mount_yaw</code> π (the arm faces backward). <span class="todo">Describe the platform: material, how it attaches, caster</span></p>
+          <p>The arm sits behind the TurtleBot on a removable platform with its own caster (see <a href="design.html#stability">why</a>). To ROS, the mount is just a static transform from the TurtleBot's <code>base_link</code> to the arm's <code>follower/base_link</code>: <code>mount_x</code> −0.102 m, <code>mount_z</code> 0.012 m and <code>mount_yaw</code> π (the arm faces backward), measured from our CAD model. <span class="todo">Describe the platform: material, how it attaches, caster</span></p>
         </div>
         <div class="split">
           <div class="reveal">
@@ -74,7 +74,7 @@
               <li>Carry the arm's weight on its own caster, so the robot can't tip backward.</li>
               <li>Stay out of the LiDAR's view as much as possible. The remaining rear window (π ± 22.5°) is filtered out in software.</li>
             </ul>
-            <p class="muted">The measured transform goes in as launch arguments: <code>robot_bringup.launch.py mount_x:=… mount_y:=… mount_z:=… mount_yaw:=…</code></p>
+            <p class="muted">The CAD values are the defaults in <code>robot_bringup.launch.py</code> (<code>mount_x</code> −0.101882, <code>mount_y</code> 0.0005, <code>mount_z</code> 0.01161, <code>mount_yaw</code> π) and can be overridden as launch arguments. The same CAD model gives Nav2's footprint: 0.110 m in front of the axle to 0.365 m behind it, 0.24 m wide.</p>
           </div>
         </div>
       </div>
@@ -145,8 +145,8 @@
             <tbody>
               <tr><td><a data-code="mobile_manipulation/mobile_manipulation/state_machine.py" href="#"><code>state_machine</code></a></td><td>Runs the mission. Services <code>/state_machine/start</code> and <code>/state_machine/cancel</code>; publishes <code>/state_machine/state</code> and RViz markers.</td></tr>
               <tr><td><a data-code="mobile_manipulation/mobile_manipulation/standoff_calculator.py" href="#"><code>standoff_calculator</code></a></td><td>Parking-pose math, and the Nav2 goal it sends.</td></tr>
-              <tr><td><a data-code="mobile_manipulation/mobile_manipulation/so101_arm_planner.py" href="#"><code>so101_arm_planner</code></a></td><td>IK via <code>/compute_ik</code>, then FollowJointTrajectory. Services for scan, pre-grasp, grasp, lift, place and tuck, plus the gripper.</td></tr>
-              <tr><td><a data-code="vision:block_perception/block_pose_node.py" href="#"><code>block_pose_node</code></a></td><td>HSV detection → floor position → TF <code>block</code>.</td></tr>
+              <tr><td><a data-code="mobile_manipulation/mobile_manipulation/so101_arm_planner.py" href="#"><code>so101_arm_planner</code></a></td><td>IK via <code>/compute_ik</code> (trying several gripper tilts), then FollowJointTrajectory. Services for the search, approach and scan poses, pre-grasp, grasp, lift, place and tuck, plus the gripper.</td></tr>
+              <tr><td><a data-code="vision:block_perception/block_pose_node.py" href="#"><code>block_pose_node</code></a></td><td>HSV detection → floor position → TF <code>block</code>. With <code>detector:=yolo</code>, <code>yolo_world_node</code> runs instead.</td></tr>
               <tr><td><a data-code="mobile_manipulation/mobile_manipulation/fake_block_publisher.py" href="#"><code>fake_block_publisher</code></a></td><td>Testing: a fake target TF for runs without the camera.</td></tr>
             </tbody>
           </table></div>
@@ -179,7 +179,7 @@
           <tbody>
             <tr><td><code>turtlebot3_bringup robot.launch.py</code></td><td>Pi</td><td>Stock TurtleBot3 stack: motors, LiDAR, odometry.</td></tr>
             <tr><td><a data-code="mobile_manipulation/launch/robot_bringup.launch.py" href="#"><code>robot_bringup.launch.py</code></a></td><td>Pi</td><td>The SO-101 via <code>follower_split.launch.py</code> (ros2_control, <code>follower/</code> TF prefix), the wrist camera only, and the arm mount transform.</td></tr>
-            <tr><td><a data-code="mobile_manipulation/launch/mission.launch.py" href="#"><code>mission.launch.py</code></a></td><td>Laptop</td><td>LiDAR filter, Nav2 with patched parameters (map + AMCL), image relay, <code>block_pose_node</code>, <code>move_group</code>, <code>so101_arm_planner</code>, <code>state_machine</code>, RViz. Modes <code>full | arm_only | nav_only</code>, plus <code>bench:=true</code>.</td></tr>
+            <tr><td><a data-code="mobile_manipulation/launch/mission.launch.py" href="#"><code>mission.launch.py</code></a></td><td>Laptop</td><td>LiDAR filter, Nav2 with patched parameters (map + AMCL), image relay, the detector, <code>move_group</code>, <code>so101_arm_planner</code>, <code>state_machine</code>, RViz. Modes <code>full | arm_only | nav_only</code>, plus <code>bench:=true</code>. Useful arguments: <code>detector:=hsv|yolo</code>, <code>object_diameter:=</code> (target height, default 0.10 m), <code>drop_pose:=[x, y, yaw]</code> (default: back to the start pose).</td></tr>
             <tr><td><a data-code="mobile_manipulation/launch/dry_run.launch.py" href="#"><code>dry_run.launch.py</code></a></td><td>Laptop</td><td>The whole mission in Gazebo with a mock arm and a fake target: no hardware needed.</td></tr>
             <tr><td><a data-code="mobile_manipulation/launch/record.launch.py" href="#"><code>record.launch.py</code></a></td><td>Laptop</td><td>Records a trial to a rosbag (<code>~/bags/&lt;name&gt;</code>).</td></tr>
           </tbody>
@@ -188,7 +188,7 @@
           <div class="reveal">
             <h3>Robot description (URDF)</h3>
             <p>The arm uses the SO-101 URDF from <code>so101_description</code> (generated from TheRobotStudio's Onshape CAD). Its <code>follower/</code> prefix keeps the arm's <code>base_link</code> from clashing with the TurtleBot's. MoveIt's model isn't prefixed, so the planner computes targets in <code>follower/base_link</code> and sends them to IK as <code>base_link</code> (the same frame under a different name).</p>
-            <p>The wrist camera is added to the URDF as a fixed joint on <code>gripper_link</code> (<code>cam_wrist_xyz</code> 0.0202, 0.0388, −0.0234 m), so its pose is always known through TF.</p>
+            <p>The wrist camera is added to the URDF as a fixed joint on <code>gripper_link</code>, at the pose measured from our CAD model (<code>cam_wrist_xyz</code> 0.0027, 0.0684, −0.0041 m; <code>cam_wrist_rpy</code> −π/2, 65°, −π/2), so its pose is always known through TF. The gripper's lower limit was widened to −1.0 rad in the URDF (and "closed" to −0.92 in the SRDF) so MoveIt accepts the fully closed gripper.</p>
           </div>
           <div class="card reveal">
             <span class="eyebrow">Interactive</span>
@@ -217,13 +217,14 @@
               <li>Morphological open, then close, to remove specks and fill holes.</li>
               <li>Keep the largest blob above <code>min_area_px</code>, and take its centroid $(u, v)$ from image moments.</li>
             </ol>
-            <p class="muted">Alternative: <code>yolo_world_node</code> (YOLO-World, prompt "stuffed animal") finds the target by name. Distractor classes and box-shape checks reject false hits, and an optional HSV gate adds a second opinion. It publishes the same TF, so it's a drop-in swap.</p>
+            <p class="muted">Alternative: <code>yolo_world_node</code> (YOLO-World, prompt "stuffed animal") finds the target by name. Distractor classes and box-shape checks reject false hits, and an optional HSV gate adds a second opinion. It publishes the same TF, so <code>detector:=yolo</code> swaps it in at launch.</p>
+            <p class="muted">Backup: <a data-code="vision:hsv_candidate_node.py" href="#"><code>hsv_candidate_node.py</code></a> scores <em>every</em> yellow blob instead of taking the largest. It rejects blobs that are too small, too large (a wall or door), out of range, or the wrong apparent size for the plushie, and its debug image shows why each blob was kept or dropped. It's tested offline and run by hand.</p>
           </div>
           <div class="reveal">
             <h3>2 · Camera model</h3>
-            <p>The camera is calibrated (intrinsics $K$, plumb-bob distortion). At 640×360: $f_x = 413.0$, $f_y = 413.8$, $c_x = 326.9$, $c_y = 189.9$.</p>
+            <p>We calibrated the camera at 640×360 with a ChArUco board (intrinsics $K$, plumb-bob distortion): $f_x = 410.9$, $f_y = 410.9$, $c_x = 328.9$, $c_y = 185.9$, and strong barrel distortion from the 130° lens ($k_1 = -0.444$).</p>
             <div class="math-block">$$\lambda\begin{bmatrix}u\\v\\1\end{bmatrix} = K\begin{bmatrix}R & t\end{bmatrix}\begin{bmatrix}X\\Y\\Z\\1\end{bmatrix},\qquad K = \begin{bmatrix}f_x & 0 & c_x\\ 0 & f_y & c_y\\ 0&0&1\end{bmatrix}$$</div>
-            <p class="muted">The 640×360 calibration is the 1080p one scaled by ⅓ (an exact 3× downscale of the full field of view).</p>
+            <p class="muted">The 640×360 image is an exact 3× downscale of the 1080p sensor, so it keeps the full field of view.</p>
           </div>
         </div>
 
@@ -232,7 +233,7 @@
           <p>Undistort the pixel and turn it into a ray, then rotate it into the robot frame using the camera pose $g_{bc} = (R_{bc}, \mathbf{o}_b)$ from TF <strong>at the image's own timestamp</strong> (the camera moves with the arm). Finally, intersect it with the horizontal plane through the target's center, $z = h/2$:</p>
           <div class="math-block">$$\mathbf{d}_c = \frac{\text{undistort}(u, v)}{\lVert\cdot\rVert},\qquad \mathbf{d}_b = R_{bc}\,\mathbf{d}_c,\qquad \mathbf{p}(s) = \mathbf{o}_b + s\,\mathbf{d}_b$$
           $$s^\ast = \frac{h/2 - o_z}{d_z}\quad(s^\ast > 0),\qquad \mathbf{p}_{\text{target}} = \mathbf{o}_b + s^\ast\,\mathbf{d}_b$$</div>
-          <div class="callout"><p><strong>Error grows with distance squared.</strong> For a camera at height $h_c$ seeing a point at range $r$, a pixel error $\Delta v$ becomes a range error of about $\Delta r \approx \dfrac{h_c^2 + r^2}{h_c}\cdot\dfrac{\Delta v}{f_y}$. That's why the robot looks again from the scan pose after parking, when the target is close.</p></div>
+          <div class="callout"><p><strong>Error grows with distance squared.</strong> For a camera at height $h_c$ seeing a point at range $r$, a pixel error $\Delta v$ becomes a range error of about $\Delta r \approx \dfrac{h_c^2 + r^2}{h_c}\cdot\dfrac{\Delta v}{f_y}$. At the level search pose, 1° of camera pitch error moved a target 1.7 m away by about 0.2 m, and one run backed right over the plushie. That's why the robot looks again from the staging pose and once more after backing in, when the target is close.</p></div>
         </div>
 
         <div class="widget reveal" id="camera-demo">
@@ -244,12 +245,13 @@
             </div>
             <div class="widget-side">
               <div id="cam-status"></div>
-              <div class="control"><label for="cam-h">Camera height <output for="cam-h"></output></label><input type="range" id="cam-h" min="0.1" max="0.45" step="0.01" value="0.22"></div>
-              <div class="control"><label for="cam-tilt">Tilt down <output for="cam-tilt"></output></label><input type="range" id="cam-tilt" min="10" max="80" step="1" value="44"></div>
+              <div class="control"><span class="control-label">Arm pose</span><div class="seg" id="cam-presets" role="group" aria-label="Camera pose presets"></div></div>
+              <div class="control"><label for="cam-h">Camera height <output for="cam-h"></output></label><input type="range" id="cam-h" min="0.1" max="0.45" step="0.01" value="0.30"></div>
+              <div class="control"><label for="cam-tilt">Tilt down <output for="cam-tilt"></output></label><input type="range" id="cam-tilt" min="0" max="80" step="1" value="0"></div>
               <dl class="readout" id="cam-readout"></dl>
             </div>
           </div>
-          <p class="widget-note">Uses the wrist camera's calibrated focal lengths and image size. The cyan grid is the floor projected into the image, in 25 cm steps. Height and tilt default to the scan pose (estimated from the arm's forward kinematics). Lens distortion is left out here, but the real node removes it.</p>
+          <p class="widget-note">Uses the wrist camera's calibrated focal lengths and image size. The cyan grid is the floor projected into the image, in 25 cm steps. The presets are the three arm poses the robot looks from: <strong>Search</strong> (camera level, about 0.30 m up: sees far, but nothing closer than about 0.7 m), <strong>Approach</strong> (35° down, re-measures from the staging pose) and <strong>Scan</strong> (46° down, the close-up before grasping). Heights and tilts come from the arm's forward kinematics and are approximate. Lens distortion is left out here, but the real node removes it.</p>
         </div>
 
         <div class="code-block reveal">
@@ -285,7 +287,7 @@ hit = ray_plane_intersection(origin, d_tgt, plane_z)</code></pre>
         <div class="split">
           <div class="reveal">
             <h3>Where to park</h3>
-            <p>We want the target to end up at $\mathbf{p}_{des}$ in the robot's own frame. For a back-mounted arm that's straight behind, $\mathbf{p}_{des} = (-d, 0)$ with $d$ = 0.35 m. Keeping the target's current bearing $\beta$ from the robot, solve for the base pose $(\mathbf{r}, \psi)$:</p>
+            <p>We want the target to end up at $\mathbf{p}_{des}$ in the robot's own frame. For a back-mounted arm that's straight behind, $\mathbf{p}_{des} = (-d, 0)$ with $d$ = 0.40 m (the target is then about 0.30 m from the arm's base, clear of the platform). Keeping the target's current bearing $\beta$ from the robot, solve for the base pose $(\mathbf{r}, \psi)$:</p>
             <div class="math-block">$$\psi = \beta - \operatorname{atan2}(p_y, p_x),\qquad \mathbf{r} = \mathbf{b} - R(\psi)\,\mathbf{p}_{des}$$</div>
             <p>With $p_x &lt; 0$, $\psi = \beta - \pi$, so the robot parks facing away from the target.</p>
           </div>
@@ -293,8 +295,10 @@ hit = ray_plane_intersection(origin, d_tgt, plane_z)</code></pre>
             <h3>How to get there</h3>
             <ol>
               <li><strong>Staging:</strong> <code>NavigateToPose</code> to 0.7 m from the target, facing it (room to turn, loose tolerance).</li>
-              <li><strong>Spin:</strong> Nav2 turns in place so the back points at the target from where the robot actually stopped.</li>
+              <li><strong>Spin:</strong> Nav2 turns in place so the back points at the target from where the robot actually stopped. Within 15° counts as done; otherwise one retry.</li>
+              <li><strong>Re-measure and re-aim:</strong> look again from the approach pose (camera 35° down), then turn to face the new estimate.</li>
               <li><strong>BackUp:</strong> a short straight reverse to exactly $d$. This small odometry move gives the precision that Nav2's goal tolerance can't.</li>
+              <li><strong>Check:</strong> one BackUp landed 0.10–0.22 m short (range error, wheel slip with the platform), so the robot looks once more from the scan pose, re-aims and backs up the rest.</li>
             </ol>
           </div>
         </div>
@@ -310,7 +314,7 @@ hit = ray_plane_intersection(origin, d_tgt, plane_z)</code></pre>
               <dl class="readout" id="reach-readout"></dl>
             </div>
           </div>
-          <p class="widget-note">The lime ring is where a straight-down gripper can touch the floor from the parked robot. The default $d$ is <code>pipeline.yaml</code>'s 0.35 m. Drag the error to Nav2's 0.15 m tolerance to see why the final BackUp matters. Arm dimensions are estimates in <code>robot-params.js</code>.</p>
+          <p class="widget-note">The lime band is where the gripper can grasp on the floor from the parked robot: the brighter inner part straight down, the outer part only with a tilted gripper (reach limits from the team's IK tests). The default $d$ is <code>pipeline.yaml</code>'s 0.40 m. Drag the error to Nav2's 0.15 m tolerance to see why the final BackUp and check matter.</p>
         </div>
 
         <div class="code-block reveal">
@@ -342,27 +346,29 @@ hit = ray_plane_intersection(origin, d_tgt, plane_z)</code></pre>
       <div class="container">
         <div class="section-head reveal">
           <span class="eyebrow">Stage 3 · Act</span>
-          <h2>Manipulation: a top-down grasp with five joints</h2>
-          <p>The arm planner finds the target in the arm's own frame, builds pre-grasp and grasp poses, asks MoveIt's <code>/compute_ik</code> (group <code>manipulator</code>, tip <code>gripper_frame_link</code> at the fingertips) for joint angles, and sends them to <code>arm_trajectory_controller</code> as a FollowJointTrajectory goal.</p>
+          <h2>Manipulation: a tilted grasp with five joints</h2>
+          <p>The arm planner finds the target in the arm's own frame, builds pre-grasp and grasp poses, asks MoveIt's <code>/compute_ik</code> (group <code>manipulator</code>, tip <code>gripper_frame_link</code> at the fingertips) for joint angles, and sends them to <code>arm_trajectory_controller</code> as a FollowJointTrajectory goal. If an orientation has no solution, it tries the next one.</p>
         </div>
 
         <div class="split">
           <div class="reveal">
-            <h3>Orientation: tied to the pan</h3>
-            <p>A 6-DOF arm could point its gripper anywhere. The SO-101 has five joints, so for a top-down grasp the gripper's yaw can't be chosen freely: it follows the shoulder pan $\varphi = \operatorname{atan2}(y, x)$. So we take the "gripper down" rotation ($\pi$ about $y$) and rotate it about $z$ by the pan:</p>
-            <div class="math-block">$$q_{grasp} = q_z(\varphi)\otimes q_{down},\qquad q_{down} = \big(0,\ \sin\tfrac{\pi}{2},\ 0,\ \cos\tfrac{\pi}{2}\big)$$</div>
+            <h3>Orientation: pan, tilt, down, roll</h3>
+            <p>A 6-DOF arm could point its gripper anywhere. The SO-101 has five joints, so the gripper's heading follows the shoulder pan $\varphi = \operatorname{atan2}(y, x)$. We start from "gripper down" ($\pi$ about $y$), lean the approach outward by a tilt $\theta$, and turn the gripper about its own axis by a roll $\rho$:</p>
+            <div class="math-block">$$q_{grasp} = q_z(\varphi)\otimes q_y(-\theta)\otimes q_{down}\otimes q_z(\rho),\qquad q_{down} = \big(0,\ \sin\tfrac{\pi}{2},\ 0,\ \cos\tfrac{\pi}{2}\big)$$</div>
+            <p><strong>Tilt:</strong> straight down only reaches about 0.30 m from the arm's base; 30° reaches 0.38 m and 45° about 0.40 m. The planner tries 15°, 30°, 45°, then 0°. 15° goes first because then the moving jaw scoops the plushie toward the robot.</p>
+            <p><strong>Roll:</strong> the jaws close along the tool's $x$ axis, with the moving jaw on $-x$. At $\rho = 0$ that jaw is on the far side, which can't grasp on a tilted approach. $\rho = \pi$ would put it on the near side but is past the wrist-roll limit (about ±160°), so the planner tries ±155°, then ±90° (closing from the sides).</p>
           </div>
           <div class="reveal">
             <h3>Heights</h3>
             <p>With $z_{obj}$ the target's center and $z_f$ the floor (both in the arm frame):</p>
-            <div class="math-block">$$z_{grasp} = \max\!\big(z_{obj} - 0.01,\ z_f + 0.01\big),\qquad z_{pre} = z_{grasp} + 0.10$$</div>
-            <p>The fingertips close 1 cm below the center, around the plushie's widest part, but never closer than 1 cm to the floor. The pre-grasp solution seeds the grasp IK, so the arm moves smoothly between them.</p>
+            <div class="math-block">$$z_{grasp} = \max\!\big(z_{obj} - 0.025,\ z_f + 0.01\big),\qquad z_{pre} = z_{obj} + 0.05$$</div>
+            <p>The fingertips push 2.5 cm below the plushie's center, so the jaws close on its widest part, but never closer than 1 cm to the floor. The pre-grasp is only 5 cm above the center (about the plushie's top): 10 cm was out of reach. The pre-grasp solution seeds the grasp IK, so the arm moves smoothly between them.</p>
           </div>
         </div>
 
         <div class="subsection grid-3">
-          <div class="card reveal"><span class="eyebrow">Gripper</span><h4>Open 1.5 · closed −0.75 rad</h4><p>From the SRDF's "open" pose. After closing, if the joint reads below −0.6 rad the jaws met nothing, so the grasp failed.</p></div>
-          <div class="card reveal"><span class="eyebrow">Poses</span><h4>Scan, tuck, place</h4><p>Scan <code>[0, −1.0, 0.6, 1.2, 0]</code> aims the camera down past the gripper. Tuck (SRDF "rest") stays below the LiDAR for driving. Place is 0.22 m out from the arm base.</p></div>
+          <div class="card reveal"><span class="eyebrow">Gripper</span><h4>Open 1.5 · closed −0.95 rad</h4><p>The fingertips touch at −0.917 rad, so −0.95 squeezes a little. There's no grasp check for now: a squashed plushie lets the jaws close as far as an empty grasp.</p></div>
+          <div class="card reveal"><span class="eyebrow">Poses</span><h4>Search, approach, scan, tuck</h4><p><strong>Search</strong> <code>[−0.43, −0.97, 0.45, 0.50, 0]</code> holds the camera level (the −0.43 pan cancels the camera's sideways mount). <strong>Approach</strong> looks 35° down, <strong>scan</strong> 46° down past the gripper. Tuck stays below the LiDAR for driving and carrying. Place is 0.22 m out from the arm base.</p></div>
           <div class="card reveal"><span class="eyebrow">See it</span><h4>3D arm model</h4><p>The <a href="simulation.html">3D arm model</a> runs IK on the same URDF in your browser, holding the gripper as close to vertical as the joint limits allow.</p></div>
         </div>
 
@@ -375,14 +381,25 @@ hit = ray_plane_intersection(origin, d_tgt, plane_z)</code></pre>
     z_pre, z_grasp = wrist_z_targets(block[2], self.gripper_length, self.pre_grasp_clearance,
                                      self.table_clearance, self._floor_z(),
                                      self.min_floor_clearance)
-    quat = top_down_quat(block[:2], self.grasp_base_rotvec)
-    pre = self.compute_ik((block[0], block[1], z_pre), quat)
-    grasp = self.compute_ik((block[0], block[1], z_grasp), quat, seed=pre) if pre else None
-    if pre is None or grasp is None:
-        self._pregrasp = self._grasp = None
-        return False, "IK failed (see log); re-park closer or adjust p_des"
-    self._pregrasp, self._grasp = pre, grasp
-    return True, ...</code></pre>
+    found = self._tilted_ik(block[:2], z_pre, z_grasp)
+    if found is None:
+        ...  # "IK failed at every tilt; re-park closer or allow more tilt"
+    self._pregrasp, self._grasp, tilt = found
+    return True, ...
+
+def _tilted_ik(self, xy, z_pre, z_low):
+    """Pre-grasp and low IK at xy: each tilt in grasp_tilts (least first), each
+    roll in grasp_rolls; pre and low share the orientation.
+    Returns (pre, low, tilt) or None."""
+    for tilt in self.grasp_tilts:
+        for roll in self.grasp_rolls:
+            quat = top_down_quat(xy, self.grasp_base_rotvec, tilt, roll)
+            pre = self.compute_ik((xy[0], xy[1], z_pre), quat, quiet=True)
+            low = self.compute_ik((xy[0], xy[1], z_low), quat, seed=pre, quiet=True) \
+                if pre else None
+            if pre is not None and low is not None:
+                return pre, low, tilt
+    return None</code></pre>
         </div>
       </div>
     </section>
@@ -413,17 +430,16 @@ hit = ray_plane_intersection(origin, d_tgt, plane_z)</code></pre>
         self._call("tuck"),
         self._nav("staging", lambda: self._standoff_goal),  # 1. room to turn
         self._spin_to_face_block(),                          # 2. aim the arm side
+        self._remeasure_block(),                             # 2b. look again, up close
+        self._spin_to_face_block("re-aim", self.turn_tol),     # 2c. face the new estimate
         self._final_approach(),                              # 3. straight in
-    ], after=self._compute_arm_ik)
-
-def _execute_grasp(self):
-    steps = [
-        self._call("pregrasp"), self._call("grasp"),
-        self._call("close"), self._call("lift"),
-        self._check("verify_grasp", self._holding_block),
-        self._call("tuck"),
-    ]
-    self._enter(S.EXECUTE_GRASP, steps, after=self._deliver)</code></pre>
+        # 4. Close the loop: one open-loop BackUp landed 0.1-0.2 m short (approach
+        # view range error and/or wheel slip). Look again from close up, where the
+        # estimate is best, re-aim and back up the remainder.
+        self._remeasure_block(("scan_pose",), "check"),
+        self._spin_to_face_block("re-aim 2", self.turn_tol),
+        self._final_approach("final correction"),
+    ], after=self._compute_arm_ik)</code></pre>
         </div>
       </div>
     </section>
@@ -451,14 +467,14 @@ def _execute_grasp(self):
           <div class="reveal">
             <h3>What the robot does</h3>
             <ol>
-              <li>Opens the gripper and raises the wrist camera into the scan pose.</li>
+              <li>Opens the gripper and raises the wrist camera into the level search pose.</li>
               <li>Finds the plushie, or searches: arm left/right, then 60° base turns.</li>
               <li>Averages 5 sightings into one position in <code>map</code>.</li>
-              <li>Tucks the arm, drives to the staging pose, spins, backs up to 0.35 m.</li>
-              <li>Looks again up close, solves IK, and moves to pre-grasp, then grasp.</li>
-              <li>Closes, lifts, checks the gripper angle, and tucks.</li>
-              <li>Drives to the drop-off, places the plushie, opens, lifts, tucks.</li>
-              <li>Drives home. The state goes back to <code>IDLE (done)</code>.</li>
+              <li>Tucks the arm, drives to the staging pose 0.7 m away, and spins its back toward the plushie.</li>
+              <li>Looks again (approach pose), re-aims, backs up to 0.40 m, then checks once more from the scan pose and backs up the rest.</li>
+              <li>Solves IK at the first gripper tilt that reaches, and moves to pre-grasp, then grasp.</li>
+              <li>Closes the gripper, lifts, and tucks with the plushie.</li>
+              <li>Drives back to where it started, places the plushie, opens, lifts, tucks. The state goes back to <code>IDLE (done)</code>.</li>
             </ol>
           </div>
         </div>
@@ -476,10 +492,10 @@ def _execute_grasp(self):
         <div class="table-wrap reveal"><table>
           <thead><tr><th>How</th><th>Needs</th><th>Tests</th></tr></thead>
           <tbody>
-            <tr><td><code>mission.launch.py bench:=true</code> (<code>arm_only</code>)</td><td>Arm + camera on a table</td><td>Scan → IK → grasp → place in front → tuck.</td></tr>
+            <tr><td><code>mission.launch.py bench:=true</code> (<code>arm_only</code>)</td><td>Arm + camera on a table</td><td>Scan → IK (with tilts) → grasp → place in front → tuck.</td></tr>
             <tr><td><code>mode:=nav_only fake_block_xy:="[1.5, 0.3]"</code></td><td>TurtleBot, no arm</td><td>Park by a fake target, pause, deliver.</td></tr>
             <tr><td><code>dry_run.launch.py</code></td><td>Just a laptop (Gazebo)</td><td>The whole mission with a mock arm and a fake target.</td></tr>
-            <tr><td><code>colcon test --packages-select mobile_manipulation</code></td><td>Nothing</td><td><code>test_geometry.py</code> (parking math for front/back mounts, grasp orientation, floor clamp, outlier rejection), <code>test_pipeline_math.py</code> (back-projection, floor-ray depth, standoff, turn controller, search order), <code>test_nav2_params.py</code> (footprint, tolerances, reversing, scan topic, initial pose).</td></tr>
+            <tr><td><code>colcon test --packages-select mobile_manipulation</code></td><td>Nothing</td><td><code>test_geometry.py</code> (parking math for front/back mounts, grasp orientation including tilt and roll, floor clamp, outlier rejection), <code>test_pipeline_math.py</code> (back-projection, floor-ray depth, standoff, turn controller, search order), <code>test_nav2_params.py</code> (footprint, tolerances, reversing, scan topic, initial pose).</td></tr>
             <tr><td><code>record.launch.py name:=trial01</code></td><td>Full robot</td><td>Records every trial to a rosbag for later analysis.</td></tr>
           </tbody>
         </table></div>

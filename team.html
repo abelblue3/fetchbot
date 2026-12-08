@@ -51,6 +51,7 @@
               <li>Built the wrist-camera pipeline: gscam, intrinsic calibration, locked white balance, 640×360 @ 10 fps</li>
               <li>Turned vision into a ROS node publishing a TF, fixed the camera pose and TF tree, tuned HSV for the plushie</li>
               <li>Moved the arm to the back: LiDAR filter, staging + Spin + BackUp approach, loose drop-off tolerance</li>
+              <li>Debugged the full robot on real runs: whole system on ROS 2 Humble, ChArUco camera calibration, level search pose, closed-loop approach (re-measure, re-aim, check), tilted grasps, gripper closing, and delivery back to the start</li>
               <li><span class="todo">confirm / add</span></li>
             </ul>
             <a class="contact" href="mailto:charles_ballentine@berkeley.edu">charles_ballentine@berkeley.edu</a>
@@ -72,6 +73,9 @@
             <div><h3>Corey Won</h3><span class="role">Hardware &amp; CAD <span class="todo">confirm</span> · ME graduate student</span></div>
             <p>Corey is an ME graduate student who runs a small business selling electromechanical products, with experience in CAD, PCB design and 3D printing, and a particular interest in robotics and autonomous systems.</p>
             <ul>
+              <li>Measured the arm-mount, wrist-camera and Nav2 footprint transforms from the CAD model</li>
+              <li>Wrote the multi-candidate HSV detector (size, range and apparent-size filters, debug view) with offline tests</li>
+              <li>Started grasp-reliability work: straight-line descents, retries and a multi-sample grasp check (in progress on a branch)</li>
               <li><span class="todo">Hardware work isn't in git: the arm mount / caster platform design and build, CAD, printing?</span></li>
               <li><span class="todo">confirm / add</span></li>
             </ul>
@@ -87,18 +91,19 @@
         <div class="section-head reveal">
           <span class="eyebrow">Who did what</span>
           <h2>Contributions</h2>
-          <p><span style="color:var(--accent)">●</span> lead &nbsp; <span style="color:var(--text-2)">○</span> contributed &nbsp; ? unknown. Pre-filled from the git history (commits through Dec 6) and the proposal. <span class="todo">Each person: confirm your row</span></p>
+          <p><span style="color:var(--accent)">●</span> lead &nbsp; <span style="color:var(--text-2)">○</span> contributed &nbsp; ? unknown. Pre-filled from the git history (commits through Dec 7) and the proposal. <span class="todo">Each person: confirm your row</span></p>
         </div>
         <div class="table-wrap reveal">
           <table class="matrix">
             <thead><tr><th>Area</th><th>Abel</th><th>Chase</th><th>Gloria</th><th>Corey</th></tr></thead>
             <tbody>
-              <tr><td>Arm mount &amp; caster platform (CAD, build)</td><td>?</td><td>○</td><td>?</td><td>?</td></tr>
+              <tr><td>Arm mount &amp; caster platform (CAD, build)</td><td>?</td><td>○</td><td>?</td><td class="lead">●</td></tr>
               <tr><td>SO-101 stack, calibration &amp; bringup</td><td>–</td><td class="lead">●</td><td>–</td><td>?</td></tr>
               <tr><td>Wrist camera &amp; calibration</td><td>–</td><td class="lead">●</td><td>–</td><td>?</td></tr>
-              <tr><td>Vision (HSV node, tuning, YOLO-World)</td><td>–</td><td class="help">○</td><td class="lead">●</td><td>–</td></tr>
+              <tr><td>Vision (HSV node, tuning, YOLO-World)</td><td>–</td><td class="help">○</td><td class="lead">●</td><td class="help">○</td></tr>
               <tr><td>Mission state machine, parking, arm planner</td><td class="lead">●</td><td class="help">○</td><td>–</td><td>–</td></tr>
               <tr><td>Back-mount integration (Spin/BackUp, LiDAR filter)</td><td class="help">○</td><td class="lead">●</td><td>–</td><td>–</td></tr>
+              <tr><td>Real-robot tuning (approach, grasp, calibration)</td><td>?</td><td class="lead">●</td><td>?</td><td class="help">○</td></tr>
               <tr><td>Testing &amp; data collection</td><td>?</td><td>?</td><td>?</td><td>?</td></tr>
               <tr><td>Website, video &amp; slides</td><td class="lead">●</td><td>?</td><td>?</td><td>?</td></tr>
             </tbody>

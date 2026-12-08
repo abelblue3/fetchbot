@@ -1,7 +1,8 @@
 /* Pixel → target position, the way block_pose_node does it. Click a pixel in the
    (simulated) wrist-camera image; the pixel's ray is rotated into the robot frame and
    intersected with the plane z = h/2 through the target's center. Intrinsics are the
-   wrist camera's calibration (robot-params.js); lens distortion is left out here. */
+   wrist camera's calibration (robot-params.js); lens distortion is left out here.
+   Preset buttons jump to the three arm poses the robot actually looks from. */
 (function () {
   const side = document.getElementById("cam-side");
   const img = document.getElementById("cam-image");
@@ -17,7 +18,8 @@
   const { fx, fy, cx, cy } = cam;
   const vfov = (2 * Math.atan(H / 2 / fy) * 180) / Math.PI;
   const planeZ = R.objectHeight / 2; // block_pose_node: plane through the target's center
-  let pix = { u: cx + 40, v: cy + 70 };
+  let pix = { u: cx + 40, v: cy + 120 };
+  let poseLabel = "";
 
   function axes() {
     const p = rad(cam.tilt);
@@ -104,7 +106,7 @@
       ctx.beginPath(); ctx.arc(X(hit.x), Y(planeZ), 4, 0, Math.PI * 2); ctx.fillStyle = C.accent; ctx.fill();
     }
     ctx.beginPath(); ctx.arc(X(O.x), Y(O.z), 6, 0, Math.PI * 2); ctx.fillStyle = C.cyan; ctx.fill();
-    ctx.fillStyle = C.muted; ctx.fillText("side view · wrist camera in the scan pose", 8, 14);
+    ctx.fillStyle = C.muted; ctx.fillText(`side view · wrist camera${poseLabel ? ` in the ${poseLabel.toLowerCase()} pose` : ""}`, 8, 14);
   }
 
   /* ---- image plane ---- */
@@ -137,12 +139,17 @@
     };
     ctx.strokeStyle = "rgba(58,214,255,0.25)"; ctx.lineWidth = 1;
     ctx.fillStyle = C.muted; ctx.font = "10px JetBrains Mono, monospace";
+    let lastLabelY = Infinity; // distance labels, nearest first; skip any that would overlap
     for (let X = 0.25; X <= 4; X += 0.25) {
       const pts = [];
       for (let Y = -3; Y <= 3; Y += 0.1) pts.push([X, Y]);
       poly(pts);
       const lab = floorToPixel(X, 0);
-      if (lab && Math.abs(X % 0.5) < 1e-6 && lab.v > 0 && lab.v < H) ctx.fillText(`${X.toFixed(1)} m`, U(4), V(lab.v) - 3);
+      if (!lab || Math.abs(X % 0.5) > 1e-6 || lab.v <= 0 || lab.v >= H) continue;
+      const y = V(lab.v) - 3;
+      if (y < oy + 30 || lastLabelY - y < 12) continue;
+      ctx.fillText(`${X.toFixed(1)} m`, U(4), y);
+      lastLabelY = y;
     }
     for (let Y = -2; Y <= 2.001; Y += 0.25) {
       const pts = [];
@@ -193,8 +200,31 @@
   const imgView = Site.canvas(img, drawImage);
   const redraw = () => { sideView.redraw(); imgView.redraw(); };
 
-  Site.slider("cam-h", (v) => { cam.z = v; redraw(); }, (v) => `${v.toFixed(2)} m`);
-  Site.slider("cam-tilt", (v) => { cam.tilt = v; redraw(); }, (v) => `${v}°`);
+  // Preset buttons: the search, approach and scan poses (robot-params.js camera.presets)
+  const presets = cam.presets || {};
+  const seg = document.getElementById("cam-presets");
+  const hIn = document.getElementById("cam-h"), tIn = document.getElementById("cam-tilt");
+  const markPreset = () => {
+    const hit = Object.values(presets).find((p) => Math.abs(p.z - cam.z) < 0.005 && Math.abs(p.tilt - cam.tilt) < 0.5);
+    poseLabel = hit ? hit.label : "";
+    if (seg) seg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(!!hit && b.dataset.preset === hit.key)));
+  };
+  Object.entries(presets).forEach(([key, p]) => (p.key = key));
+  if (seg) {
+    seg.innerHTML = Object.entries(presets)
+      .map(([key, p]) => `<button type="button" data-preset="${key}" aria-pressed="false" title="${p.joints}">${p.label}</button>`)
+      .join("");
+    seg.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-preset]");
+      if (!b) return;
+      const p = presets[b.dataset.preset];
+      hIn.value = p.z; tIn.value = p.tilt;
+      hIn.dispatchEvent(new Event("input")); tIn.dispatchEvent(new Event("input"));
+    });
+  }
+  hIn.value = cam.z; tIn.value = cam.tilt;
+  Site.slider("cam-h", (v) => { cam.z = v; markPreset(); redraw(); }, (v) => `${v.toFixed(2)} m`);
+  Site.slider("cam-tilt", (v) => { cam.tilt = v; markPreset(); redraw(); }, (v) => `${v}°`);
 
   let dragging = false;
   const pick = (e) => {

@@ -6,11 +6,12 @@ document.documentElement.classList.add("js");
 const SITE = {
   name: "FetchBot", // TODO: final project name
   course: "EECS C106A / 206A · Fall 2026",
-  // The robot's code (ROS 2 workspace). mobile_manipulation lives on abel_branch.
-  repo: "https://github.com/pitothepi/eecs-206-final-project-ws/tree/abel_branch",
-  repoBlob: "https://github.com/pitothepi/eecs-206-final-project-ws/blob/abel_branch/",
-  visionRepo: "https://github.com/gloli3/autonomous_mobile_manipulation/tree/yolo-world-detector",
-  visionBlob: "https://github.com/gloli3/autonomous_mobile_manipulation/blob/yolo-world-detector/",
+  // The robot's code (ROS 2 workspace). The team works on corey-cad-transforms, and the
+  // vision submodule there is pinned to corey-hsv-improvements. Switch both to main once merged.
+  repo: "https://github.com/pitothepi/eecs-206-final-project-ws/tree/corey-cad-transforms",
+  repoBlob: "https://github.com/pitothepi/eecs-206-final-project-ws/blob/corey-cad-transforms/",
+  visionRepo: "https://github.com/gloli3/autonomous_mobile_manipulation/tree/corey-hsv-improvements",
+  visionBlob: "https://github.com/gloli3/autonomous_mobile_manipulation/blob/corey-hsv-improvements/",
   upstreamArm: "https://github.com/legalaspro/so101-ros-physical-ai",
   websiteRepo: "https://github.com/abelblue3/fetchbot",
   slides: "materials.html#presentation",

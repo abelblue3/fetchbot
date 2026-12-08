@@ -34,9 +34,9 @@
       <div class="hero-bg" aria-hidden="true"><div class="hero-grid"></div><div class="hero-glow"></div></div>
       <div class="container hero-inner">
         <div>
-          <span class="eyebrow">EECS C106A / 206A · Fall 2026 · Team <span class="todo">#</span></span>
+          <span class="eyebrow">EECS C106A / 206A · Fall 2026 · Team 38</span>
           <h1><span class="hl-line">See it.</span><br><span class="hl-line">Grab it.</span><br><span class="hl-line accent">Bring it back.</span></h1>
-          <p class="lede">A TurtleBot3 with an SO-101 arm on its back. It finds a plushie on the floor with its wrist camera, backs up to it, picks it up, and drives it to a drop-off spot. Nobody touches it during a run.</p>
+          <p class="lede">A TurtleBot3 with an SO-101 arm on its back. It finds a plushie on the floor with its wrist camera, backs up to it, picks it up, and brings it back to where it started. Nobody touches it during a run.</p>
           <div class="btn-row">
             <a class="btn btn-primary" href="#demo">▶ Watch the demo</a>
             <a class="btn btn-ghost" data-site="repo" href="#">Code on GitHub</a>
@@ -60,7 +60,7 @@
           <h2>Fetch an object, with no one in the loop</h2>
         </div>
         <div class="reveal">
-          <p>We built an autonomous <strong>mobile manipulator</strong> from a <strong>TurtleBot3 Burger</strong> and a <strong>LeRobot SO-101</strong> arm. You give it one command. It then searches for a yellow plushie on the floor, works out where it is from a single wrist-camera image, parks next to it, picks it up with the arm, carries it to a drop-off spot, sets it down, and drives back to where it started.</p>
+          <p>We built an autonomous <strong>mobile manipulator</strong> from a <strong>TurtleBot3 Burger</strong> and a <strong>LeRobot SO-101</strong> arm. You give it one command. It then searches for a yellow plushie on the floor, works out where it is from a single wrist-camera image, parks next to it, picks it up with the arm, and carries it back to where the run started, where it sets it down. Next, it will find the person to hand it to.</p>
           <p>Everything runs on ROS 2. A Raspberry Pi on the robot runs the motors, LiDAR, arm and camera. A laptop runs localization, Nav2, vision, MoveIt and the mission state machine.</p>
         </div>
       </div>
@@ -87,11 +87,11 @@
           <p>A single state machine node runs each stage in order. If any step fails or times out, it stops in a safe state instead of carrying on. <a href="design.html#state-machine">See the state machine →</a></p>
         </div>
         <div class="pipeline reveal">
-          <div class="pipe-step"><h4>Search</h4><p>Raise the wrist camera. If the plushie isn't in view, pan the arm, then turn in place.</p></div>
+          <div class="pipe-step"><h4>Search</h4><p>Hold the wrist camera level to look far. If the plushie isn't in view, pan the arm, then turn in place.</p></div>
           <div class="pipe-step"><h4>Detect</h4><p>Find the plushie by color, cast a ray from its pixel to the floor, and average several sightings.</p></div>
-          <div class="pipe-step"><h4>Back in</h4><p>Nav2 drives to a staging spot, spins so the back faces the plushie, then backs up to grasp range.</p></div>
-          <div class="pipe-step"><h4>Grasp</h4><p>MoveIt solves IK for a top-down grasp, the gripper closes, and the joint angle confirms it's holding.</p></div>
-          <div class="pipe-step"><h4>Deliver</h4><p>Drive to the drop-off spot, place it, open the gripper, and return home.</p></div>
+          <div class="pipe-step"><h4>Back in</h4><p>Nav2 drives to a staging spot and spins so the back faces the plushie. The robot looks again, re-aims, backs up to grasp range, and checks once more.</p></div>
+          <div class="pipe-step"><h4>Grasp</h4><p>MoveIt solves IK, tilting the gripper if the plushie is too far for a straight-down grasp. The gripper closes and lifts.</p></div>
+          <div class="pipe-step"><h4>Deliver</h4><p>Drive back to where the run started, place the plushie, and open the gripper.</p></div>
         </div>
       </div>
     </section>
@@ -107,9 +107,9 @@
         <div class="grid-3">
           <div class="card reveal"><div class="card-icon">01</div><h3>No depth sensor</h3><p>The wrist camera is a plain RGB webcam. We get 3D position by casting a ray from the plushie's pixel and intersecting it with a plane at half the object's height.</p></div>
           <div class="card reveal"><div class="card-icon">02</div><h3>A camera that moves</h3><p>The camera rides on the arm, so its pose changes constantly. Every image is matched to the TF transform from the exact moment it was taken.</p></div>
-          <div class="card reveal"><div class="card-icon">03</div><h3>A 5-DOF arm reaching the floor</h3><p>The SO-101 was built for tabletops. With only five joints, the gripper's rotation is tied to the shoulder pan, so we build each top-down grasp orientation from the pan angle.</p></div>
+          <div class="card reveal"><div class="card-icon">03</div><h3>A 5-DOF arm reaching the floor</h3><p>The SO-101 was built for tabletops. With only five joints, the gripper's heading is tied to the shoulder pan, and straight down it only reaches about 0.30 m. Tilting the grasp outward stretches that to about 0.40 m.</p></div>
           <div class="card reveal"><div class="card-icon">04</div><h3>An arm on its back</h3><p>Mounting the arm on the back puts it in the LiDAR's view and changes the footprint. The robot has to park facing away from the target and back in.</p></div>
-          <div class="card reveal"><div class="card-icon">05</div><h3>A soft target</h3><p>A plushie squashes, so "is it in the gripper?" isn't obvious. We read the gripper joint after closing: if it shut too far, the grasp missed.</p></div>
+          <div class="card reveal"><div class="card-icon">05</div><h3>A soft target</h3><p>A plushie squashes, so "is it in the gripper?" isn't obvious: the jaws close as far on a squashed plushie as on nothing. We grasp below its center, on the widest part, and squeeze past the point where the fingertips touch.</p></div>
           <div class="card reveal"><div class="card-icon">06</div><h3>Two computers, one robot</h3><p>The Pi and the laptop share one ROS graph over Wi-Fi. Clocks, bandwidth and frame names all had to agree.</p></div>
         </div>
       </div>

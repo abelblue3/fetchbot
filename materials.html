@@ -34,11 +34,11 @@
         <div class="section-head reveal">
           <span class="eyebrow">Code</span>
           <h2>Repositories</h2>
-          <p>Our code, launch files and URDF configuration. <code>main</code> carries the arm bringup and camera work; <code>abel_branch</code> adds the <code>mobile_manipulation</code> pipeline. <span class="todo">update once abel_branch is merged into main</span></p>
+          <p>Our code, launch files and URDF configuration. The working branch is <code>corey-cad-transforms</code>: the full <code>mobile_manipulation</code> pipeline with the CAD-measured transforms and the fixes from our real runs. <code>main</code> has only the arm bringup and camera work so far. <span class="todo">switch the links to main once it's merged</span></p>
         </div>
         <div class="grid-2">
           <a class="card card-link reveal" data-site="repo" href="#"><span class="eyebrow">ROS 2 workspace</span><h3>eecs-206-final-project-ws</h3><p>Mission pipeline (<code>mobile_manipulation</code>): state machine, Nav2 parking, arm planner, launch files, tests. Also the vendored SO-101 stack with our calibration and camera pipeline.</p><span class="arrow">Open ↗</span></a>
-          <a class="card card-link reveal" data-site="visionRepo" href="#"><span class="eyebrow">Perception</span><h3>autonomous_mobile_manipulation</h3><p><code>block_perception</code>: the HSV block-pose node, the YOLO-World node, configs, the HSV tuning tool and the camera test procedure.</p><span class="arrow">Open ↗</span></a>
+          <a class="card card-link reveal" data-site="visionRepo" href="#"><span class="eyebrow">Perception</span><h3>autonomous_mobile_manipulation</h3><p><code>block_perception</code>: the HSV block-pose node, the YOLO-World node, the multi-candidate HSV backup, configs, the HSV tuning tool and the camera test procedure.</p><span class="arrow">Open ↗</span></a>
           <a class="card card-link reveal" data-site="upstreamArm" href="#"><span class="eyebrow">Upstream</span><h3>so101-ros-physical-ai</h3><p>The SO-101 ROS 2 stack we built on: bringup, ros2_control, MoveIt config, description.</p><span class="arrow">Open ↗</span></a>
           <a class="card card-link reveal" data-site="websiteRepo" href="#"><span class="eyebrow">This site</span><h3>fetchbot (website)</h3><p>Source for this website: plain HTML/CSS/JS, the interactive widgets, and the 3D arm model.</p><span class="arrow">Open ↗</span></a>
         </div>
@@ -48,7 +48,9 @@
             <tr><td><a data-code="mobile_manipulation/launch/mission.launch.py" href="#"><code>mission.launch.py</code></a> · <a data-code="mobile_manipulation/launch/robot_bringup.launch.py" href="#"><code>robot_bringup.launch.py</code></a></td><td>Laptop and Pi launch files</td></tr>
             <tr><td><a data-code="mobile_manipulation/config/pipeline.yaml" href="#"><code>pipeline.yaml</code></a></td><td>Every tunable value of the mission and the arm planner</td></tr>
             <tr><td><a data-code="mobile_manipulation/mobile_manipulation/state_machine.py" href="#"><code>state_machine.py</code></a> · <a data-code="mobile_manipulation/mobile_manipulation/geometry.py" href="#"><code>geometry.py</code></a></td><td>Mission logic and the parking/grasp math</td></tr>
-            <tr><td><a data-code="so101-ros-physical-ai/so101_bringup/launch/follower_split.launch.py" href="#"><code>follower_split.launch.py</code></a></td><td>Arm bringup with the wrist-camera frame in the URDF</td></tr>
+            <tr><td><a data-code="so101-ros-physical-ai/so101_bringup/launch/follower_split.launch.py" href="#"><code>follower_split.launch.py</code></a></td><td>Arm bringup with the wrist-camera frame in the URDF (CAD-measured pose)</td></tr>
+            <tr><td><a data-code="so101-ros-physical-ai/so101_bringup/config/cameras/calibrations/cam_wrist.yaml" href="#"><code>cam_wrist.yaml</code></a></td><td>Wrist-camera calibration (ChArUco, 640×360)</td></tr>
+            <tr><td><a data-code="vision:block_perception/block_pose_node.py" href="#"><code>block_pose_node.py</code></a> · <a data-code="vision:hsv_candidate_node.py" href="#"><code>hsv_candidate_node.py</code></a></td><td>The default color detector and the multi-candidate backup</td></tr>
             <tr><td><a data-code="so101-ros-physical-ai/so101_description" href="#"><code>so101_description/</code></a></td><td>SO-101 URDF + meshes (also <a href="simulation.html">in 3D here</a>)</td></tr>
             <tr><td><a data-code="mobile_manipulation/README.md" href="#"><code>mobile_manipulation/README.md</code></a></td><td>Pipeline docs and the tuning table</td></tr>
           </tbody>
@@ -81,6 +83,7 @@ ros2 launch turtlebot3_bringup robot.launch.py
 ros2 launch mobile_manipulation robot_bringup.launch.py
 # 3. Laptop: Nav2 + vision + move_group + arm planner + state machine + RViz
 ros2 launch mobile_manipulation mission.launch.py map:=$HOME/maps/lab_map.yaml
+#    (options: detector:=yolo  object_diameter:=0.10  drop_pose:="[x, y, yaw]")
 # 4. Laptop: click "2D Pose Estimate" in RViz, then
 ros2 service call /state_machine/start std_srvs/srv/Trigger
 ros2 topic echo /state_machine/state           # watch

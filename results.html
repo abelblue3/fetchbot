@@ -34,7 +34,7 @@
         <div class="section-head reveal">
           <span class="eyebrow">Demo</span>
           <h2>End-to-end run</h2>
-          <p>The full mission with no human input: search, detect, back in, grasp, verify, deliver, return home. <span class="todo">One sentence: start pose, where the plushie was, total time</span></p>
+          <p>The full mission with no human input: search, detect, back in, grasp, and bring it back to the start. <span class="todo">One sentence: start pose, where the plushie was, total time</span></p>
         </div>
         <div class="reveal" data-media="demoMain"></div>
       </div>
@@ -112,10 +112,25 @@
             <p><strong>Fix:</strong> a loose staging goal, then Nav2 Spin + BackUp to the exact standoff. <span class="todo">add a clip</span></p>
           </article>
           <article class="card reveal">
+            <h4>Backed over the target / parked short</h4>
+            <p><strong>Cause:</strong> the first position comes from the level search camera, where 1° of pitch error moves a target 1.7 m away by about 0.2 m. One run backed up on that estimate and drove over the plushie. Later runs stopped 0.10–0.22 m short (range error, wheel slip with the platform), and one arrived 14 cm off-center because BackUp drives straight along a slightly wrong heading.</p>
+            <p><strong>Fix:</strong> re-measure from the staging pose and re-aim before backing in; skip the BackUp if the target isn't seen; then look once more from close up, re-aim and back up the rest. <code>d_standoff</code> went from 0.35 to 0.40 m to clear the platform.</p>
+          </article>
+          <article class="card reveal">
+            <h4>Turn aborted halfway</h4>
+            <p><strong>Cause:</strong> Nav2's Spin stops with "Collision Ahead" if anything in the local costmap is inside the robot's turning circle (about 0.38 m, because the platform sticks out the back). One run stopped 5 s into a 176° turn, nearly done.</p>
+            <p><strong>Fix:</strong> after an aborted Spin, check the heading: within 15° counts as done, otherwise retry once from where it stopped. RViz now shows the local costmap, so we can see what blocked it.</p>
+          </article>
+          <article class="card reveal">
             <div data-media="failGrasp"></div>
             <h4 style="margin-top:18px">Missed grasp</h4>
-            <p><strong>Cause:</strong> <span class="todo">what we saw: position error, jaws pushing the plushie, or a squashed plushie fooling the gripper-angle check</span></p>
-            <p><strong>Fix:</strong> <span class="todo">what we changed (re-look from the scan pose after parking, threshold tuning, …)</span></p>
+            <p><strong>Cause:</strong> several in a row. A plushie 0.36 m from the arm base had no straight-down IK solution. The moving jaw ended up on the far side, where it can't grasp on a tilted approach. Closing to −0.75 rad left the jaws apart (the fingertips touch at −0.917). And the gripper-angle check rejected real grasps, because a squashed plushie closes as far as an empty jaw.</p>
+            <p><strong>Fix:</strong> try gripper tilts of 15°–45° before straight down; roll the gripper ±155° so the moving jaw is on the robot's side; grasp 2.5 cm below the center; close to −0.95 rad; turn the grasp check off for the plushie.</p>
+          </article>
+          <article class="card reveal">
+            <h4>Delivered to where it picked up</h4>
+            <p><strong>Cause:</strong> the drop-off was a placeholder map pose, (1, 0), that happened to be within the 0.35 m delivery tolerance of the pick spot, so the robot "arrived" immediately and set the plushie back down.</p>
+            <p><strong>Fix:</strong> deliver to the pose where the run started (<code>drop_at_start</code>, the new default). Finding the actual person is next.</p>
           </article>
         </div>
       </div>
