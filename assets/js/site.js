@@ -332,22 +332,6 @@ Site.slider = function (id, onInput, fmt = (v) => v) {
   return input;
 };
 
-/* ---------- trial statistics (results page) ---------- */
-Site.trialStats = function (trials = window.TRIALS || []) {
-  const n = trials.length;
-  const stages = ["detect", "nav", "grasp", "deliver"];
-  const passed = Object.fromEntries(stages.map((s) => [s, trials.filter((t) => t[s]).length]));
-  const done = trials.filter((t) => t.deliver);
-  const avgTime = done.length ? done.reduce((a, t) => a + t.time, 0) / done.length : 0;
-  return {
-    n,
-    passed,
-    successRate: n ? (100 * passed.deliver) / n : 0,
-    avgTime,
-    isSample: trials.some((t) => t.sample),
-  };
-};
-
 /* ---------- 3D model: the TODO overlay stays until the .glb actually loads ---------- */
 function initModelViewer() {
   document.querySelectorAll(".model-wrap").forEach((wrap) => {

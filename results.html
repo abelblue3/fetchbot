@@ -21,9 +21,9 @@
         <span class="page-num" aria-hidden="true">04</span>
         <span class="eyebrow">04 · Results</span>
         <h1>Results</h1>
-        <p class="lede">Does it work? Every trial we ran, where it succeeded, and where and why it failed.</p>
+        <p class="lede">Does it work? What it did in our showcase demo, where it succeeded, and where and why it failed.</p>
         <nav class="toc" aria-label="On this page">
-          <a href="#demo">Demo</a><a href="#trials">Trials</a><a href="#videos">More videos</a><a href="#failures">Failure modes</a><a href="#accuracy">Accuracy</a>
+          <a href="#demo">Demo</a><a href="#trials">Showcase</a><a href="#videos">More videos</a><a href="#failures">Failure modes</a>
         </nav>
       </div>
     </header>
@@ -44,38 +44,14 @@
     <section id="trials">
       <div class="container">
         <div class="section-head reveal">
-          <span class="eyebrow">Quantitative</span>
-          <h2>Every trial, mapped <span class="sample-badge sample-flag" hidden>SAMPLE DATA</span></h2>
-          <p>Each dot is where the object was placed, colored by how far the run got. Squares with arrows are robot start poses. Hover or tab to a dot for details.</p>
-          <p class="sample-flag" hidden><span class="todo">These rows are fake sample data. Log real trials in assets/js/trials.js</span></p>
+          <span class="eyebrow">Showcase</span>
+          <h2>How the showcase went</h2>
         </div>
         <div class="grid-2 subsection" style="margin-top:0">
           <div class="card reveal"><span class="eyebrow">Showcase demo · staged approach</span><h3>Full fetch worked</h3><p>FetchBot detected the plushie, parked with the staged approach (drive to 0.7 m, turn around, re-measure, back up), picked it up, returned home and recognized when a person took it. The camera-guided approach (servo and direct mode) has since worked at shorter ranges. We didn't count a success rate.</p></div>
           <div class="card reveal"><span class="eyebrow">Initial detection distance</span><h3>≈ 9 ft (2.7 m)</h3><p>A reliable distance for the first detection in our showcase runs. Each started with the wrist camera aimed at the plushie, so the search wasn't tested. Detection got less reliable farther away. We saw one detection at about 10 ft, but didn't measure a maximum range, and 9 ft isn't a measured limit for the direct approach either.</p></div>
         </div>
-        <div class="callout reveal" style="margin-bottom:32px"><p><strong>Next test:</strong> vary the starting distance and arm angle, and score initial detection and full retrieval separately. The map and table below show the format we'll log them in.</p></div>
-        <div class="split">
-          <div class="reveal">
-            <div class="map-wrap" id="results-map"></div>
-            <ul class="legend" id="results-legend"></ul>
-          </div>
-          <div class="reveal">
-            <h3>Success funnel</h3>
-            <p>Share of all trials that made it through each stage.</p>
-            <div class="bars" id="stage-bars"></div>
-            <div class="callout" style="margin-top:32px"><p><span class="todo">Takeaway: which stage loses the most runs, and why</span></p></div>
-          </div>
-        </div>
-        <div class="subsection reveal">
-          <h3>Trial log</h3>
-          <div class="table-wrap">
-            <table id="trials-table">
-              <thead><tr><th class="num">#</th><th>Start (x, y, θ)</th><th>Object (x, y)</th><th>Object</th><th>Detect</th><th>Nav</th><th>Grasp</th><th>Deliver</th><th class="num">Time (s)</th><th>Notes</th></tr></thead>
-              <tbody></tbody>
-              <tfoot></tfoot>
-            </table>
-          </div>
-        </div>
+        <div class="callout reveal" style="margin-bottom:32px"><p><strong>Next test:</strong> vary the starting distance and arm angle, and score initial detection and full retrieval separately.</p></div>
       </div>
     </section>
 
@@ -173,36 +149,11 @@
       </div>
     </section>
 
-    <!-- ================= ACCURACY ================= -->
-    <section id="accuracy">
-      <div class="container">
-        <div class="section-head reveal">
-          <span class="eyebrow">Perception accuracy</span>
-          <h2>How well can we localize objects?</h2>
-          <p>Estimated vs. tape-measured object positions at several distances. Theory predicts the error grows roughly with distance squared (see <a href="implementation.html#perception">perception</a>).</p>
-        </div>
-        <div class="grid-2">
-          <div class="placeholder ratio-4x3 reveal" data-todo="Plot: localization error (cm) vs. distance (m), measured vs. predicted"></div>
-          <div class="table-wrap reveal"><table>
-            <thead><tr><th class="num">Distance (m)</th><th class="num">Mean error (cm)</th><th class="num">Std (cm)</th><th class="num">N</th></tr></thead>
-            <tbody>
-              <tr><td class="num">0.5</td><td class="num"><span class="todo">–</span></td><td class="num"><span class="todo">–</span></td><td class="num"><span class="todo">–</span></td></tr>
-              <tr><td class="num">1.0</td><td class="num"><span class="todo">–</span></td><td class="num"><span class="todo">–</span></td><td class="num"><span class="todo">–</span></td></tr>
-              <tr><td class="num">1.5</td><td class="num"><span class="todo">–</span></td><td class="num"><span class="todo">–</span></td><td class="num"><span class="todo">–</span></td></tr>
-              <tr><td class="num">2.0</td><td class="num"><span class="todo">–</span></td><td class="num"><span class="todo">–</span></td><td class="num"><span class="todo">–</span></td></tr>
-            </tbody>
-          </table></div>
-        </div>
-      </div>
-    </section>
-
     <section class="section-tight"><div class="container"><nav id="pager" aria-label="Page navigation"></nav></div></section>
   </main>
 
   <footer id="site-footer"></footer>
   <script src="assets/js/media.js?v=20261211"></script>
-  <script src="assets/js/trials.js"></script>
   <script src="assets/js/site.js?v=20261211"></script>
-  <script src="assets/js/results-map.js"></script>
 </body>
 </html>

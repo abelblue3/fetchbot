@@ -43,7 +43,6 @@ A local server matches GitHub Pages. Opening the HTML files directly mostly work
 | Nav order / adding a page | `assets/js/site.js` → `PAGES` (pages outside the nav: `SUBPAGES`) |
 | Links to code files | `<a data-code="mobile_manipulation/…">` (workspace) or `data-code="vision:…"` (vision repo), resolved by `site.js` |
 | **Any video** | `assets/js/media.js` |
-| **Trial results** (map, table, funnel) | `assets/js/trials.js` |
 | Robot dimensions, mount, camera intrinsics, mission numbers (all widgets) | `assets/js/robot-params.js` |
 | Colors, fonts, spacing | top of `assets/css/style.css` (`:root` tokens) |
 | Page text | the `.html` file for that page |
@@ -76,17 +75,15 @@ Everything still missing is marked so it's easy to find and **visibly orange on 
 - `<div class="placeholder" data-todo="what goes here">`: a dashed box for missing photos, plots and embeds
 - `<span class="todo">what goes here</span>`: inline missing text
 - `kind: "none"` in `media.js`: a video slot not filled yet
-- `sample: true` in `trials.js`: fake trial data (shows a "SAMPLE DATA" badge)
 
 List everything left to do:
 
 ```bash
 grep -rn --include=*.html -E 'class="todo"|data-todo' .
 grep -n 'kind: "none"' assets/js/media.js
-grep -c 'sample: true' assets/js/trials.js
 ```
 
-**Before submitting, the video and trial ones must be empty, and every TODO resolved or removed.**
+**Before submitting, the video ones must be empty, and every TODO resolved or removed.**
 
 ## Adding media
 
@@ -100,17 +97,6 @@ grep -c 'sample: true' assets/js/trials.js
 
 - Math is rendered by KaTeX on pages whose `<body>` has `data-math` (design, implementation, simulation). Use `$…$` inline and `$$…$$` for display. On those pages, write a literal dollar sign as `\$`.
 - Code blocks: `<pre><code class="language-python">…</code></pre>` (python, bash and yaml are loaded). Escape `<` as `&lt;`. Excerpts on the site are copied from the repo; keep them in sync.
-
-## Logging a trial
-
-Add a row to `assets/js/trials.js` (and delete the sample rows):
-
-```js
-{ id: 13, start: { x: 1.2, y: 0.8, theta: 90 }, object: { x: 2.5, y: 1.9 }, objectType: "yellow plushie",
-  detect: true, nav: true, grasp: true, deliver: true, time: 154, note: "" },
-```
-
-The map, table and funnel on the Results page all update from this one list.
 
 ## Deploying
 
