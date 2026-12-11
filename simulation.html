@@ -32,7 +32,7 @@
         <h1>3D arm model</h1>
         <p class="lede">The real SO-101, loaded from its open-source robot description and mounted on the back of a TurtleBot3 like ours. Move the joints, drag a target and watch the arm solve its own inverse kinematics, or run a pick-and-place of the plushie. Switch to <strong>Full mission</strong> to place the robot and the plushie anywhere on an open floor and watch it run our whole mission, seeing only through its wrist camera. <a href="implementation.html#launch">← Back to Implementation</a></p>
         <nav class="toc" aria-label="On this page">
-          <a href="#sim">Live model</a><a href="#mission">Full mission</a><a href="#model">Where the model comes from</a><a href="#ik">How the IK works</a><a href="#limits">Limitations</a>
+          <a href="#sim">Live model</a><a href="#mission">Full mission</a><a href="#model">Where the model comes from</a><a href="#ik">How the IK works</a><a href="#limits">Model limitations</a>
         </nav>
       </div>
     </header>
@@ -181,7 +181,8 @@
       <div class="container narrow">
         <div class="reveal">
           <span class="eyebrow">Honesty</span>
-          <h2>Limitations</h2>
+          <h2>Limitations of this model</h2>
+          <p>These are limits of the browser simulation, not of the robot. For what didn't work on the real FetchBot and what we'd improve, see <a href="conclusion.html#flaws">Flaws &amp; hacks</a> in the Conclusion.</p>
           <ul>
             <li><strong>Kinematics only:</strong> there's no physics, so the plushie "sticks" to the gripper rather than being held by friction, and nothing checks for collisions.</li>
             <li><strong>Simplified TurtleBot:</strong> the base is built from boxes and cylinders at TurtleBot3 Burger dimensions, since TurtleBot meshes aren't part of the SO-ARM100 repo.</li>
