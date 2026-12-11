@@ -146,6 +146,10 @@ function renderMedia() {
     } else if (m.kind === "youtube") {
       inner = `<iframe src="https://www.youtube-nocookie.com/embed/${esc(m.id)}?rel=0" title="${esc(m.title || "Video")}" loading="lazy"
         allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+    } else if (m.kind === "drive") {
+      // Google Drive video shared as "anyone with the link"
+      inner = `<iframe src="https://drive.google.com/file/d/${esc(m.id)}/preview" title="${esc(m.title || "Video")}" loading="lazy"
+        allow="autoplay; fullscreen" allowfullscreen></iframe>`;
     } else if (m.kind === "mp4") {
       inner = `<video controls playsinline preload="metadata" src="${esc(m.src)}"${m.poster ? ` poster="${esc(m.poster)}"` : ""}></video>`;
     }

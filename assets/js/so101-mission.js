@@ -15,7 +15,7 @@
    Numbers come from window.ROBOT (robot-params.js), each tagged with its pipeline.yaml key.
    window.SO101Mission exposes hooks for tests. */
 import * as THREE from "three";
-import { sim } from "./so101-sim.js?v=20261210"; // same URL as simulation.html's script tag: one shared instance
+import { sim } from "./so101-sim.js?v=20261211"; // same URL as simulation.html's script tag: one shared instance
 
 const R = window.ROBOT;
 const M = R.mission, SV = R.servo, PO = R.poses, VI = R.vision, CAM = R.camera, G = R.gripper;
@@ -66,6 +66,7 @@ export function servoCommand(dist, err, p, back = true) {
   if (Math.abs(err) <= p.angleTol) w = atGoal ? 0 : w;
   return [v, w, atGoal];
 }
+export const rampToward = (value, target, step) => (Math.abs(target - value) <= step ? target : value + Math.sign(target - value) * step);
 export const tiltStep = (s, vert, dt, p) => clamp(s + clamp(p.kTilt * vert, -p.tiltRateMax, p.tiltRateMax) * dt, p.sMin, p.sMax);
 export const panStep = (pan, horiz, dt, p) => clamp(pan + clamp(p.kPan * horiz, -p.panRateMax, p.panRateMax) * dt, p.panMin, p.panMax);
 export class JumpFilter {
@@ -129,7 +130,7 @@ const ms = {
   arm: null, grip: null, track: { active: false, last: -1, pan: 0 },
   det: null, frames: 0, camErrDeg: 0, noisePx: 1.0,
   state: S.IDLE, label: "IDLE", log: [], attempts: 0, holding: false, taken: false, takeReq: false,
-  servo: null, estimate: null, lastTarget: null, result: null,
+  servo: null, estimate: null, lastTarget: null, result: null, approach: M.approachMode,
 };
 let seeded = 1;
 const rand = () => { seeded = (seeded * 16807) % 2147483647; return (seeded - 1) / 2147483646; };
@@ -427,9 +428,9 @@ function publishTrack(s, pan) { // ~/track_pan then ~/track_s: the planner follo
 }
 
 // state_machine._servo_backup / _servo_tick / _servo_sweep (servo_view_margin 0: no blind part)
-function* servoBackup(label = "servo backup") {
+function* servoBackup(label = "servo backup", startS = null) {
   const p = { ...SV, stopDist: M.dStandoff + Math.max(SV.viewMargin, 0) };
-  const st = { t0: ms.t, seen: null, s: 0, pan: 0, stamp: null, startT: ms.t, filter: new JumpFilter(SV.jump.alpha, SV.jump.maxJump, SV.jump.resetAfter), settle: 0, dErr: null, logT: -1, sweepDir: null, hErr: 0 };
+  const st = { t0: ms.t, seen: null, s: 0, pan: 0, stamp: null, startT: ms.t, filter: new JumpFilter(SV.jump.alpha, SV.jump.maxJump, SV.jump.resetAfter), settle: 0, dErr: null, logT: -1, sweepDir: null, hErr: 0, sStart: startS };
   ms.servo = st;
   log(`${label}: backing in to ${p.stopDist.toFixed(2)} m, tracking the block`);
   try {
@@ -445,7 +446,13 @@ function* servoBackup(label = "servo backup") {
       const since = now - (st.seen !== null ? st.seen : st.t0);
       if (st.filter.value === null || since > SV.lostSec) {
         stop(); // hold still until it's seen again
-        if (since > SV.lostSec) sweep(st, label);
+        let ramped = false;
+        if (st.seen === null && st.sStart !== null) { // direct: never seen yet, tilt toward servo_start_s
+          const s = rampToward(st.s, st.sStart, SV.tiltRateMax * TICK);
+          ramped = s !== st.s; st.s = s;
+        }
+        if (since > SV.lostSec) sweep(st, label); // publishes s too
+        else if (ramped) publishTrack(st.s, st.pan);
         const span = SV.panMax - SV.panMin;
         const failAfter = Math.max(SV.lostFailSec, SV.lostSec + 0.5 + (2 * span) / Math.max(SV.searchRate, 1e-3));
         if (since > failAfter) {
@@ -582,8 +589,25 @@ function* mission() {
   }
   showEstimate(ms.blockMap);
 
-  // _compute_standoff: staging pose staging_distance out, FACING the block
+  // _compute_standoff
   enter(S.STANDOFF);
+  if (ms.approach === "direct") {
+    // No staging drive: the far estimate is only trusted for the heading. Face the
+    // block from here and servo the whole way in.
+    const g = standoffAlongLine(ms.blockMap, [ms.pose.x, ms.pose.y], -M.dStandoff);
+    log(`Standoff: target (${ms.blockMap[0].toFixed(2)}, ${ms.blockMap[1].toFixed(2)}) -> goal (${g[0].toFixed(2)}, ${g[1].toFixed(2)}) (marker only)`);
+    yield* waitS(0.2);
+    enter(S.APPROACH);
+    publish("NAV2_APPROACH (face block)"); yield* spinToFaceBlock();
+    publish("NAV2_APPROACH (open)"); yield* gripTo(G.open);
+    publish("NAV2_APPROACH (track_start)"); yield* armTo(PO.approach);
+    ms.track.active = true; ms.track.pan = 0; ms.track.last = -1;
+    publish("NAV2_APPROACH (servo backup)");
+    const okD = yield* servoBackup("servo backup", SV.startS);
+    ms.track.active = false;
+    if (!okD) fail("servo backup failed");
+  } else {
+  // staging pose staging_distance out, FACING the block
   const goal = standoffAlongLine(ms.blockMap, [ms.pose.x, ms.pose.y], Math.max(M.staging, M.dStandoff));
   log(`Standoff: target (${ms.blockMap[0].toFixed(2)}, ${ms.blockMap[1].toFixed(2)}) -> goal (${goal[0].toFixed(2)}, ${goal[1].toFixed(2)}, yaw ${deg(goal[2]).toFixed(0)} deg)`);
   yield* waitS(0.2);
@@ -600,6 +624,7 @@ function* mission() {
   const ok = yield* servoBackup();
   ms.track.active = false;
   if (!ok) fail("servo backup failed");
+  }
   if (ms.estimate) showEstimate([ms.estimate[0], ms.estimate[1]]);
   publish("NAV2_APPROACH (remember_target)");
   { const fix = yield* locate(ms.t); if (fix) { ms.lastTarget = { xyz: fix, t: ms.t }; log(`remembered block (${fix[0].toFixed(3)}, ${fix[1].toFixed(3)}, ${fix[2].toFixed(3)})`); } else log("block not located; the grasp will need a fresh detection"); }
@@ -638,7 +663,7 @@ function* mission() {
   // _deliver (drop_at_start, deliver_mode handoff)
   enter(S.DELIVER);
   publish("NAV2_DELIVER (deliver)");
-  yield* nav([ms.start.x, ms.start.y, ms.start.yaw], M.deliverTol);
+  yield* nav([ms.start.x, ms.start.y, ms.start.yaw], M.deliverTol || null); // 0: Nav2's own tolerance
   publish("NAV2_DELIVER (present)");
   yield* armTo(PO.present);
   publish("NAV2_DELIVER (handoff: take it)");
@@ -906,6 +931,11 @@ function bindUI() {
     ms.speed = Number(b.dataset.missionSpeed);
     document.querySelectorAll("[data-mission-speed]").forEach((x) => x.setAttribute("aria-pressed", x === b));
   }));
+  document.querySelectorAll("[data-mission-approach]").forEach((b) => b.addEventListener("click", () => {
+    if (ms.running) return; // like the real node: only between runs
+    ms.approach = b.dataset.missionApproach;
+    document.querySelectorAll("[data-mission-approach]").forEach((x) => x.setAttribute("aria-pressed", x === b));
+  }));
   document.querySelectorAll("[data-mission-camerr]").forEach((b) => b.addEventListener("click", () => {
     ms.camErrDeg = Number(b.dataset.missionCamerr);
     document.querySelectorAll("[data-mission-camerr]").forEach((x) => x.setAttribute("aria-pressed", x === b));
@@ -1004,6 +1034,7 @@ window.SO101Mission = {
   take() { ms.takeReq = true; },
   setSpeed(s) { ms.speed = s; },
   setCamErr(d) { ms.camErrDeg = d; },
+  setApproach(m) { if (ms.running || !["servo", "direct"].includes(m)) return false; ms.approach = m; document.querySelectorAll("[data-mission-approach]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.missionApproach === m)); return true; },
   setRobot(x, y, yawDeg) { if (ms.running) return false; ms.pose = { x, y, yaw: (yawDeg * Math.PI) / 180 }; ms.start = null; applyPose(); return true; },
   setPlushie(x, y) { if (cube.parent !== world) return false; cube.position.set(x, y, H_OBJ / 2); if (!ms.running) ms.setupPlush = [x, y]; return true; },
   get state() {
@@ -1018,5 +1049,5 @@ window.SO101Mission = {
   },
   frameNow() { captureFrame(); return this.state.frame; },
   setArm(q) { setArm(q); },
-  _ports: { bearingError, servoCommand, tiltStep, panStep, JumpFilter, searchPlan, turnCommand, robustCenter, trackPoint },
+  _ports: { rampToward, bearingError, servoCommand, tiltStep, panStep, JumpFilter, searchPlan, turnCommand, robustCenter, trackPoint },
 };

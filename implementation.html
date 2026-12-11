@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261210">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261211">
   <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
 </head>
 <body id="top" data-math>
@@ -111,8 +111,9 @@
                 <tr><td>Caster platform + arm mount</td><td class="num">1</td><td>3D-printed trailer that carries the back-mounted arm (<span class="todo">filament</span>)</td></tr>
                 <tr><td>Caster</td><td class="num"><span class="todo">qty</span></td><td>Keeps the robot from tipping backward</td></tr>
                 <tr><td>Mounting hardware</td><td class="num"><span class="todo">qty</span></td><td>Screws, nuts, standoffs</td></tr>
-                <tr><td>Arm power</td><td class="num"><span class="todo">qty</span></td><td><span class="todo">TurtleBot battery or separate pack?</span></td></tr>
-                <tr><td>Target: yellow plushie</td><td class="num">1</td><td>The object to fetch</td></tr>
+                <tr><td>Phone battery bank</td><td class="num">1</td><td>Powers the arm (12 V through a USB-C Power Delivery trigger cable) and the arm's Raspberry Pi (standard USB cable)</td></tr>
+                <tr><td>USB-C PD trigger cable</td><td class="num">1</td><td>Asks the battery bank for 12 V DC for the arm's servos</td></tr>
+                <tr><td>Target: yellow plushie</td><td class="num">1</td><td>The object to fetch. We chose it because it acts like a small sandbag: it stays put when the gripper presses down, which made it easier to grasp.</td></tr>
               </tbody>
             </table></div>
           </div>
@@ -143,7 +144,8 @@
           <div class="table-wrap reveal"><table>
             <thead><tr><th>Node</th><th>Role</th></tr></thead>
             <tbody>
-              <tr><td><a data-code="mobile_manipulation/mobile_manipulation/state_machine.py" href="#"><code>state_machine</code></a></td><td>Runs the mission. Services <code>/state_machine/start</code> and <code>/state_machine/cancel</code>; publishes <code>/state_machine/state</code> and RViz markers.</td></tr>
+              <tr><td><a data-code="mobile_manipulation/mobile_manipulation/state_machine.py" href="#"><code>state_machine</code></a></td><td>Runs the mission. Services <code>/state_machine/start</code> and <code>/state_machine/cancel</code>; publishes <code>/state_machine/state</code> and RViz markers. Refuses to start if Nav2 isn't up.</td></tr>
+              <tr><td><a data-code="mobile_manipulation/mobile_manipulation/state_machine_menu.py" href="#"><code>state_machine_menu</code></a></td><td>RViz right-click menu on a blue ball above the robot: Start, Cancel, Release, and the approach mode (servo, staged or direct).</td></tr>
               <tr><td><a data-code="mobile_manipulation/mobile_manipulation/standoff_calculator.py" href="#"><code>standoff_calculator</code></a></td><td>Parking-pose math, and the Nav2 goal it sends.</td></tr>
               <tr><td><a data-code="mobile_manipulation/mobile_manipulation/so101_arm_planner.py" href="#"><code>so101_arm_planner</code></a></td><td>IK via <code>/compute_ik</code> (trying several gripper tilts and rolls), then collision-checked FollowJointTrajectory moves (OMPL when the straight path is blocked). Services for the search, approach and scan poses, camera tracking, pre-grasp, grasp, lift, carry, present, place and tuck, plus the gripper.</td></tr>
               <tr><td><a data-code="vision:block_perception/block_pose_node.py" href="#"><code>block_pose_node</code></a></td><td>HSV detection → floor position → TF <code>block</code>. With <code>detector:=yolo</code> (what we run), <code>yolo_world_node</code> runs instead.</td></tr>
@@ -299,12 +301,14 @@ hit = ray_plane_intersection(origin, d_tgt, plane_z)</code></pre>
           </div>
           <div class="reveal">
             <h3>How to get there</h3>
+            <p>In the default <code>servo</code> mode:</p>
             <ol>
               <li><strong>Staging:</strong> <code>NavigateToPose</code> to 0.7 m from the target, facing it (room to turn, loose tolerance).</li>
               <li><strong>Spin:</strong> Nav2 turns in place so the back points at the target from where the robot actually stopped. Within 15° counts as done; otherwise one retry.</li>
               <li><strong>Servo backup:</strong> one closed-loop reverse to exactly $d$ with the camera on the plushie the whole way (below).</li>
             </ol>
-            <p class="muted">The older open-loop sequence (re-measure, re-aim, Nav2 <code>BackUp</code>, check, back up the rest) is still there as <code>approach_mode: staged</code>. Its BackUps landed 0.10–0.22 m short.</p>
+            <p><strong>Direct mode</strong> (<code>approach_mode:=direct</code>, added Dec 10) skips step 1. The far estimate only sets the heading: the Spin turns the back toward the plushie from where the search found it, and the servo backup runs the whole way, with the camera tilting up to the level search view until it first sees the plushie. Nav2 then only drives home.</p>
+            <p class="muted">The older open-loop sequence (re-measure, re-aim, Nav2 <code>BackUp</code>, check, back up the rest) is still there as <code>approach_mode: staged</code>; our showcase runs used it. Its BackUps landed 0.10–0.22 m short.</p>
           </div>
         </div>
 
@@ -476,6 +480,20 @@ def _tilted_ik(self, xy, z_pre, z_low):
           <div class="code-head"><span>mobile_manipulation/state_machine.py · real code</span><a data-code="mobile_manipulation/mobile_manipulation/state_machine.py" href="#">full source →</a></div>
 <pre><code class="language-python">def _compute_standoff(self):
     self._enter(S.COMPUTE_STANDOFF)
+    if self.approach_mode == "direct" and self._use_arm and self._use_nav:
+        # No staging drive: the far search estimate is only trusted for the
+        # heading. Face the block from here and servo the whole way in.
+        self._standoff_goal = self._standoff.compute(self._block_map[:2])
+        self._enter(S.NAV2_APPROACH, [
+            self._spin_to_face_block(),  # 1. aim the arm side (bearing only)
+            self._call("open"),          # the jaw mask assumes an open gripper
+            self._call("track_start"),   # 2. tracking path checked, camera at s = 0
+            self._servo_backup(start_s=self.servo_start_s),  # 3. tilt up, find, back in
+            self._call("remember_target"),  # 4. fix from the last view (odom)
+        ] + ([
+            self._servo_backup("final backup", blind=True),  # 5. optional: the rest blind
+        ] if self.servo_view_margin &gt; 0 else []), after=self._compute_arm_ik)
+        return
     # Staging pose: staging_distance out, FACING the block, so Nav2 never has to
     # manoeuvre or reverse near it. Spin + straight approach do the rest.
     goal = self._standoff.compute(self._block_map[:2],
@@ -519,6 +537,7 @@ def _tilted_ik(self, xy, z_pre, z_low):
               <li><strong>TurtleBot Pi:</strong> <code>export LDS_MODEL=LDS-02</code>, then <code>ros2 launch turtlebot3_bringup robot.launch.py</code></li>
               <li><strong>Arm Pi</strong>, inside the <code>ros-humble</code> distrobox: <code>ros2 launch mobile_manipulation robot_bringup.launch.py</code> (arm, wrist camera, mount TF)</li>
               <li><strong>Laptop:</strong> <code>ros2 launch mobile_manipulation mission.launch.py slam:=true detector:=yolo yolo_target:="yellow plush toy"</code>. With SLAM there's no saved map and no <em>2D Pose Estimate</em>. (Without it: <code>map:=…/lab_map.yaml</code>, built once with Cartographer, then set the pose in RViz.)</li>
+              <li><strong>Approach mode</strong> (optional): add <code>approach_mode:=direct</code> (or <code>staged</code>) to the laptop launch, or switch between runs from the RViz right-click menu (the blue ball above the robot), which also has Start, Cancel and Release.</li>
               <li><strong>Go:</strong> <code>ros2 service call /state_machine/start std_srvs/srv/Trigger</code></li>
               <li><strong>Take it:</strong> grab the plushie from the gripper, or <code>ros2 service call /state_machine/release std_srvs/srv/Trigger</code>.</li>
             </ol>
@@ -529,7 +548,7 @@ def _tilted_ik(self, xy, z_pre, z_low):
               <li>Opens the gripper and raises the wrist camera into the level search pose.</li>
               <li>Finds the plushie, or searches: arm left/right, then 60° base turns.</li>
               <li>Combines 5 sightings (at least 3 must agree) into one position in <code>map</code>.</li>
-              <li>Tucks the arm, drives to the staging pose 0.7 m away, and spins its back toward the plushie.</li>
+              <li>Tucks the arm, drives to the staging pose 0.7 m away, and spins its back toward the plushie (direct mode: only the spin).</li>
               <li>Opens the gripper, points the camera at the plushie, and backs in to 0.465 m, steering by what the camera sees.</li>
               <li>Looks from the scan pose, solves IK at the first tilt and roll that reach, and moves (collision-checked) to pre-grasp, then grasp.</li>
               <li>Closes, lifts, checks the grip, and moves to the carry pose. A miss means another try, up to 6.</li>
@@ -567,9 +586,9 @@ def _tilted_ik(self, xy, z_pre, z_low):
   </main>
 
   <footer id="site-footer"></footer>
-  <script src="assets/js/media.js"></script>
-  <script src="assets/js/robot-params.js?v=20261210"></script>
-  <script src="assets/js/site.js"></script>
+  <script src="assets/js/media.js?v=20261211"></script>
+  <script src="assets/js/robot-params.js?v=20261211"></script>
+  <script src="assets/js/site.js?v=20261211"></script>
   <script src="assets/js/camera-demo.js"></script>
   <script src="assets/js/reach-demo.js"></script>
 </body>

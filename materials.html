@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261210">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261211">
 </head>
 <body id="top">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -91,6 +91,7 @@ ros2 launch mobile_manipulation robot_bringup.launch.py
 # 3. Laptop: SLAM + Nav2 + YOLO-World + MoveIt + arm planner + state machine + RViz
 ros2 launch mobile_manipulation mission.launch.py slam:=true     detector:=yolo yolo_target:="yellow plush toy"
 #    (no SLAM: map:=$HOME/maps/lab_map.yaml, then "2D Pose Estimate" in RViz)
+#    (approach: add approach_mode:=direct or staged; default servo, or use the RViz right-click menu)
 
 # 4. Laptop, second terminal: run / stop / watch
 ros2 service call /state_machine/start std_srvs/srv/Trigger
@@ -190,7 +191,7 @@ ros2 launch mobile_manipulation dry_run.launch.py</code></pre>
   </main>
 
   <footer id="site-footer"></footer>
-  <script src="assets/js/media.js"></script>
-  <script src="assets/js/site.js"></script>
+  <script src="assets/js/media.js?v=20261211"></script>
+  <script src="assets/js/site.js?v=20261211"></script>
 </body>
 </html>

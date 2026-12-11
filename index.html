@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261210">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261211">
   <script>
     // Hide the headline + robot before first paint when the intro will play (first visit per tab).
     // Fallback: reveal everything after 5 s even if hero-robot.js never runs.
@@ -60,7 +60,7 @@
           <h2>Fetch an object, with no one in the loop</h2>
         </div>
         <div class="reveal">
-          <p>We built an autonomous <strong>mobile manipulator</strong> from a <strong>TurtleBot3 Burger</strong> and a <strong>LeRobot SO-101</strong> arm. You give it one command. It then searches for a yellow plushie on the floor, works out where it is from a single wrist-camera image, parks next to it, picks it up with the arm, carries it back to where the run started, and holds it up until a person takes it. In our showcase demo it did this in 6 of 6 trials. Next, it will find the person instead of assuming they're at the start.</p>
+          <p>We built an autonomous <strong>mobile manipulator</strong> from a <strong>TurtleBot3 Burger</strong> and a <strong>LeRobot SO-101</strong> arm. You give it one command. It then searches for a yellow plushie on the floor, works out where it is from a single wrist-camera image, parks next to it, picks it up with the arm, carries it back to where the run started, and holds it up until a person takes it. In our showcase demo it picked up the plushie, brought it home and recognized when a person took it; the newer camera-guided approach has worked in shorter-range tests. Next, it will find the person instead of assuming they're at the start.</p>
           <p>Everything runs on ROS 2. Two Raspberry Pis on the robot run the base (motors, LiDAR) and the arm and camera. A laptop with a GPU runs mapping, Nav2, vision, MoveIt and the mission state machine.</p>
         </div>
       </div>
@@ -72,7 +72,7 @@
         <div class="section-head reveal">
           <span class="eyebrow">Demo</span>
           <h2>Watch a full run</h2>
-          <p>Search, navigate, grasp, deliver. <span class="todo">One sentence on what the video shows (start pose, where the plushie is, total time)</span></p>
+          <p>Search, navigate, grasp, deliver. A 1 min 24 s run with the direct approach: FetchBot reaches the plushie around 0:40, grips it around 0:50 and hands it off around 1:22.</p>
         </div>
         <div class="reveal" data-media="demoMain"></div>
       </div>
@@ -89,7 +89,7 @@
         <div class="pipeline reveal">
           <div class="pipe-step"><h4>Search</h4><p>Hold the wrist camera level to look far. If the plushie isn't in view, pan the arm, then turn in place.</p></div>
           <div class="pipe-step"><h4>Detect</h4><p>Find the plushie by name with YOLO-World (or by color), cast a ray from its pixel to the floor, and combine several sightings.</p></div>
-          <div class="pipe-step"><h4>Back in</h4><p>Nav2 drives to a staging spot and spins so the back faces the plushie. Then the robot backs in to grasp range, steering by the camera, which the arm keeps on the plushie the whole way.</p></div>
+          <div class="pipe-step"><h4>Back in</h4><p>The robot spins so its back faces the plushie (by default after Nav2 drives it to a staging spot 0.7 m away; in direct mode, from wherever it found it). Then it backs in to grasp range, steering by the camera, which the arm keeps on the plushie the whole way.</p></div>
           <div class="pipe-step"><h4>Grasp</h4><p>MoveIt solves IK for a tilted, collision-free grasp. The gripper closes and lifts while its angle is watched; a miss means another try.</p></div>
           <div class="pipe-step"><h4>Deliver</h4><p>Carry the plushie up off the floor back to where the run started, hold it up, and let go when someone takes it.</p></div>
         </div>
@@ -178,8 +178,8 @@
   </main>
 
   <footer id="site-footer"></footer>
-  <script src="assets/js/media.js"></script>
-  <script src="assets/js/site.js"></script>
+  <script src="assets/js/media.js?v=20261211"></script>
+  <script src="assets/js/site.js?v=20261211"></script>
   <script src="assets/js/kinematics.js"></script>
   <script src="assets/js/hero-robot.js"></script>
 </body>

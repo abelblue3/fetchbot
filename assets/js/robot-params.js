@@ -78,8 +78,8 @@ window.ROBOT = {
     dStandoff: 0.465, // pipeline.yaml d_standoff: base_footprint → target when parked (target ≈ 0.30 m from the arm base). Was 0.40 with the CAD mount_x, the same real spot
     staging: 0.7, // staging pose distance before the Spin + BackUp
     xyTol: 0.15, // Nav2 xy_goal_tolerance
-    deliverTol: 0.35, // drop-off counts as reached within this distance
-    approachMode: "servo", // pipeline.yaml approach_mode: camera-guided backup (or "staged")
+    deliverTol: 0, // pipeline.yaml deliver_xy_tolerance: 0 = Nav2's own goal tolerance (was 0.35 until Dec 10)
+    approachMode: "servo", // pipeline.yaml approach_mode: servo (staging drive, then camera-guided backup) | direct (no staging drive) | staged (older open-loop)
     servoVmax: 0.12, // m/s, servo backing speed
     // The rest is used by the full-mission simulation (so101-mission.js). pipeline.yaml keys:
     faceTolerance: 0.26, // face_tolerance (rad): a Spin that stopped this close is OK
@@ -111,6 +111,7 @@ window.ROBOT = {
     imageAngleDeg: -9, imageHAngleDeg: -14, // servo_image_angle_deg, servo_image_h_angle_deg
     lostSec: 0.8, searchRate: 0.4, lostFailSec: 6.0, lostOkDist: 0.10, // servo_lost_sec, _search_rate, _lost_fail_sec, _lost_ok_dist
     timeout: 90, settleCycles: 5, viewMargin: 0.0, // servo_timeout_sec, servo_settle_cycles, servo_view_margin
+    startS: -1.0, // servo_start_s: direct mode, camera tilt before the first sighting (−1 = level search view)
     trackRateHz: 5, trackMoveSec: 0.35, // so101_arm_planner track_rate_hz, track_move_sec (defaults)
     jump: { alpha: 0.5, maxJump: 0.15, resetAfter: 3 }, // JumpFilter defaults
   },
