@@ -50,11 +50,12 @@ A local server matches GitHub Pages. Opening the HTML files directly mostly work
 | Home-page robot (intro timing, drag rules, art) | `assets/js/hero-robot.js` |
 | 2-link IK/FK math shared by the hero robot and the stability widget | `assets/js/kinematics.js` |
 | 3D arm model (scene, IK, pick-and-place, plushie/drop spots) | `assets/js/so101-sim.js` |
+| Full-mission simulation (state machine, servo, wrist-camera detection) | `assets/js/so101-mission.js` (numbers in `robot-params.js`: `mission`, `servo`, `poses`, `gripper`, `vision`) |
 | SO-101 URDF + meshes (third-party, Apache-2.0, unmodified) | `assets/so101/` (see `NOTICE.md` there) |
 
 ## The 3D arm model
 
-`simulation.html` loads the real SO-101 from TheRobotStudio's [SO-ARM100](https://github.com/TheRobotStudio/SO-ARM100) repo (`Simulation/SO101/so101_new_calib.urdf` and its STL meshes, copied into `assets/so101/`) with three.js and urdf-loader. It's mounted on the back of a TurtleBot3, like ours, with a box camera at the real `cam_wrist_xyz` offset. Visitors can move each joint, drag a target for live inverse kinematics, or play a pick-and-place of the plushie.
+`simulation.html` loads the real SO-101 from TheRobotStudio's [SO-ARM100](https://github.com/TheRobotStudio/SO-ARM100) repo (`Simulation/SO101/so101_new_calib.urdf` and its STL meshes, copied into `assets/so101/`) with three.js and urdf-loader. It's mounted on the back of a TurtleBot3, like ours, with a box camera at the real `cam_wrist_xyz` offset. Visitors can move each joint, drag a target for live inverse kinematics, or play a pick-and-place of the plushie. In **Full mission** mode (`so101-mission.js`) the TurtleBot drives: it runs the `servo-backup` state machine with the `pipeline.yaml` numbers and only knows what its simulated wrist camera detects (a camera with the real intrinsics, rendered offscreen at 10 Hz, filtered by the `yolo_world.yaml` rules). `window.SO101Mission` has test hooks (`enter`, `setRobot`, `setPlushie`, `run`, `take`, `state`).
 
 - It needs a web server. Browsers block the model files on `file://`.
 - To update the model, copy the same files from a newer upstream commit and update the commit hash in `assets/so101/NOTICE.md`.

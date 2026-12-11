@@ -57,7 +57,7 @@
         <div class="section-head reveal">
           <span class="eyebrow">Mechanical</span>
           <h2>Back mount &amp; caster platform</h2>
-          <p>The arm sits behind the TurtleBot on a custom 3D-printed <strong>trailer</strong> (see <a href="design.html#stability">why</a>). It keeps the arm low, its widely spaced casters improve stability side to side, and curved cutouts save weight and filament. To ROS, the mount is just a static transform from the TurtleBot's <code>base_link</code> to the arm's <code>follower/base_link</code>: <code>mount_x</code> −0.102 m, <code>mount_z</code> 0.012 m and <code>mount_yaw</code> π (the arm faces backward), measured from our CAD model. <span class="todo">How the trailer attaches to the TurtleBot; filament and print settings</span></p>
+          <p>The arm sits behind the TurtleBot on a custom 3D-printed <strong>trailer</strong> (see <a href="design.html#stability">why</a>). It keeps the arm low, its widely spaced casters improve stability side to side, and curved cutouts save weight and filament. To ROS, the mount is just a static transform from the TurtleBot's <code>base_link</code> to the arm's <code>follower/base_link</code>: <code>mount_x</code> −0.167 m, <code>mount_z</code> 0.012 m and <code>mount_yaw</code> π (the arm faces backward). <code>mount_z</code> and the yaw come from our CAD model. <code>mount_x</code> was re-measured on Dec 10 with the jaw tip on the wheel-axle line: the CAD value (−0.102 m) had the camera's estimates landing about 6.5 cm short. <span class="todo">How the trailer attaches to the TurtleBot; filament and print settings</span></p>
         </div>
         <div class="split">
           <div class="reveal">
@@ -74,7 +74,7 @@
               <li>Carry the arm's weight on its own caster, so the robot can't tip backward.</li>
               <li>Stay out of the LiDAR's view as much as possible. The remaining rear window (π ± 22.5°) is filtered out in software.</li>
             </ul>
-            <p class="muted">The CAD values are the defaults in <code>robot_bringup.launch.py</code> (<code>mount_x</code> −0.101882, <code>mount_y</code> 0.0005, <code>mount_z</code> 0.01161, <code>mount_yaw</code> π) and can be overridden as launch arguments. The same CAD model gives Nav2's footprint: 0.110 m in front of the axle to 0.365 m behind it, 0.24 m wide.</p>
+            <p class="muted">These are the defaults in <code>robot_bringup.launch.py</code> (<code>mount_x</code> −0.1665, <code>mount_y</code> 0.0005, <code>mount_z</code> 0.01161, <code>mount_yaw</code> π) and can be overridden as launch arguments. The same CAD model gives Nav2's footprint: 0.110 m in front of the axle to 0.365 m behind it, 0.24 m wide.</p>
           </div>
         </div>
       </div>
@@ -293,7 +293,7 @@ hit = ray_plane_intersection(origin, d_tgt, plane_z)</code></pre>
         <div class="split">
           <div class="reveal">
             <h3>Where to park</h3>
-            <p>We want the target to end up at $\mathbf{p}_{des}$ in the robot's own frame. For a back-mounted arm that's straight behind, $\mathbf{p}_{des} = (-d, 0)$ with $d$ = 0.40 m (the target is then about 0.30 m from the arm's base, clear of the platform). Keeping the target's current bearing $\beta$ from the robot, solve for the base pose $(\mathbf{r}, \psi)$:</p>
+            <p>We want the target to end up at $\mathbf{p}_{des}$ in the robot's own frame. For a back-mounted arm that's straight behind, $\mathbf{p}_{des} = (-d, 0)$ with $d$ = 0.465 m (the target is then about 0.30 m from the arm's base, clear of the platform). Keeping the target's current bearing $\beta$ from the robot, solve for the base pose $(\mathbf{r}, \psi)$:</p>
             <div class="math-block">$$\psi = \beta - \operatorname{atan2}(p_y, p_x),\qquad \mathbf{r} = \mathbf{b} - R(\psi)\,\mathbf{p}_{des}$$</div>
             <p>With $p_x &lt; 0$, $\psi = \beta - \pi$, so the robot parks facing away from the target.</p>
           </div>
@@ -530,7 +530,7 @@ def _tilted_ik(self, xy, z_pre, z_low):
               <li>Finds the plushie, or searches: arm left/right, then 60° base turns.</li>
               <li>Combines 5 sightings (at least 3 must agree) into one position in <code>map</code>.</li>
               <li>Tucks the arm, drives to the staging pose 0.7 m away, and spins its back toward the plushie.</li>
-              <li>Opens the gripper, points the camera at the plushie, and backs in to 0.40 m, steering by what the camera sees.</li>
+              <li>Opens the gripper, points the camera at the plushie, and backs in to 0.465 m, steering by what the camera sees.</li>
               <li>Looks from the scan pose, solves IK at the first tilt and roll that reach, and moves (collision-checked) to pre-grasp, then grasp.</li>
               <li>Closes, lifts, checks the grip, and moves to the carry pose. A miss means another try, up to 6.</li>
               <li>Drives back to where it started and holds the plushie straight up. Once someone takes it (or after 60 s, by placing it on the floor) it opens and tucks. The state goes back to <code>IDLE (done)</code>.</li>

@@ -22,7 +22,7 @@ window.ROBOT = {
 
   // SO-101 follower arm, mounted on the BACK
   arm: {
-    mountX: -0.102, // robot_bringup.launch.py mount_x = -0.101882 (from CAD)
+    mountX: -0.1665, // robot_bringup.launch.py mount_x (measured Dec 10 with the jaw tip on the axle line; the CAD value was -0.101882)
     mountZ: 0.012, // robot_bringup.launch.py mount_z = 0.011610 above base_link (from CAD)
     mountYaw: 180, // robot_bringup.launch.py mount_yaw = π: the arm faces backward
     shoulderZ: 0.12, // shoulder-lift axis height above the floor (estimate)
@@ -75,11 +75,68 @@ window.ROBOT = {
 
   // Mission / Nav2 numbers (config/pipeline.yaml, mission.launch.py)
   mission: {
-    dStandoff: 0.40, // base_footprint → target when parked (target ≈ 0.30 m from the arm base)
+    dStandoff: 0.465, // pipeline.yaml d_standoff: base_footprint → target when parked (target ≈ 0.30 m from the arm base). Was 0.40 with the CAD mount_x, the same real spot
     staging: 0.7, // staging pose distance before the Spin + BackUp
     xyTol: 0.15, // Nav2 xy_goal_tolerance
     deliverTol: 0.35, // drop-off counts as reached within this distance
     approachMode: "servo", // pipeline.yaml approach_mode: camera-guided backup (or "staged")
     servoVmax: 0.12, // m/s, servo backing speed
+    // The rest is used by the full-mission simulation (so101-mission.js). pipeline.yaml keys:
+    faceTolerance: 0.26, // face_tolerance (rad): a Spin that stopped this close is OK
+    turnKp: 1.5, turnMaxW: 0.5, turnMinW: 0.15, turnTol: 0.05, // turn_kp, turn_max_angular, turn_min_angular, turn_tolerance
+    perceiveSamples: 5, // perceive_samples
+    perceiveTimeout: 3.0, // perceive_timeout_sec, per view
+    perceiveMaxSpread: 0.05, // perceive_max_spread (m) ...
+    perceiveSpreadPerM2: 0.03, // ... or perceive_spread_per_m2 · d², whichever is larger
+    perceiveMinInliers: 0.6, // perceive_min_inliers (3 of 5)
+    blockMaxAge: 1.0, // block_max_age_sec
+    searchBaseTurns: 5, searchTurnRad: 1.05, // search_base_turns, search_turn_rad
+    searchPanOffset: 0.6, // so101_arm_planner search_pan_offset: scan_left / scan_right
+    graspMaxAttempts: 6, // grasp_max_attempts
+    gripperEmptyThreshold: -0.909, // gripper_empty_threshold (rad, real servo): below = empty
+    regraspFallbackSec: 120, // so101_arm_planner regrasp_fallback_sec
+    locate: { duration: 1.5, minSamples: 4, maxSpread: 0.02, timeout: 4.0, minInliers: 0.6 }, // BlockLocator.locate
+    preGraspClearance: 0.05, tableClearance: -0.025, minFloorClearance: 0.01, // so101_arm_planner
+    placeXy: [0.22, 0.0], placeClearance: 0.01, // so101_arm_planner place_xy (arm base frame), place_clearance
+    moveDuration: 3.0, // so101_arm_planner move_duration_sec: every arm move
+    handoffTimeout: 60, handoffReleaseWait: 2.0, // handoff_timeout_sec, handoff_release_wait_sec
+  },
+
+  // Camera-guided backup (servo_backup.py ServoParams, overridden by the servo_* keys in pipeline.yaml)
+  servo: {
+    vMax: 0.12, kv: 1.5, vMin: 0.03, kw: 1.5, wMax: 0.4, turnFirst: 0.35, // servo_v_max, _kv, _v_min, _kw (default), _w_max, _turn_first
+    distTol: 0.01, angleTol: 0.05, // servo_dist_tol, servo_angle_tol
+    kTilt: 3.0, tiltRateMax: 0.8, sMin: -1.0, sMax: 2.0, // servo_k_tilt, servo_tilt_rate_max; s range (defaults)
+    kPan: 1.5, panRateMax: 0.5, panMin: -0.3, panMax: 0.6, // servo_k_pan, _pan_rate_max (defaults), servo_pan_min/max
+    imageAngleDeg: -9, imageHAngleDeg: -14, // servo_image_angle_deg, servo_image_h_angle_deg
+    lostSec: 0.8, searchRate: 0.4, lostFailSec: 6.0, lostOkDist: 0.10, // servo_lost_sec, _search_rate, _lost_fail_sec, _lost_ok_dist
+    timeout: 90, settleCycles: 5, viewMargin: 0.0, // servo_timeout_sec, servo_settle_cycles, servo_view_margin
+    trackRateHz: 5, trackMoveSec: 0.35, // so101_arm_planner track_rate_hz, track_move_sec (defaults)
+    jump: { alpha: 0.5, maxJump: 0.15, resetAfter: 3 }, // JumpFilter defaults
+  },
+
+  // Arm joint targets [pan, lift, elbow, wrist_flex, wrist_roll] (rad), so101_arm_planner in pipeline.yaml.
+  // The arm joints of the workspace's so101_description match so101_new_calib.urdf, so they apply as-is.
+  poses: {
+    search: [-0.43, -0.97, 0.45, 0.5, 0.0], // search_joints (tracking s = −1)
+    approach: [-0.54, -0.5, 0.1, 1.06, 0.0], // approach_joints (s = 0)
+    scan: [0.0, -1.0, 0.6, 1.2, 0.0], // scan_joints (s = 1)
+    close: [0.126, -1.545, 0.977, 1.467, 0.0], // close_joints (s = 2)
+    tuck: [0.0, -1.57, 1.57, 0.75, 0.0], // tuck_joints
+    carry: [0.0, -1.57, 1.3, 0.27, 0.0], // carry_joints
+    present: [0.0, -0.25, -1.3, -0.05, 0.0], // present_joints
+  },
+  // Gripper (real servo radians). Our follower's URDF draws the jaw with a −0.8038 rad offset
+  // (so101_ee_follower.xacro), so the upstream model used here = real + 0.8038.
+  gripper: { open: 1.5, closed: -0.95, urdfOffset: 0.8038 }, // gripper_open, gripper_closed
+
+  // yolo_world_node (vision/config/yolo_world.yaml) and mission.launch.py
+  vision: {
+    rateHz: 10, // max_rate_hz
+    minAreaPx: 40, maxAreaFrac: 0.25, maxAspect: 2.5, maxRange: 5, // min_area_px, max_area_frac, max_aspect, vision_max_range
+    // gripper jaws in the 640×360 image: boxes CENTERED here are rejected (normalized x1, y1, x2, y2)
+    ignoreRegions: [[0.84, 0.0, 1.0, 1.0], [0.6, 0.62, 0.84, 0.73], [0.7, 0.73, 0.84, 1.0]],
+    measuredRangeM: 2.75, // ≈ 9 ft: farthest the team saw YOLO-World find the plushie (slides)
+    rangeAreaPx: 150, // box size at that range (the earlier min_area_px 150 "cut off at ~2.7 m")
   },
 };

@@ -30,9 +30,9 @@
         <span class="page-num" aria-hidden="true">03</span>
         <span class="eyebrow">03 · Implementation · 3D arm model</span>
         <h1>3D arm model</h1>
-        <p class="lede">The real SO-101, loaded from its open-source robot description and mounted on the back of a TurtleBot3 like ours. Move the joints, drag a target and watch the arm solve its own inverse kinematics, or run a full pick-and-place of the plushie. <a href="implementation.html#launch">← Back to Implementation</a></p>
+        <p class="lede">The real SO-101, loaded from its open-source robot description and mounted on the back of a TurtleBot3 like ours. Move the joints, drag a target and watch the arm solve its own inverse kinematics, or run a pick-and-place of the plushie. Switch to <strong>Full mission</strong> to place the robot and the plushie anywhere on an open floor and watch it run our whole mission, seeing only through its wrist camera. <a href="implementation.html#launch">← Back to Implementation</a></p>
         <nav class="toc" aria-label="On this page">
-          <a href="#sim">Live model</a><a href="#model">Where the model comes from</a><a href="#ik">How the IK works</a><a href="#limits">Limitations</a>
+          <a href="#sim">Live model</a><a href="#mission">Full mission</a><a href="#model">Where the model comes from</a><a href="#ik">How the IK works</a><a href="#limits">Limitations</a>
         </nav>
       </div>
     </header>
@@ -46,22 +46,89 @@
             <div class="sim-view" id="sim-view">
               <div class="sim-overlay" id="sim-overlay">Loading SO-101 model…</div>
               <span class="sim-hint">Drag the lime target (or the plushie, in "Move plushie" mode) with the arrows</span>
+              <figure class="sim-feed" id="sim-feed" hidden>
+                <canvas id="sim-feed-canvas" width="320" height="180" aria-label="Simulated wrist-camera image"></canvas>
+                <figcaption id="sim-feed-note">wrist camera</figcaption>
+              </figure>
             </div>
             <div class="widget-side">
+              <div class="seg" role="group" aria-label="Simulation mode">
+                <button type="button" id="sim-tab-arm" aria-pressed="true">Arm</button>
+                <button type="button" id="sim-tab-mission" aria-pressed="false" disabled>Full mission</button>
+              </div>
               <div id="sim-status"></div>
-              <div class="btn-row">
-                <button type="button" class="btn btn-primary btn-sm" id="sim-play">▶ Pick &amp; place</button>
-                <button type="button" class="btn btn-ghost btn-sm" id="sim-reset">Reset</button>
+              <div class="sim-panel" id="sim-arm-panel">
+                <div class="btn-row">
+                  <button type="button" class="btn btn-primary btn-sm" id="sim-play">▶ Pick &amp; place</button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="sim-reset">Reset</button>
+                </div>
+                <div class="seg" role="group" aria-label="What dragging moves">
+                  <button type="button" id="sim-mode-target" aria-pressed="true">Move target</button>
+                  <button type="button" id="sim-mode-cube" aria-pressed="false">Move plushie</button>
+                </div>
+                <div class="sim-joints" id="sim-joints"></div>
+                <dl class="readout" id="sim-readout"></dl>
               </div>
-              <div class="seg" role="group" aria-label="What dragging moves">
-                <button type="button" id="sim-mode-target" aria-pressed="true">Move target</button>
-                <button type="button" id="sim-mode-cube" aria-pressed="false">Move plushie</button>
+              <div class="sim-panel" id="sim-mission-panel" hidden>
+                <div class="btn-row">
+                  <button type="button" class="btn btn-primary btn-sm" id="mission-run">▶ Run mission</button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="mission-reset">Reset</button>
+                  <button type="button" class="btn btn-ghost btn-sm" id="mission-take" disabled title="Stands in for a person pulling the plushie out (or ~/release)">Take it</button>
+                </div>
+                <div class="control"><span class="control-label">Drag with the arrows</span>
+                  <div class="seg" role="group" aria-label="What dragging moves">
+                    <button type="button" id="mission-drag-robot" aria-pressed="false" title="Move the robot (before a run)">Robot</button>
+                    <button type="button" id="mission-drag-turn" aria-pressed="false" title="Turn the robot (before a run)">Heading</button>
+                    <button type="button" id="mission-drag-plush" aria-pressed="true" title="Move the plushie (any time it's on the floor)">Plushie</button>
+                  </div>
+                </div>
+                <div class="control"><span class="control-label">Speed</span>
+                  <div class="seg" role="group" aria-label="Simulation speed">
+                    <button type="button" data-mission-speed="1" aria-pressed="true">1×</button>
+                    <button type="button" data-mission-speed="3" aria-pressed="false">3×</button>
+                    <button type="button" data-mission-speed="10" aria-pressed="false">10×</button>
+                  </div>
+                </div>
+                <div class="control"><span class="control-label">Camera calibration (pitch error)</span>
+                  <div class="seg" role="group" aria-label="Camera calibration error">
+                    <button type="button" data-mission-camerr="0" aria-pressed="true">exact</button>
+                    <button type="button" data-mission-camerr="1" aria-pressed="false">1° off</button>
+                    <button type="button" data-mission-camerr="2" aria-pressed="false">2° off</button>
+                  </div>
+                </div>
+                <label class="check"><input type="checkbox" id="mission-follow" checked> View follows the robot</label>
+                <ol class="mission-states" id="mission-states" aria-label="Mission states"></ol>
+                <dl class="readout" id="mission-readout"></dl>
+                <ul class="mission-log" id="mission-log" aria-label="State machine log" aria-live="off"></ul>
               </div>
-              <div class="sim-joints" id="sim-joints"></div>
-              <dl class="readout" id="sim-readout"></dl>
             </div>
           </div>
-          <p class="widget-note">Gripper position is relative to the TurtleBot's wheel axle (x forward, y left, z up). The arm faces backward (<code>mount_yaw</code> π) on a caster platform behind the robot, as on our build. Its base and the wrist-camera box sit at the CAD-measured transforms from our launch files (<code>mount_x</code> −0.102 m, <code>mount_z</code> 0.012 m; <code>cam_wrist_xyz</code>/<code>cam_wrist_rpy</code>). The TurtleBot body and the platform are simplified shapes, so the arm base overlaps the body's plates slightly.</p>
+          <p class="widget-note">Gripper position is relative to the TurtleBot's wheel axle (x forward, y left, z up). The arm faces backward (<code>mount_yaw</code> π) on a caster platform behind the robot, as on our build. Its base and the wrist-camera box sit at the transforms from our launch files (<code>mount_x</code> −0.167 m, measured; <code>mount_z</code> 0.012 m and <code>cam_wrist_xyz</code>/<code>cam_wrist_rpy</code>, from CAD). The TurtleBot body and the platform are simplified shapes, so the arm base overlaps the body's plates slightly.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MISSION ================= -->
+    <section id="mission">
+      <div class="container narrow">
+        <div class="reveal">
+          <span class="eyebrow">Full mission</span>
+          <h2>The whole mission, seen through the camera</h2>
+          <p>In <strong>Full mission</strong> mode the robot runs our state machine (<code>state_machine.py</code> on the <code>servo-backup</code> branch) step by step, with the numbers from <code>pipeline.yaml</code>. It searches (the search pose, then left and right, then five 60° turns), samples the plushie until 3 of 5 fixes agree, drives to a staging pose 0.7 m away, spins to put the arm side toward it, backs in to 0.465 m while the camera tracks it, grasps, checks the grip, drives home and holds the plushie up for you to take. After 60 s with no taker it puts the plushie on the floor instead.</p>
+          <p><strong>The robot never reads where the plushie is.</strong> A virtual camera rides on the wrist-camera box with our calibrated intrinsics and renders the scene 10 times a second. The detector boxes the plushie's visible pixels and applies the rules from <code>yolo_world.yaml</code>: the jaw masks, the size and shape limits, and the range. The box center is projected onto the plane at half the plushie's height using the camera pose at that frame, as <code>yolo_world_node</code> does. Everything after that uses only these estimates. So the plushie can be hidden behind the jaws, out of frame or too far to see, and the estimate gets worse with distance. Move it while the robot backs in and the servo follows it. Drag it out of view and the arm sweeps, then gives up after 6 s. Set the camera's calibration off by a degree or two and the first estimate misses; watch the close-up views correct it.</p>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Part</th><th>On the robot</th><th>In this simulation</th></tr></thead>
+            <tbody>
+              <tr><td>Mission logic</td><td><code>state_machine.py</code></td><td>Same steps, states and parameters; the servo, search order, sample check and jump filter are line-for-line ports, checked against the Python on 8,700 random cases</td></tr>
+              <tr><td>Detection</td><td>YOLO-World on 640×360 frames</td><td>The plushie's visible pixels in a rendered view (320×180, intrinsics scaled), boxed and filtered by the same rules. Boxes under 150 px² don't count, which matches the ≈9 ft range we measured</td></tr>
+              <tr><td>Position estimate</td><td>Box center → ray → plane at 3.15 cm</td><td>Same, plus 1 px of noise and an optional pitch error</td></tr>
+              <tr><td>Driving</td><td>Nav2 (SLAM map, planner, controller)</td><td>Turn, drive, turn on an empty floor with perfect odometry; the servo backup and search turns use our own controllers, as on the robot</td></tr>
+              <tr><td>Arm motion</td><td>MoveIt, collision-checked</td><td>Straight joint-space moves to the same joint targets (3 s each); no collision checking</td></tr>
+              <tr><td>Grasp pose</td><td>MoveIt IK at tilts of 75°, 60°, 45° and 30°</td><td>The browser IK below (close to straight down), aimed at the same pre-grasp and grasp heights</td></tr>
+              <tr><td>Grip check</td><td>Gripper angle vs. −0.909 rad</td><td>Same rule: the jaws stop on the plushie only if it is really between them, otherwise they close to −0.95 rad, which counts as empty and triggers a retry (up to 6 attempts)</td></tr>
+              <tr><td>Hand-off</td><td>A person pulls the plushie out (or <code>~/release</code>)</td><td>The <em>Take it</em> button</td></tr>
+            </tbody>
+          </table></div>
         </div>
       </div>
     </section>
@@ -102,7 +169,7 @@
         <div class="reveal">
           <span class="eyebrow">Math</span>
           <h2>How the IK works</h2>
-          <p>On the robot, MoveIt's <code>/compute_ik</code> solves IK for exact gripper poses, trying grasps tilted 15°, 30° and 45° from vertical, then straight down, until one is reachable (see <a href="implementation.html#manipulation">manipulation</a>). Here, in the browser, we solve the <em>full</em> 3D chain from the same URDF numerically. Each frame, we nudge the four positioning joints $\mathbf q = (\theta_{\text{pan}}, \theta_{\text{lift}}, \theta_{\text{elbow}}, \theta_{\text{wrist}})$ to shrink an error made of the gripper's position error and how far its tool axis $\hat{\mathbf t}$ is from pointing straight down:</p>
+          <p>On the robot, MoveIt's <code>/compute_ik</code> solves IK for exact gripper poses, trying steep tilts of 75°, 60°, 45° and 30° (sideways grips first) until one is reachable (see <a href="implementation.html#manipulation">manipulation</a>). Here, in the browser, we solve the <em>full</em> 3D chain from the same URDF numerically. Each frame, we nudge the four positioning joints $\mathbf q = (\theta_{\text{pan}}, \theta_{\text{lift}}, \theta_{\text{elbow}}, \theta_{\text{wrist}})$ to shrink an error made of the gripper's position error and how far its tool axis $\hat{\mathbf t}$ is from pointing straight down:</p>
           <div class="math-block">$$\mathbf e = \begin{bmatrix}\mathbf p^\ast - \mathbf p(\mathbf q)\\ w\,(-\hat{\mathbf z} - \hat{\mathbf t}(\mathbf q))\end{bmatrix},\qquad \Delta\mathbf q = \left(J^\top J + \lambda^2 I\right)^{-1} J^\top \mathbf e$$</div>
           <p>$J$ is the $6\times4$ Jacobian $\partial\mathbf e/\partial\mathbf q$, estimated by finite differences on the real model. The damping $\lambda$ keeps steps sane near singularities (arm fully stretched or folded), and each step is clamped to the URDF's joint limits. The pick-and-place sequence is just a list of Cartesian waypoints (above the plushie, down, close, lift, over the drop spot, down, open, home) fed through the same solver, so it adapts wherever you put the plushie.</p>
         </div>
@@ -118,7 +185,8 @@
           <ul>
             <li><strong>Kinematics only:</strong> there's no physics, so the plushie "sticks" to the gripper rather than being held by friction, and nothing checks for collisions.</li>
             <li><strong>Simplified TurtleBot:</strong> the base is built from boxes and cylinders at TurtleBot3 Burger dimensions, since TurtleBot meshes aren't part of the SO-ARM100 repo.</li>
-            <li><strong>Simplified robot and target:</strong> the arm and camera use our CAD-measured transforms, but the TurtleBot body and caster platform are simple boxes, and the plushie is scaled to the simulated gripper (the real one is 10 × 6.3 cm).</li>
+            <li><strong>Simplified robot and target:</strong> the arm and camera use our CAD-measured transforms, but the TurtleBot body and caster platform are simple boxes, and in Arm mode the plushie is scaled to the simulated gripper (the real one is 10 × 6.3 cm). In Full mission mode it is about real size (8 × 7 × 6.3 cm), so the camera sees it as the real one.</li>
+            <li><strong>Full mission:</strong> an open floor with no obstacles, a map or wheel slip. Driving is a simple stand-in for Nav2, and the base just pushes the plushie aside if it runs into it. Detection takes the plushie's true visible pixels, so it never mistakes something else for it, unlike YOLO-World did on the real robot. The grasp is close to straight down, not MoveIt's steep tilts. "Holding" means the plushie was between the jaws when they closed.</li>
             <li>For real motion planning we use <a href="implementation.html#manipulation">MoveIt 2</a> with this same URDF.</li>
           </ul>
           <p class="muted" style="margin-top:28px">SO-101 model © TheRobotStudio, used under the <a href="assets/so101/LICENSE">Apache License 2.0</a>. Files copied unmodified, see <a href="assets/so101/NOTICE.md">NOTICE</a>. Rendered with <a href="https://threejs.org/">three.js</a> and <a href="https://github.com/gkjohnson/urdf-loaders">urdf-loader</a>.</p>
@@ -134,5 +202,6 @@
   <script src="assets/js/robot-params.js"></script>
   <script src="assets/js/site.js"></script>
   <script type="module" src="assets/js/so101-sim.js"></script>
+  <script type="module" src="assets/js/so101-mission.js"></script>
 </body>
 </html>

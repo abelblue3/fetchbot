@@ -119,7 +119,7 @@
           <article class="card reveal">
             <h4>Backed over the target / parked short</h4>
             <p><strong>Cause:</strong> the first position comes from the level search camera, where 1° of pitch error moves a target 1.7 m away by about 0.2 m. One run backed up on that estimate and drove over the plushie. Later runs stopped 0.10–0.22 m short (range error, wheel slip with the platform), and one arrived 14 cm off-center because BackUp drives straight along a slightly wrong heading.</p>
-            <p><strong>Fix:</strong> first, re-measuring before and after the BackUp (still there as <code>approach_mode: staged</code>). Then the real fix: back in with the camera on the plushie the whole way, steering by what it sees, so the estimate improves as the robot gets closer (Dec 8). <code>d_standoff</code> went from 0.35 to 0.40 m to clear the platform.</p>
+            <p><strong>Fix:</strong> first, re-measuring before and after the BackUp (still there as <code>approach_mode: staged</code>). Then the real fix: back in with the camera on the plushie the whole way, steering by what it sees, so the estimate improves as the robot gets closer (Dec 8). <code>d_standoff</code> went from 0.35 to 0.40 m to clear the platform. On Dec 10 we re-measured the arm mount (<code>mount_x</code> −0.102 → −0.167 m): the old value had the camera's estimates about 6.5 cm short, so the setting became 0.465 m for the same real parking spot.</p>
           </article>
           <article class="card reveal">
             <h4>Turn aborted halfway</h4>

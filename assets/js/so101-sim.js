@@ -92,6 +92,12 @@ const world = new THREE.Group();
 world.rotation.x = -Math.PI / 2;
 scene.add(world);
 world.updateMatrixWorld(true);
+// The robot (base_footprint): everything that drives with the TurtleBot lives in here. It sits
+// at the world origin in Arm mode; the full-mission sim (so101-mission.js) drives it around.
+const base = new THREE.Group();
+world.add(base);
+sun.target.position.set(0, 0, 0);
+scene.add(sun.target);
 
 /* ---------- simplified TurtleBot3 Burger ---------- */
 const mat = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.7, metalness: 0.1, ...extra });
@@ -99,7 +105,7 @@ function part(geo, material, x, y, z) {
   const m = new THREE.Mesh(geo, material);
   m.position.set(x, y, z);
   m.castShadow = m.receiveShadow = true;
-  world.add(m);
+  base.add(m);
   return m;
 }
 const b = R.body;
@@ -121,7 +127,7 @@ part(new THREE.SphereGeometry(0.008, 16, 12), mat("#8790a0"), R.caster.x, 0, 0.0
 
 /* ---------- objects: IK target, the plushie, drop spot ---------- */
 const target = new THREE.Mesh(new THREE.SphereGeometry(0.011, 24, 16), new THREE.MeshStandardMaterial({ color: "#c8ff2e", emissive: "#4a5e10" }));
-world.add(target);
+base.add(target);
 // The target is a yellow plushie (a rounded stand-in sized to the sim's gripper calibration;
 // the real one is ~10 cm). `cube` keeps its old name: it's the object being picked.
 const cube = new THREE.Group();
@@ -143,7 +149,7 @@ const cube = new THREE.Group();
 }
 world.add(cube);
 const dropMarker = new THREE.Mesh(new THREE.RingGeometry(0.022, 0.028, 40), new THREE.MeshBasicMaterial({ color: "#c8ff2e", transparent: true, opacity: 0.8 }));
-world.add(dropMarker);
+base.add(dropMarker);
 
 const tc = new TransformControls(camera, renderer.domElement);
 tc.setSize(0.7);
@@ -152,9 +158,9 @@ tc.addEventListener("dragging-changed", (e) => (orbit.enabled = !e.value));
 
 /* ---------- load the real SO-101 ---------- */
 const manager = new THREE.LoadingManager();
-let robot = null, tipLink = null, gripLink = null, panX = 0;
+let robot = null, tipLink = null, gripLink = null, camBox = null, panX = 0;
 const armMount = new THREE.Group();
-world.add(armMount);
+base.add(armMount);
 manager.onProgress = (url, loaded, total) => { overlay.textContent = `Loading SO-101 model… ${loaded}/${total}`; };
 manager.onError = (url) => fail(`Couldn't load ${url.split("/").pop()}. Open this page through a local server (python -m http.server) or the live site; browsers block 3D model files on file:// pages.`);
 
@@ -172,11 +178,11 @@ const _a = V(), _b = V();
 function readTool(pos, dir) {
   tipLink.updateWorldMatrix(true, false);
   pos.setFromMatrixPosition(tipLink.matrixWorld);
-  world.worldToLocal(pos);
+  base.worldToLocal(pos);
   if (dir) {
     gripLink.updateWorldMatrix(true, false);
     _a.setFromMatrixPosition(gripLink.matrixWorld);
-    world.worldToLocal(_a);
+    base.worldToLocal(_a);
     dir.subVectors(pos, _a).normalize();
   }
   return pos;
@@ -232,6 +238,8 @@ const snapshot = () => Object.fromEntries(JOINTS.map(([n]) => [n, q(n)]));
 const restore = (s) => JOINTS.forEach(([n]) => setQ(n, s[n]));
 // A point `d` out from the shoulder-pan axis in the arm's facing direction, `lat` to the
 // arm's left, at height z: everything the arm does is described in this frame.
+// base frame (robot) → world frame (room), where the plushie lives
+const toWorld = (v) => world.worldToLocal(base.localToWorld(v.clone()));
 const armPt = (d, lat, z) => V(panX + Math.cos(MOUNT_YAW) * d - Math.sin(MOUNT_YAW) * lat, Math.sin(MOUNT_YAW) * d + Math.cos(MOUNT_YAW) * lat, z);
 
 function init() {
@@ -269,7 +277,7 @@ function init() {
   // cam_wrist_xyz / cam_wrist_rpy). The upstream URDF has no camera mesh, so this box is a
   // stand-in. ROS fixed-axis rpy = R_z(yaw)·R_y(pitch)·R_x(roll) = three.js Euler order "ZYX";
   // the lens sits on the box's +x face (camera_link looks along +x).
-  const camBox = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.03, 0.022), mat("#1b1f28"));
+  camBox = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.03, 0.022), mat("#1b1f28"));
   const cm = R.camera.mountXyz || [0.002669, 0.068404, -0.004105];
   const cr3 = (R.camera.mountRpy || [-90, 65, -90]).map((d) => (d * Math.PI) / 180);
   camBox.position.set(cm[0], cm[1], cm[2]);
@@ -286,7 +294,7 @@ function init() {
   solveIK(armPt(0.16, 0, 0.16), 200);
   state.home = snapshot();
 
-  cube.position.copy(armPt(CUBE_HOME.x, CUBE_HOME.y, CUBE / 2));
+  cube.position.copy(toWorld(armPt(CUBE_HOME.x, CUBE_HOME.y, CUBE / 2)));
   dropMarker.position.copy(armPt(DROP.x, DROP.y, 0.001));
   readTool(target.position);
   tc.attach(target);
@@ -296,6 +304,7 @@ function init() {
   state.ready = true;
   setStatus("good", "Ready: drag the lime target");
   hooks.ready = true;
+  readyFns.splice(0).forEach((fn) => fn());
 }
 
 /* ---------- UI ---------- */
@@ -340,8 +349,9 @@ function setDragMode(which) {
   else { tc.attach(target); tc.showY = true; }
 }
 modeTarget.addEventListener("click", () => setDragMode("target"));
-modeCube.addEventListener("click", () => { if (!state.playing && cube.parent === world) setDragMode("cube"); });
+modeCube.addEventListener("click", () => { if (state.mode !== "mission" && !state.playing && cube.parent === world) setDragMode("cube"); });
 tc.addEventListener("objectChange", () => {
+  if (state.mode === "mission") return; // the mission module handles its own gizmos
   if (tc.object === target) { stopPlay(); state.mode = "ik"; }
   if (tc.object === cube) cube.position.z = CUBE / 2;
 });
@@ -354,7 +364,7 @@ function reset() {
   stopPlay();
   if (cube.parent !== world) world.attach(cube);
   cube.quaternion.identity();
-  cube.position.copy(armPt(CUBE_HOME.x, CUBE_HOME.y, CUBE / 2));
+  cube.position.copy(toWorld(armPt(CUBE_HOME.x, CUBE_HOME.y, CUBE / 2)));
   restore(state.home);
   readTool(target.position);
   state.mode = "ik";
@@ -370,7 +380,7 @@ const ease = (k) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
 function jawOffset() {
   const tip = readTool(V());
   const jaw = new THREE.Box3().setFromObject(robot.links.moving_jaw_so101_v1_link).getCenter(V());
-  world.worldToLocal(jaw);
+  base.worldToLocal(jaw);
   const dir = V(jaw.x - tip.x, jaw.y - tip.y, 0);
   if (dir.lengthSq() < 1e-8) dir.set(0, 1, 0);
   return dir.normalize().multiplyScalar(-(CUBE / 2 + 0.004));
@@ -380,7 +390,7 @@ function jawOffset() {
 // (from the current configuration) to measure the jaw offset and check reachability.
 function planPick() {
   const saved = snapshot();
-  const c = cube.position.clone(), d = dropMarker.position.clone();
+  const c = cubeInRobot(), d = dropMarker.position.clone();
   const reach = (p) => reachableResult(solveIK(p, 200));
   setQ("gripper", GRIP_OPEN);
   let ok = reach(V(c.x, c.y, 0.09));
@@ -410,7 +420,7 @@ function planPick() {
 function cubeInRobot() {
   const p = V();
   cube.getWorldPosition(p);
-  return world.worldToLocal(p);
+  return base.worldToLocal(p);
 }
 
 let playResolve = null;
@@ -511,6 +521,7 @@ function loop() {
     const dt = Math.min(0.1, (now - last) / 1000); // capped so a slow frame never jumps a whole step
     last = now;
     if (state.ready) {
+      for (const fn of tickFns) fn(dt);
       if (state.mode === "play" && state.seq) stepPlay(dt);
       else if (state.mode === "ik") {
         const r = solveIK(target.position, 6);
@@ -544,7 +555,7 @@ const hooks = {
   _view(px, py, pz, tx, ty, tz) { camera.position.set(px, py, pz); orbit.target.set(tx, ty, tz); orbit.update(); },
   _weight(w) { W_DIR = w; },
   setJoint(n, v) { const el = $(`j-${n}`); el.value = v; el.dispatchEvent(new Event("input")); return q(n); },
-  setCube(x, y) { if (cube.parent === world) cube.position.set(x, y, CUBE / 2); },
+  setCube(x, y) { if (cube.parent === world) cube.position.copy(toWorld(V(x, y, CUBE / 2))); },
   play,
   reset,
   get panX() { return panX; },
@@ -553,8 +564,20 @@ const hooks = {
   get state() {
     const c = V();
     cube.getWorldPosition(c);
-    world.worldToLocal(c);
+    base.worldToLocal(c);
     return { mode: state.mode, playing: state.playing, holding: cube.parent === tipLink, cube: { x: c.x, y: c.y, z: c.z }, drop: { x: dropMarker.position.x, y: dropMarker.position.y } };
   },
 };
 window.SO101Sim = hooks;
+
+/* ---------- shared with so101-mission.js (same module instance) ---------- */
+const tickFns = [], readyFns = [];
+export const sim = {
+  THREE, V, R, scene, world, base, cube, camera, orbit, tc, renderer, sun, target, dropMarker, state, JOINTS, CUBE,
+  get robot() { return robot; }, get tipLink() { return tipLink; }, get gripLink() { return gripLink; },
+  get camBox() { return camBox; }, get panX() { return panX; },
+  q, setQ, solveIK, readTool, snapshot, restore, armPt, toWorld, setStatus, setDragMode, stopPlay, reset, syncUI,
+  registerTick(fn) { tickFns.push(fn); },
+  whenReady(fn) { if (state.ready) fn(); else readyFns.push(fn); },
+  setWeight(w) { const old = W_DIR; W_DIR = w; return old; },
+};
