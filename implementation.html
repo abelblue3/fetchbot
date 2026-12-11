@@ -216,7 +216,7 @@
         <div class="split">
           <div class="reveal">
             <h3>1 · Find it</h3>
-            <p><strong>In our runs: YOLO-World</strong> (<code>detector:=yolo</code>, prompt "yellow plush toy") on the laptop's GPU at 10 Hz. Boxes centered on the gripper jaws, which sit fixed in the image, are masked out (YOLO-World scored the fixed jaw's screw heads as a plush toy). Confidence ≥ 0.15, and a box as small as 40 px² still counts, so small, far-away boxes still count. In our demo trials, starting about 9 ft (2.7 m) away with the camera aimed at the plushie was reliable; we saw one detection at about 10 ft but didn't measure the maximum range. We first tried YOLO-World on a laptop webcam.</p>
+            <p><strong>In our runs: YOLO-World</strong> (<code>detector:=yolo</code>, prompt "yellow plush toy") on the laptop's GPU at 10 Hz. Boxes centered on the gripper jaws, which sit fixed in the image, are masked out (YOLO-World scored the fixed jaw's screw heads as a plush toy). We also tried distractor classes (other objects in the room, to cut false hits), but after testing, using none worked best. Confidence ≥ 0.15, and a box as small as 40 px² still counts, so small, far-away boxes still count. In our demo trials, starting about 9 ft (2.7 m) away with the camera aimed at the plushie was reliable; we saw one detection at about 10 ft but didn't measure the maximum range. We first tried YOLO-World on a laptop webcam.</p>
             <p><strong>Default: HSV color</strong> (<code>block_pose_node</code>):</p>
             <ol>
               <li>Convert to HSV and keep pixels in <code>[27, 30, 110]</code>–<code>[37, 100, 255]</code>, the plushie's pale yellow (tuned with <code>tools/hsv_tune.py</code>).</li>
@@ -224,7 +224,7 @@
               <li>Keep the largest blob above <code>min_area_px</code>, and take its centroid $(u, v)$ from image moments.</li>
             </ol>
             <p class="muted">Both publish the same TF, so <code>detector:=</code> picks one at launch. The mission then averages 5 fresh sightings and accepts the median of the ones that agree (at least 3 of 5) within $0.05 + 0.03\,d^2$ m at range $d$ (12 cm at 2 m): far detections flicker, and one bad box shouldn't throw away the rest.</p>
-            <p class="muted">Backup: <a data-code="vision:hsv_candidate_node.py" href="#"><code>hsv_candidate_node.py</code></a> scores <em>every</em> yellow blob instead of taking the largest. It rejects blobs that are too small, too large (a wall or door), out of range, or the wrong apparent size for the plushie, and its debug image shows why each blob was kept or dropped. It's tested offline and run by hand.</p>
+            <p class="muted">Backup: <a data-code="vision:hsv_candidate_node.py" href="#"><code>hsv_candidate_node.py</code></a> scores <em>every</em> yellow blob instead of taking the largest. It rejects blobs that are too small, too large (a wall or door), out of range, or the wrong apparent size for the plushie, and its debug image shows why each blob was kept or dropped. It's tested offline and only run by hand: <code>detector:=</code> starts either the default color node or YOLO-World, and our runs use YOLO-World.</p>
           </div>
           <div class="reveal">
             <h3>2 · Camera model</h3>

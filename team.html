@@ -37,7 +37,7 @@
             <ul>
               <li>Built the <code>mobile_manipulation</code> package: the mission state machine, Nav2 parking (standoff) math and client, the SO-101 arm planner, and the unit tests</li>
               <li>Reworked the TurtleBot behavior to follow the course labs' Nav2/MoveIt patterns</li>
-              <li>Person tracking for the hand-off: Nav2 + computer vision to find the person, give them the object and return (in progress on the <code>abel-carry-pose</code> branch)</li>
+              <li>Person-finding extension: a YOLO-World person detector, states to search for the person, drive to them, hand over the object and return, and its own carry pose, with tests (on the <code>abel-carry-pose</code> branch, not merged)</li>
               <li>Built this website</li>
               <li><span class="todo">confirm / add</span></li>
             </ul>
@@ -65,9 +65,8 @@
             <ul>
               <li>Wrote the block-pose estimation node: HSV detection, pixel ray, floor-plane intersection</li>
               <li>Built the webcam color-threshold tuning tool and the arm-camera test procedure</li>
-              <li>Added the YOLO-World open-vocabulary detector and its lab distractor classes</li>
+              <li>Added the YOLO-World open-vocabulary detector, and tried lab distractor classes (dropped after testing: none worked best)</li>
               <li>Raised the grasp retry count to 6</li>
-              <li>Hand-off to an orange shoe as a stand-in for the person (in progress on the <code>shoe-handover</code> branch)</li>
               <li><span class="todo">confirm / add</span></li>
             </ul>
             <a class="contact" href="mailto:gloria.li@berkeley.edu">gloria.li@berkeley.edu</a>
@@ -78,7 +77,7 @@
             <p>Corey is an ME graduate student who runs a small business selling electromechanical products, with experience in CAD, PCB design and 3D printing, and a particular interest in robotics and autonomous systems.</p>
             <ul>
               <li>Measured the arm-mount, wrist-camera and Nav2 footprint transforms from the CAD model</li>
-              <li>Wrote the multi-candidate HSV detector (size, range and apparent-size filters, debug view) with offline tests</li>
+              <li>Wrote the multi-candidate HSV detector (size, range and apparent-size filters, debug view) with offline tests: a backup run by hand, not part of the launched pipeline</li>
               <li>Grasp monitoring and automatic retries: watches the gripper angle from the grasp to the drive home and re-grasps after a confirmed miss (merged)</li>
               <li>More grasp-reliability work: straight-line descents and reliability tests (on the <code>corey-grasping-improvements</code> branch)</li>
               <li><span class="todo">Hardware work isn't in git: the arm mount / caster platform design and build, CAD, printing?</span></li>
@@ -110,7 +109,7 @@
               <tr><td>Back-mount integration (Spin/BackUp, LiDAR filter)</td><td class="help">○</td><td class="lead">●</td><td>–</td><td>–</td></tr>
               <tr><td>Camera-guided approach, carry &amp; hand-off</td><td>–</td><td class="lead">●</td><td>–</td><td>–</td></tr>
               <tr><td>Grasp monitoring &amp; retries</td><td>–</td><td class="help">○</td><td class="help">○</td><td class="lead">●</td></tr>
-              <tr><td>Finding the person (branches)</td><td class="lead">●</td><td>–</td><td class="lead">●</td><td>–</td></tr>
+              <tr><td>Finding the person (extension, on a branch)</td><td class="lead">●</td><td>–</td><td>–</td><td>–</td></tr>
               <tr><td>Real-robot tuning (approach, grasp, calibration)</td><td>?</td><td class="lead">●</td><td>?</td><td class="help">○</td></tr>
               <tr><td>Testing &amp; data collection</td><td>?</td><td>?</td><td>?</td><td>?</td></tr>
               <tr><td>Website, video &amp; slides</td><td class="lead">●</td><td>?</td><td>?</td><td>?</td></tr>
