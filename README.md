@@ -1,103 +1,122 @@
+<p align="center"><img src="assets/img/favicon.svg" alt="FetchBot logo" width="96"></p>
+
 # FetchBot: EECS C106A Final Project Website
 
-Static site for our TurtleBot3 + SO-101 mobile manipulation project (the course's final report). It's plain HTML/CSS/JS with **no build step**: edit a file, refresh the browser, push.
+This is the report website for Team 38's FetchBot: a TurtleBot3 with an SO-101 arm on its back that finds a yellow plushie, picks it up and brings it back.
 
-## Source of truth
+Live site: https://abelblue3.github.io/fetchbot
 
-The site describes the robot as built in our ROS 2 workspace. When the robot changes, update the site from these:
+The site is plain HTML, CSS and JavaScript. There is **no build step**: edit a file, refresh the browser, push.
 
-- **Workspace:** https://github.com/pitothepi/eecs-206-final-project-ws. The team works on the **`servo-backup`** branch (the full `mobile_manipulation` pipeline: camera-guided approach, grasp monitoring and retries, carry and hand-off, CAD-measured transforms; it builds on `corey-cad-transforms`); `main` has only the arm bringup and camera work so far. Its `CLAUDE.md`, `magic_words.txt` and `mobile_manipulation/README.md` are the best summaries. Code links follow `SITE.repoBlob` in `assets/js/site.js`: switch it to `main` once the branch is merged.
-- **Vision:** https://github.com/gloli3/autonomous_mobile_manipulation (`corey-hsv-improvements` branch, which is what the workspace's `vision/` submodule pins).
-- **Numbers used by the widgets:** `assets/js/robot-params.js`. Each value names the repo file it came from.
+## Where the facts come from
 
-## Report requirements → pages
+The site describes the robot as it is in the team's code. When the robot changes, update the site from these:
 
-The nav is exactly the seven sections the course asks for:
+- **Robot code (ROS 2 workspace):** https://github.com/pitothepi/eecs-206-final-project-ws
+  - The team works on the **`servo-backup`** branch. It has the full pipeline: camera-guided approach, grasp checking and retries, carry and hand-off.
+  - `main` only has the arm setup and camera work so far.
+  - Good summaries in that repo: `CLAUDE.md`, `magic_words.txt` and `mobile_manipulation/README.md`.
+  - The site currently matches commit `ea2962f` (Dec 10).
+- **Vision code:** https://github.com/gloli3/autonomous_mobile_manipulation, branch `corey-hsv-improvements`. The workspace's `vision/` folder pins commit `9de6f2c`.
+- **Numbers used by the interactive widgets:** `assets/js/robot-params.js`. Each value says which repo file it came from.
 
-| Requirement (report instructions §2) | Page |
+Code links on the site point at the `servo-backup` branch. Once it's merged, change `SITE.repoBlob` in `assets/js/site.js` to `main`.
+
+## Course requirements → pages
+
+The course's report instructions (§2) ask for seven sections. The site's menu has exactly those seven pages:
+
+| Required section | Page |
 |---|---|
-| 1 Introduction: goal, why it's interesting, real-world applications | `index.html` |
-| 2 Design: criteria, design, trade-offs, robustness/durability/efficiency | `design.html` |
-| 3 Implementation: hardware, parts, software, launch files/URDFs, full run | `implementation.html` (+ `simulation.html`, the 3D arm model, linked from it) |
+| 1 Introduction: goal, why it's interesting, real-world uses | `index.html` |
+| 2 Design: criteria, chosen design, trade-offs, robustness/durability/efficiency | `design.html` |
+| 3 Implementation: hardware, parts, software, launch files and URDFs, full run | `implementation.html`, plus `simulation.html` (the 3D model, linked from it) |
 | 4 Results: how well it worked, pictures, **at least one video** | `results.html` |
-| 5 Conclusion: criteria met, difficulties, flaws/hacks, improvements | `conclusion.html` |
+| 5 Conclusion: criteria met, difficulties, flaws and hacks, improvements | `conclusion.html` |
 | 6 Team: bios and contributions | `team.html` |
-| 7 Additional materials: code, URDFs, launch files, CAD, data sheets, links | `materials.html` |
+| 7 Additional materials: code, CAD, data sheets, links | `materials.html` |
 
-Submit the site's URL on Gradescope. The video must be linked from the site (`demoMain` in `media.js`).
+Submit the site's URL on Gradescope. The site must link to the demo video (`demoMain` in `assets/js/media.js`).
 
-## Preview locally
+## Preview it on your computer
 
 ```bash
 python -m http.server 8000
 # then open http://localhost:8000
 ```
 
-A local server matches GitHub Pages. Opening the HTML files directly mostly works, but the 3D arm model and YouTube embeds need a server.
+Use a local server like this. If you open the HTML files directly, the 3D model and the full-mission simulation won't load.
 
 ## Where things live
 
-| What you want to change | File |
+| To change… | Edit |
 |---|---|
-| Project name, repo links, team list in the footer | `assets/js/site.js` → `SITE` |
-| Nav order / adding a page | `assets/js/site.js` → `PAGES` (pages outside the nav: `SUBPAGES`) |
-| Links to code files | `<a data-code="mobile_manipulation/…">` (workspace) or `data-code="vision:…"` (vision repo), resolved by `site.js` |
-| **Any video** | `assets/js/media.js` |
-| Robot dimensions, mount, camera intrinsics, mission numbers (all widgets) | `assets/js/robot-params.js` |
-| Colors, fonts, spacing | top of `assets/css/style.css` (`:root` tokens) |
-| Page text | the `.html` file for that page |
-| Home-page robot (intro timing, drag rules, art) | `assets/js/hero-robot.js` |
-| 2-link IK/FK math shared by the hero robot and the stability widget | `assets/js/kinematics.js` |
-| 3D arm model (scene, IK, pick-and-place, plushie/drop spots) | `assets/js/so101-sim.js` |
-| Full-mission simulation (state machine, servo, wrist-camera detection) | `assets/js/so101-mission.js` (numbers in `robot-params.js`: `mission`, `servo`, `poses`, `gripper`, `vision`) |
-| SO-101 URDF + meshes (third-party, Apache-2.0, unmodified) | `assets/so101/` (see `NOTICE.md` there) |
+| Page text | that page's `.html` file |
+| Any video | `assets/js/media.js` |
+| Robot sizes, arm mount, camera, mission numbers (used by all widgets) | `assets/js/robot-params.js` |
+| Project name, repo links, team names in the footer | `SITE` in `assets/js/site.js` |
+| Menu order, adding a page | `PAGES` in `assets/js/site.js` (pages outside the menu: `SUBPAGES`) |
+| Links to code files | write `<a data-code="mobile_manipulation/…">` (robot repo) or `data-code="vision:…"` (vision repo); `site.js` turns them into GitHub links |
+| Colors, fonts, spacing | the `:root` block at the top of `assets/css/style.css` |
+| Home-page robot | `assets/js/hero-robot.js` |
+| Arm math shared by the home-page robot and the tipping widget | `assets/js/kinematics.js` |
+| 3D arm model | `assets/js/so101-sim.js` |
+| Full-mission simulation | `assets/js/so101-mission.js` (its numbers are in `robot-params.js`: `mission`, `servo`, `poses`, `gripper`, `vision`) |
+| SO-101 model files (third-party, Apache-2.0, unmodified) | `assets/so101/` (see `NOTICE.md` there) |
 
-## The 3D arm model
+## After editing CSS or JavaScript: bump the version
 
-`simulation.html` loads the real SO-101 from TheRobotStudio's [SO-ARM100](https://github.com/TheRobotStudio/SO-ARM100) repo (`Simulation/SO101/so101_new_calib.urdf` and its STL meshes, copied into `assets/so101/`) with three.js and urdf-loader. It's mounted on the back of a TurtleBot3, like ours, with a box camera at the real `cam_wrist_xyz` offset. Visitors can move each joint, drag a target for live inverse kinematics, or play a pick-and-place of the plushie. In **Full mission** mode (`so101-mission.js`) the TurtleBot drives: it runs the `servo-backup` state machine with the `pipeline.yaml` numbers and only knows what its simulated wrist camera detects (a camera with the real intrinsics, rendered offscreen at 10 Hz, filtered by the `yolo_world.yaml` rules). `window.SO101Mission` has test hooks (`enter`, `setRobot`, `setPlushie`, `run`, `take`, `state`).
+Each page loads the CSS and JS with a version tag, like `style.css?v=20261211`. Browsers keep old copies, so **after changing a `.css` or `.js` file, change the tag on every page** (any new value works, e.g. today's date). Otherwise visitors may see the old version.
 
-- It needs a web server. Browsers block the model files on `file://`.
-- To update the model, copy the same files from a newer upstream commit and update the commit hash in `assets/so101/NOTICE.md`.
-- The arm's platform placement is approximate (`init()` in `so101-sim.js`). The start and drop spots are `CUBE_HOME` / `DROP` at the top of that file, in the arm's frame.
+`so101-mission.js` also imports `./so101-sim.js?v=…` near its top. That tag must match the one in `simulation.html`, or the simulation loads two separate copies and breaks.
+
+## The 3D model and simulation (`simulation.html`)
+
+The page loads the real SO-101 arm (from TheRobotStudio's [SO-ARM100](https://github.com/TheRobotStudio/SO-ARM100) repo, `Simulation/SO101/so101_new_calib.urdf` and its meshes, copied into `assets/so101/`). It shows the arm on the back of a TurtleBot3 at the measured mount position, with the wrist camera where ours is.
+
+- **Arm mode:** visitors move each joint, drag a target to see the arm solve for it, or play a pick-and-place of the plushie.
+- **Full mission mode:** the TurtleBot drives and runs the same steps as our robot's state machine, with the same settings. It only knows what its simulated wrist camera sees: a camera with our real lens values, rendered 10 times a second and filtered by the same rules as our detector.
+- For automated tests, `window.SO101Mission` has hooks such as `enter`, `setRobot`, `setPlushie`, `run`, `take` and `state`.
+- To update the arm model, copy the same files from a newer upstream commit and update the commit hash in `assets/so101/NOTICE.md`.
 
 ## The home-page robot
 
-The hero robot is interactive: drag the elbow or wrist knob to rotate a joint, drag the gripper to move the whole arm (inverse kinematics), or drag the TurtleBot body to drive. Lower the gripper onto the plushie to pick it up, lift it, and set it back on the floor to let go. Keyboard works too: Tab to a part, use the arrow keys, and press Enter to release.
+The robot at the top of the home page is interactive. Drag the elbow or wrist knob to turn a joint, drag the gripper to move the whole arm, or drag the TurtleBot to drive. Lower the gripper onto the plushie to pick it up, and set it back down to let go. It also works with the keyboard: Tab to a part, then use the arrow keys, and Enter to let go.
 
-On the first visit in a browser tab, a ~2.6 s intro plays in sync with the headline: the robot backs in, "See it." appears with the wrist camera's cone, "Grab it." appears as the arm unfolds, and "Bring it back." appears as it settles. Later visits in the same tab skip it, and **↻ Replay** plays it again. Visitors with "reduce motion" turned on never see it.
+On a visitor's first visit in a browser tab, a short (~2.6 s) intro plays alongside the headline "See it. Grab it. Bring it back." Later visits in the same tab skip it, and **↻ Replay** plays it again. It never plays for visitors who have "reduce motion" turned on.
 
-Without JavaScript, `assets/img/robot-hero.svg` shows instead. That file is **generated** from the final intro frame, so regenerate it (render the page, copy the `.hero-svg` element) after changing the art rather than editing it by hand.
+Without JavaScript, the picture `assets/img/robot-hero.svg` shows instead. That file is copied from the robot's final intro frame, so if you change the robot's drawing, regenerate it (open the page, copy the `.hero-svg` element) instead of editing it by hand.
 
-## Placeholder convention
+## What's still missing
 
-Everything still missing is marked so it's easy to find and **visibly orange on the page**:
+Anything not done yet shows up **orange on the page**:
 
-- `<div class="placeholder" data-todo="what goes here">`: a dashed box for missing photos, plots and embeds
-- `<span class="todo">what goes here</span>`: inline missing text
-- `kind: "none"` in `media.js`: a video slot not filled yet
+- `<div class="placeholder" data-todo="what goes here">`: a dashed box for a missing photo, plot or embed
+- `<span class="todo">what goes here</span>`: missing text
+- `kind: "none"` in `media.js`: an empty video slot
 
-List everything left to do:
+To list them all:
 
 ```bash
 grep -rn --include=*.html -E 'class="todo"|data-todo' .
 grep -n 'kind: "none"' assets/js/media.js
 ```
 
-**Before submitting, the video ones must be empty, and every TODO resolved or removed.**
+**Before submitting, fill in or remove every orange item.** (The home page's background video, `heroLoop`, is optional: when it's empty, nothing shows.)
 
 ## Adding media
 
-- **Videos:** upload long demos to YouTube (unlisted is fine) and set `{ kind: "youtube", id: "…" }` in `media.js`. Short clips can go in `assets/video/` as H.264 `.mp4` with `{ kind: "mp4", src: "assets/video/clip.mp4" }`. A rosbag recorded with `record.launch.py` plus an RViz screen recording makes a good Results clip.
-- **Hero background loop:** a 10–20 s muted clip under ~10 MB, set as `heroLoop` in `media.js`.
-- **Images:** WebP or JPG under ~500 KB in `assets/img/`. Replace a placeholder div with `<figure><img src="assets/img/x.webp" alt="…"><figcaption>…</figcaption></figure>`.
-- **3D mount:** export the platform/mount CAD as glTF binary and save it as `assets/models/mount.glb`. The viewer on the implementation page picks it up automatically.
-- **Limits:** GitHub rejects files over 100 MB, and Pages sites should stay under 1 GB total.
+- **Videos:** our videos are on Google Drive. Set the file to "anyone with the link can view", copy the ID from its link (`drive.google.com/file/d/ID/view`), and set `{ kind: "drive", id: "ID", title: "…" }` in `media.js`. YouTube also works (`{ kind: "youtube", id: "…" }`), and short clips can go in `assets/video/` as `.mp4` (`{ kind: "mp4", src: "assets/video/clip.mp4" }`).
+- **Home-page background video:** a 10–20 s silent loop under ~10 MB, saved as `.mp4` and set as `heroLoop` in `media.js`.
+- **Photos:** WebP or JPG under ~500 KB in `assets/img/`. Replace the placeholder box with `<figure><img src="assets/img/x.webp" alt="…"><figcaption>…</figcaption></figure>`.
+- **3D mount model:** export the platform and mount CAD as `.glb` and save it as `assets/models/mount.glb`. The viewer on the Implementation page shows it automatically.
+- **Size limits:** GitHub rejects files over 100 MB, and the whole site should stay under 1 GB.
 
-## Math and code
+## Math and code on the pages
 
-- Math is rendered by KaTeX on pages whose `<body>` has `data-math` (design, implementation, simulation). Use `$…$` inline and `$$…$$` for display. On those pages, write a literal dollar sign as `\$`.
-- Code blocks: `<pre><code class="language-python">…</code></pre>` (python, bash and yaml are loaded). Escape `<` as `&lt;`. Excerpts on the site are copied from the repo; keep them in sync.
+- Math uses KaTeX on the Design, Implementation and Simulation pages (their `<body>` has `data-math`). Write `$…$` for inline math and `$$…$$` for a displayed equation. On those pages, write a real dollar sign as `\$`.
+- Code blocks: `<pre><code class="language-python">…</code></pre>` (Python, Bash and YAML are supported). Write `<` as `&lt;`. Code excerpts are copied from the robot repo, so update them when the code changes.
 
-## Deploying
+## Publishing
 
-The site will be hosted on GitHub Pages. `.nojekyll` is already in place, and all paths are relative, so the site works at `username.github.io/repo-name/`.
+The site is hosted on GitHub Pages from the `abelblue3/fetchbot` repo. Pushing to GitHub updates the live site within a minute or two. All links are relative, and `.nojekyll` is in place, so it works at `username.github.io/repo-name/`.
