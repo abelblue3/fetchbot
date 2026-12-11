@@ -57,7 +57,7 @@
         <div class="section-head reveal">
           <span class="eyebrow">Mechanical</span>
           <h2>Back mount &amp; caster platform</h2>
-          <p>The arm sits behind the TurtleBot on a removable platform with its own caster (see <a href="design.html#stability">why</a>). To ROS, the mount is just a static transform from the TurtleBot's <code>base_link</code> to the arm's <code>follower/base_link</code>: <code>mount_x</code> −0.102 m, <code>mount_z</code> 0.012 m and <code>mount_yaw</code> π (the arm faces backward), measured from our CAD model. <span class="todo">Describe the platform: material, how it attaches, caster</span></p>
+          <p>The arm sits behind the TurtleBot on a custom 3D-printed <strong>trailer</strong> (see <a href="design.html#stability">why</a>). It keeps the arm low, its widely spaced casters improve stability side to side, and curved cutouts save weight and filament. To ROS, the mount is just a static transform from the TurtleBot's <code>base_link</code> to the arm's <code>follower/base_link</code>: <code>mount_x</code> −0.102 m, <code>mount_z</code> 0.012 m and <code>mount_yaw</code> π (the arm faces backward), measured from our CAD model. <span class="todo">How the trailer attaches to the TurtleBot; filament and print settings</span></p>
         </div>
         <div class="split">
           <div class="reveal">
@@ -108,7 +108,7 @@
             <div class="table-wrap"><table>
               <thead><tr><th>Item</th><th class="num">Qty</th><th>Purpose</th></tr></thead>
               <tbody>
-                <tr><td>Caster platform + arm mount</td><td class="num">1</td><td>Carries the back-mounted arm (<span class="todo">material</span>)</td></tr>
+                <tr><td>Caster platform + arm mount</td><td class="num">1</td><td>3D-printed trailer that carries the back-mounted arm (<span class="todo">filament</span>)</td></tr>
                 <tr><td>Caster</td><td class="num"><span class="todo">qty</span></td><td>Keeps the robot from tipping backward</td></tr>
                 <tr><td>Mounting hardware</td><td class="num"><span class="todo">qty</span></td><td>Screws, nuts, standoffs</td></tr>
                 <tr><td>Arm power</td><td class="num"><span class="todo">qty</span></td><td><span class="todo">TurtleBot battery or separate pack?</span></td></tr>
@@ -216,7 +216,7 @@
         <div class="split">
           <div class="reveal">
             <h3>1 · Find it</h3>
-            <p><strong>In our runs: YOLO-World</strong> (<code>detector:=yolo</code>, prompt "yellow plush toy") on the laptop's GPU at 10 Hz. Boxes centered on the gripper jaws, which sit fixed in the image, are masked out (YOLO-World scored the fixed jaw's screw heads as a plush toy). Confidence ≥ 0.15, and a box as small as 40 px² still counts, so the plushie is found out to about 5 m.</p>
+            <p><strong>In our runs: YOLO-World</strong> (<code>detector:=yolo</code>, prompt "yellow plush toy") on the laptop's GPU at 10 Hz. Boxes centered on the gripper jaws, which sit fixed in the image, are masked out (YOLO-World scored the fixed jaw's screw heads as a plush toy). Confidence ≥ 0.15, and a box as small as 40 px² still counts, so small, far-away boxes still count. In our demo trials, starting about 9 ft (2.7 m) away with the camera aimed at the plushie was reliable; we saw one detection at about 10 ft but didn't measure the maximum range. We first tried YOLO-World on a laptop webcam.</p>
             <p><strong>Default: HSV color</strong> (<code>block_pose_node</code>):</p>
             <ol>
               <li>Convert to HSV and keep pixels in <code>[27, 30, 110]</code>–<code>[37, 100, 255]</code>, the plushie's pale yellow (tuned with <code>tools/hsv_tune.py</code>).</li>
@@ -236,7 +236,7 @@
 
         <div class="subsection reveal">
           <h3>3 · Undistort, cast a ray, hit the plane</h3>
-          <p>Undistort the pixel and turn it into a ray, then rotate it into the robot frame using the camera pose $g_{bc} = (R_{bc}, \mathbf{o}_b)$ from TF <strong>at the image's own timestamp</strong> (the camera moves with the arm). Finally, intersect it with the horizontal plane through the target's center, $z = h/2$ (the plushie is $h$ = 6.3 cm tall, <code>object_height</code>):</p>
+          <p>Take the center of the detection box, undistort that pixel and turn it into a ray, then rotate it into the robot frame using the camera pose $g_{bc} = (R_{bc}, \mathbf{o}_b)$ from TF <strong>at the image's own timestamp</strong> (the camera moves with the arm). Finally, intersect it with the horizontal plane through the target's center, $z = h/2$ (the plushie is $h$ = 6.3 cm tall, <code>object_height</code>):</p>
           <div class="math-block">$$\mathbf{d}_c = \frac{\text{undistort}(u, v)}{\lVert\cdot\rVert},\qquad \mathbf{d}_b = R_{bc}\,\mathbf{d}_c,\qquad \mathbf{p}(s) = \mathbf{o}_b + s\,\mathbf{d}_b$$
           $$s^\ast = \frac{h/2 - o_z}{d_z}\quad(s^\ast > 0),\qquad \mathbf{p}_{\text{target}} = \mathbf{o}_b + s^\ast\,\mathbf{d}_b$$</div>
           <div class="callout"><p><strong>Error grows with distance squared.</strong> For a camera at height $h_c$ seeing a point at range $r$, a pixel error $\Delta v$ becomes a range error of about $\Delta r \approx \dfrac{h_c^2 + r^2}{h_c}\cdot\dfrac{\Delta v}{f_y}$. At the level search pose, 1° of camera pitch error moved a target 1.7 m away by about 0.2 m, and one run backed right over the plushie. That's why the robot now keeps the camera on the plushie all the way in (below), so the estimate improves as it gets close.</p></div>
@@ -324,7 +324,7 @@ hit = ray_plane_intersection(origin, d_tgt, plane_z)</code></pre>
               <li>Unseen for 6 s (and at least one full sweep): fail, unless already within 10 cm of $d^\ast$. Then grasp anyway.</li>
               <li>Before tracking starts, the planner collision-checks the whole tilt × pan range (<code>~/track_start</code>). At the end it fixes the plushie's position from the last view (<code>~/remember_target</code>).</li>
             </ul>
-            <p class="muted">Tested first against a fake robot and detector: from 1.3 m behind and 25 cm to the side, it stopped 0.37 m away with 0.0° bearing error. Speed: up to 0.12 m/s. The TurtleBot's servo wheels stop almost instantly; the limit is the camera (10 Hz, 0.1–0.3 s latency).</p>
+            <p class="muted">Because the target is re-measured all the way in, it can even move: in a demo we pushed the plushie during the approach, and the robot turned and followed it. Tested first against a fake robot and detector: from 1.3 m behind and 25 cm to the side, it stopped 0.37 m away with 0.0° bearing error. Speed: up to 0.12 m/s. The TurtleBot's servo wheels stop almost instantly; the limit is the camera (10 Hz, 0.1–0.3 s latency).</p>
           </div>
         </div>
 

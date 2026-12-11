@@ -34,7 +34,7 @@
         <div class="section-head reveal">
           <span class="eyebrow">Demo</span>
           <h2>End-to-end run</h2>
-          <p>The full mission with no human input until the hand-off: search, detect, back in, grasp, carry it back to the start, and hold it out to be taken. <span class="todo">One sentence: start pose, where the plushie was, total time</span></p>
+          <p>The full mission with no human input until the hand-off (6 of 6 in our showcase demo trials): search, detect, back in, grasp, carry it back to the start, and hold it out to be taken. <span class="todo">One sentence: start pose, where the plushie was, total time</span></p>
         </div>
         <div class="reveal" data-media="demoMain"></div>
       </div>
@@ -49,6 +49,11 @@
           <p>Each dot is where the object was placed, colored by how far the run got. Squares with arrows are robot start poses. Hover or tab to a dot for details.</p>
           <p class="sample-flag" hidden><span class="todo">These rows are fake sample data. Log real trials in assets/js/trials.js</span></p>
         </div>
+        <div class="grid-2 subsection" style="margin-top:0">
+          <div class="card reveal"><span class="eyebrow">Showcase demo trials</span><h3>6 / 6 successful</h3><p>FetchBot detected the plushie, backed in, picked it up and brought it back for the hand-off in every one of our six demo trials.</p></div>
+          <div class="card reveal"><span class="eyebrow">Reliable starting distance</span><h3>≈ 9 ft (2.7 m)</h3><p>Each trial started with the wrist camera aimed at the plushie, so the search wasn't tested. Detection got less reliable farther away. We saw one detection at about 10 ft, but didn't measure a maximum range.</p></div>
+        </div>
+        <div class="callout reveal" style="margin-bottom:32px"><p><strong>Next test:</strong> vary the starting distance and arm angle, and score initial detection and full retrieval separately. The map and table below show the format we'll log them in.</p></div>
         <div class="split">
           <div class="reveal">
             <div class="map-wrap" id="results-map"></div>
@@ -124,7 +129,7 @@
           <article class="card reveal">
             <div data-media="failGrasp"></div>
             <h4 style="margin-top:18px">Missed grasp</h4>
-            <p><strong>Cause:</strong> several in a row. A plushie 0.36 m from the arm base had no straight-down IK solution. The moving jaw ended up on the far side, where it can't grasp on a tilted approach. Closing to −0.75 rad left the jaws apart (the fingertips touch at −0.917). And the gripper-angle check rejected real grasps, because a squashed plushie closes as far as an empty jaw.</p>
+            <p><strong>Cause:</strong> several in a row. A plushie 0.36 m from the arm base had no straight-down IK solution. The moving jaw ended up on the far side, where it can't grasp on a tilted approach. Closing to −0.75 rad left the jaws apart (the fingertips touch at −0.917). And the gripper-angle check rejected real grasps, because a squashed plushie closes almost as far as an empty jaw: the robot sometimes picked the plushie up, then let go to try again.</p>
             <p><strong>Fix:</strong> tilt the gripper (now 75° down to 30°), trying sideways grips (roll ±90°) first because they held best, then rolls that put the moving jaw on the robot's side; grasp 2.5 cm below the center; close to −0.95 rad. The grasp check was off for a while, then came back with a measured threshold (−0.899 holding vs. −0.919 empty) and up to 6 attempts.</p>
           </article>
           <article class="card reveal">

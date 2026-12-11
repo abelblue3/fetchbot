@@ -36,7 +36,7 @@
         <div>
           <span class="eyebrow">EECS C106A / 206A · Fall 2026 · Team 38</span>
           <h1><span class="hl-line">See it.</span><br><span class="hl-line">Grab it.</span><br><span class="hl-line accent">Bring it back.</span></h1>
-          <p class="lede">A TurtleBot3 with an SO-101 arm on its back. It finds a plushie on the floor with its wrist camera, backs up to it while watching it, picks it up, brings it back to where it started, and holds it out until you take it. Nobody touches it before the hand-off.</p>
+          <p class="lede">We wanted to teach a robot something that comes naturally to a dog: playing fetch. FetchBot is a TurtleBot3 with an SO-101 arm on its back. It finds a plushie on the floor with its wrist camera, backs up to it while watching it, picks it up, brings it back to where it started, and holds it out until you take it. Nobody touches it before the hand-off.</p>
           <div class="btn-row">
             <a class="btn btn-primary" href="#demo">▶ Watch the demo</a>
             <a class="btn btn-ghost" data-site="repo" href="#">Code on GitHub</a>
@@ -60,7 +60,7 @@
           <h2>Fetch an object, with no one in the loop</h2>
         </div>
         <div class="reveal">
-          <p>We built an autonomous <strong>mobile manipulator</strong> from a <strong>TurtleBot3 Burger</strong> and a <strong>LeRobot SO-101</strong> arm. You give it one command. It then searches for a yellow plushie on the floor, works out where it is from a single wrist-camera image, parks next to it, picks it up with the arm, and carries it back to where the run started, where it sets it down. Next, it will find the person to hand it to.</p>
+          <p>We built an autonomous <strong>mobile manipulator</strong> from a <strong>TurtleBot3 Burger</strong> and a <strong>LeRobot SO-101</strong> arm. You give it one command. It then searches for a yellow plushie on the floor, works out where it is from a single wrist-camera image, parks next to it, picks it up with the arm, carries it back to where the run started, and holds it up until a person takes it. In our showcase demo it did this in 6 of 6 trials. Next, it will find the person instead of assuming they're at the start.</p>
           <p>Everything runs on ROS 2. Two Raspberry Pis on the robot run the base (motors, LiDAR) and the arm and camera. A laptop with a GPU runs mapping, Nav2, vision, MoveIt and the mission state machine.</p>
         </div>
       </div>
@@ -72,7 +72,7 @@
         <div class="section-head reveal">
           <span class="eyebrow">Demo</span>
           <h2>Watch a full run</h2>
-          <p><span class="todo">One sentence on what the video shows (start pose, where the plushie is, total time)</span></p>
+          <p>Search, navigate, grasp, deliver. <span class="todo">One sentence on what the video shows (start pose, where the plushie is, total time)</span></p>
         </div>
         <div class="reveal" data-media="demoMain"></div>
       </div>

@@ -21,7 +21,7 @@
         <span class="page-num" aria-hidden="true">05</span>
         <span class="eyebrow">05 · Conclusion</span>
         <h1>Conclusion</h1>
-        <p class="lede">Yes: on the real robot, FetchBot now finds the plushie, backs in while watching it, picks it up (and tries again if it misses), carries it back to where it started and holds it out until someone takes it. Next: finding the person to hand it to, instead of assuming they're at the start. <span class="todo">confirm, and add numbers once trials are logged</span></p>
+        <p class="lede">Yes: on the real robot, FetchBot now finds the plushie, backs in while watching it, picks it up (and tries again if it misses), carries it back to where it started and holds it out until someone takes it. It did this in all 6 of our showcase demo trials. Next: finding the person to hand it to, and testing from more starting conditions.</p>
         <nav class="toc" aria-label="On this page">
           <a href="#criteria">Criteria</a><a href="#challenges">Challenges</a><a href="#timeline">Timeline</a><a href="#flaws">Flaws &amp; hacks</a><a href="#future">Future work</a>
         </nav>
@@ -40,13 +40,13 @@
           <table>
             <thead><tr><th>Criterion</th><th>Target</th><th>Achieved</th><th>Met?</th></tr></thead>
             <tbody>
-              <tr><td>End-to-end task completion</td><td><span class="todo">target</span></td><td><span class="todo">result</span></td><td><span class="todo">✓ / ✗</span></td></tr>
+              <tr><td>End-to-end task completion</td><td><span class="todo">target</span></td><td>6 / 6 showcase demo trials (detection through hand-off), each from about 9 ft with the camera aimed at the plushie</td><td><span class="todo">✓ / ✗</span></td></tr>
               <tr><td>Grasp success after parking</td><td><span class="todo">target</span></td><td><span class="todo">result</span></td><td><span class="todo">✓ / ✗</span></td></tr>
               <tr><td>Object localization error</td><td><span class="todo">target</span></td><td><span class="todo">result</span></td><td><span class="todo">✓ / ✗</span></td></tr>
               <tr><td>Starting-pose variety</td><td><span class="todo">target</span></td><td><span class="todo">result</span></td><td><span class="todo">✓ / ✗</span></td></tr>
               <tr><td>Time per run</td><td><span class="todo">target</span></td><td><span class="todo">result</span></td><td><span class="todo">✓ / ✗</span></td></tr>
-              <tr><td>Reach goal: autonomous search</td><td>Find a target not initially in view</td><td>Search pattern built (arm pan + base turns) <span class="todo">tested on hardware?</span></td><td><span class="todo">✓ / ✗</span></td></tr>
-              <tr><td>Reach goal: everyday objects</td><td>Detect objects by name, not color</td><td>YOLO-World ("yellow plush toy") is what our current runs use (<code>detector:=yolo</code>), out to about 5 m <span class="todo">confirm</span></td><td><span class="todo">✓ / ✗</span></td></tr>
+              <tr><td>Reach goal: autonomous search</td><td>Find a target not initially in view</td><td>Search pattern built (arm pan + base turns), but not tested in the demo trials: each started with the camera aimed at the plushie.</td><td>Not tested</td></tr>
+              <tr><td>Reach goal: everyday objects</td><td>Detect objects by name, not color</td><td>YOLO-World ("yellow plush toy", <code>detector:=yolo</code>) found the plushie in all our demo trials, reliably from about 9 ft (2.7 m).</td><td>✓ (for the plushie)</td></tr>
             </tbody>
           </table>
         </div>
@@ -101,8 +101,8 @@
             <tr><td class="mono">Dec 5</td><td>TurtleBot movement planner and Nav2 template.</td></tr>
             <tr><td class="mono">Dec 6</td><td>Arm moved to the back; LiDAR filter; staging + Spin + BackUp approach; white balance and 640×360 camera; YOLO-World detector; HSV retuned for the plushie.</td></tr>
             <tr><td class="mono">Dec 7</td><td>Mount, wrist-camera and footprint transforms from CAD; ChArUco camera calibration at 640×360; whole system on ROS 2 Humble; YOLO-World selectable at launch; level search pose; closed-loop approach (re-measure, re-aim, check); tilted grasps; gripper closes fully; delivery back to the start pose. First full fetches on the real robot. <span class="todo">confirm date of the first full run</span></td></tr>
-            <tr><td class="mono">Dec 8</td><td>Grasp monitoring and retries (up to 6); camera-guided backup (visual servoing) as the default approach; carry pose and hand-off at the start; collision-checked arm with the trailer and camera in MoveIt; SLAM with slam_toolbox; YOLO-World tuned for the plushie out to 5 m; plushie height measured (6.3 cm); camera pitch calibration tool; arm on its own Pi.</td></tr>
-            <tr><td class="mono"><span class="todo">date</span></td><td><span class="todo">Showcase demo, final trials</span></td></tr>
+            <tr><td class="mono">Dec 8</td><td>Grasp monitoring and retries (up to 6); camera-guided backup (visual servoing) as the default approach; carry pose and hand-off at the start; collision-checked arm with the trailer and camera in MoveIt; SLAM with slam_toolbox; YOLO-World tuned to see the plushie farther away; plushie height measured (6.3 cm); camera pitch calibration tool; arm on its own Pi.</td></tr>
+            <tr><td class="mono"><span class="todo">date</span></td><td>Showcase: 6 of 6 demo trials from detection to hand-off, including one where we moved the plushie during the approach. <span class="todo">confirm the moved-plushie run was one of the six</span></td></tr>
           </tbody>
         </table></div>
       </div>
@@ -124,7 +124,7 @@
           <div class="callout warn reveal"><h4>A 0.01 rad grasp margin</h4><p>"Holding" and "empty" differ by only 0.02 rad of gripper angle (−0.899 vs. −0.919), and the threshold sits in the middle. A different or flatter object, or servo wear, could flip the answer.</p></div>
           <div class="callout warn reveal"><h4>Camera pitch only checked near the center</h4><p>A ruler calibration suggested a 2.75° pitch correction. It fixed the image center but overshot about 1 m at the image edge, so it was reverted. Far, off-center estimates are still the weakest; the camera-guided backup works around it.</p></div>
           <div class="callout warn reveal"><h4>"The person" is the start pose</h4><p>The robot delivers to where the run started and holds the plushie up, assuming the person is there. It doesn't look for them yet.</p></div>
-          <div class="callout warn reveal"><h4>Works, but not measured yet</h4><p>The full fetch works on the real robot, but we haven't logged enough trials to give a success rate. <span class="todo">update after trials</span></p></div>
+          <div class="callout warn reveal"><h4>Six trials, one setup</h4><p>The full fetch went 6 for 6 in our demo trials, but every trial started about 9 ft away with the camera already aimed at the plushie. That isn't a success rate across starting positions, distances or arm angles yet. <span class="todo">update after trials</span></p></div>
           <div class="callout warn reveal"><h4><span class="todo">Anything else</span></h4><p><span class="todo">Hacks from the showcase (zip ties, magic numbers, manual resets…)</span></p></div>
         </div>
       </div>
@@ -139,7 +139,7 @@
         </div>
         <div class="grid-2">
           <div class="card reveal"><div class="card-icon">01</div><h3>Find the person</h3><p>Detect the person with the camera and drive to them for the hand-off, instead of assuming they're at the start pose. In progress on two branches: Abel's person tracking (<code>abel-carry-pose</code>) and Gloria's hand-off to an orange shoe as a stand-in for the person (<code>shoe-handover</code>).</p></div>
-          <div class="card reveal"><div class="card-icon">02</div><h3>Calibrate the camera across the image</h3><p>The pitch correction that fixed the image center broke its edges. A full calibration of the camera's pose on the arm (not just pitch) would make far, off-center estimates trustworthy.</p></div>
+          <div class="card reveal"><div class="card-icon">02</div><h3>Test it properly, see farther</h3><p>Vary the starting distance and arm angle, and score initial detection and full retrieval separately. To push the range, calibrate the camera's pose on the arm across the whole image: the pitch correction that fixed the image center broke its edges.</p></div>
           <div class="card reveal"><div class="card-icon">03</div><h3>Any object, by name</h3><p>Make YOLO-World the launch default, check the grasp with more than the gripper angle, and add grasp-pose prediction, so the robot handles shapes other than a plushie.</p></div>
           <div class="card reveal"><div class="card-icon">04</div><h3>Safer, smarter driving</h3><p>Check our own <code>/cmd_vel</code> moves against Nav2's costmap, and search where the object is likely to be instead of turning in a full circle.</p></div>
         </div>

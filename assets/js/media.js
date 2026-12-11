@@ -20,14 +20,14 @@ window.MEDIA = {
   // Main end-to-end demo (home + results). REQUIRED for the report.
   demoMain: {
     kind: "none",
-    title: "Full run: search → detect → back in → grasp → deliver",
-    todo: "Our demo video: one full run, start command to delivery (YouTube link → kind: \"youtube\")",
+    title: "Full run: search → detect → back in → grasp → hand-off",
+    todo: "Our demo video: one full run, start command to the hand-off (YouTube link → kind: \"youtube\")",
   },
 
   // Results video grid
   demoStartPoses: { kind: "none", todo: "Montage: runs from 3+ different starting poses" },
   demoPerception: { kind: "none", todo: "Screen capture: /block_detector/debug_image while the arm scans and searches" },
-  demoRviz:       { kind: "none", todo: "RViz: map, costmap, staging goal, Spin + BackUp, state markers" },
+  demoRviz:       { kind: "none", todo: "RViz: map, costmap, staging goal, Spin, the camera-guided backup, state markers" },
   demoGrasp:      { kind: "none", todo: "Close-up: wrist camera view of pre-grasp → grasp → lift" },
 
   // Failure reel (results → failure modes)
