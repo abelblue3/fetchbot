@@ -6,10 +6,10 @@ document.documentElement.classList.add("js");
 const SITE = {
   name: "FetchBot", // TODO: final project name
   course: "EECS C106A / 206A · Fall 2026",
-  // The robot's code (ROS 2 workspace). The team works on corey-cad-transforms, and the
-  // vision submodule there is pinned to corey-hsv-improvements. Switch both to main once merged.
-  repo: "https://github.com/pitothepi/eecs-206-final-project-ws/tree/corey-cad-transforms",
-  repoBlob: "https://github.com/pitothepi/eecs-206-final-project-ws/blob/corey-cad-transforms/",
+  // The robot's code (ROS 2 workspace). The team works on servo-backup, and the vision
+  // submodule there is pinned to corey-hsv-improvements. Switch both to main once merged.
+  repo: "https://github.com/pitothepi/eecs-206-final-project-ws/tree/servo-backup",
+  repoBlob: "https://github.com/pitothepi/eecs-206-final-project-ws/blob/servo-backup/",
   visionRepo: "https://github.com/gloli3/autonomous_mobile_manipulation/tree/corey-hsv-improvements",
   visionBlob: "https://github.com/gloli3/autonomous_mobile_manipulation/blob/corey-hsv-improvements/",
   upstreamArm: "https://github.com/legalaspro/so101-ros-physical-ai",

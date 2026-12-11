@@ -120,7 +120,7 @@
       ctx.textAlign = "left";
     };
     arcLabel(rDown, "straight down");
-    arcLabel(rFar, "tilted");
+    arcLabel(rFar, "tilted (≤45°)");
     readout(cov);
   }
 

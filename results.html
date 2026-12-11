@@ -34,7 +34,7 @@
         <div class="section-head reveal">
           <span class="eyebrow">Demo</span>
           <h2>End-to-end run</h2>
-          <p>The full mission with no human input: search, detect, back in, grasp, and bring it back to the start. <span class="todo">One sentence: start pose, where the plushie was, total time</span></p>
+          <p>The full mission with no human input until the hand-off: search, detect, back in, grasp, carry it back to the start, and hold it out to be taken. <span class="todo">One sentence: start pose, where the plushie was, total time</span></p>
         </div>
         <div class="reveal" data-media="demoMain"></div>
       </div>
@@ -103,18 +103,18 @@
             <div data-media="failDetect"></div>
             <h4 style="margin-top:18px">Missed or wrong detection</h4>
             <p><strong>Cause:</strong> auto white balance shifted the plushie's color between scenes, and the first thresholds caught only about half of the pale yellow.</p>
-            <p><strong>Fix:</strong> white balance locked at 2800 K, HSV range retuned on measured S/V values. <span class="todo">add a clip, and anything else we saw</span></p>
+            <p><strong>Fix:</strong> white balance locked at 2800 K, HSV range retuned on measured S/V values. Our runs now use YOLO-World, which finds the plushie by name. <span class="todo">add a clip, and anything else we saw</span></p>
           </article>
           <article class="card reveal">
             <div data-media="failNav"></div>
             <h4 style="margin-top:18px">Circling the goal / parking off</h4>
             <p><strong>Cause:</strong> below about 0.1 m goal tolerance, Nav2's DWB controller circles the goal on the Burger, and a loose tolerance leaves the arm out of reach.</p>
-            <p><strong>Fix:</strong> a loose staging goal, then Nav2 Spin + BackUp to the exact standoff. <span class="todo">add a clip</span></p>
+            <p><strong>Fix:</strong> a loose staging goal and a Nav2 Spin, then our own camera-guided backup to the exact standoff. <span class="todo">add a clip</span></p>
           </article>
           <article class="card reveal">
             <h4>Backed over the target / parked short</h4>
             <p><strong>Cause:</strong> the first position comes from the level search camera, where 1° of pitch error moves a target 1.7 m away by about 0.2 m. One run backed up on that estimate and drove over the plushie. Later runs stopped 0.10–0.22 m short (range error, wheel slip with the platform), and one arrived 14 cm off-center because BackUp drives straight along a slightly wrong heading.</p>
-            <p><strong>Fix:</strong> re-measure from the staging pose and re-aim before backing in; skip the BackUp if the target isn't seen; then look once more from close up, re-aim and back up the rest. <code>d_standoff</code> went from 0.35 to 0.40 m to clear the platform.</p>
+            <p><strong>Fix:</strong> first, re-measuring before and after the BackUp (still there as <code>approach_mode: staged</code>). Then the real fix: back in with the camera on the plushie the whole way, steering by what it sees, so the estimate improves as the robot gets closer (Dec 8). <code>d_standoff</code> went from 0.35 to 0.40 m to clear the platform.</p>
           </article>
           <article class="card reveal">
             <h4>Turn aborted halfway</h4>
@@ -125,12 +125,42 @@
             <div data-media="failGrasp"></div>
             <h4 style="margin-top:18px">Missed grasp</h4>
             <p><strong>Cause:</strong> several in a row. A plushie 0.36 m from the arm base had no straight-down IK solution. The moving jaw ended up on the far side, where it can't grasp on a tilted approach. Closing to −0.75 rad left the jaws apart (the fingertips touch at −0.917). And the gripper-angle check rejected real grasps, because a squashed plushie closes as far as an empty jaw.</p>
-            <p><strong>Fix:</strong> try gripper tilts of 15°–45° before straight down; roll the gripper ±155° so the moving jaw is on the robot's side; grasp 2.5 cm below the center; close to −0.95 rad; turn the grasp check off for the plushie.</p>
+            <p><strong>Fix:</strong> tilt the gripper (now 75° down to 30°), trying sideways grips (roll ±90°) first because they held best, then rolls that put the moving jaw on the robot's side; grasp 2.5 cm below the center; close to −0.95 rad. The grasp check was off for a while, then came back with a measured threshold (−0.899 holding vs. −0.919 empty) and up to 6 attempts.</p>
           </article>
           <article class="card reveal">
             <h4>Delivered to where it picked up</h4>
             <p><strong>Cause:</strong> the drop-off was a placeholder map pose, (1, 0), that happened to be within the 0.35 m delivery tolerance of the pick spot, so the robot "arrived" immediately and set the plushie back down.</p>
-            <p><strong>Fix:</strong> deliver to the pose where the run started (<code>drop_at_start</code>, the new default). Finding the actual person is next.</p>
+            <p><strong>Fix:</strong> deliver to the pose where the run started (<code>drop_at_start</code>, the default), and hold the plushie up there until someone takes it. Finding the actual person is in progress on separate branches.</p>
+          </article>
+          <article class="card reveal">
+            <h4>Dragged the plushie home</h4>
+            <p><strong>Cause:</strong> the robot drove back with the arm in its tuck pose, which is low enough that the plushie in the gripper dragged on the floor.</p>
+            <p><strong>Fix:</strong> a separate carry pose that holds the plushie level, about 0.20 m up, behind the robot.</p>
+          </article>
+          <article class="card reveal">
+            <h4>Camera hit the floor or the robot</h4>
+            <p><strong>Cause:</strong> the arm moved straight between joint goals, and MoveIt only knew about the arm itself. Some grasp orientations swung the wrist camera into the floor or the trailer plate.</p>
+            <p><strong>Fix:</strong> added the floor, the trailer (from our CAD) and the camera to MoveIt's world; every move is now checked and planned around obstacles if needed. The rolls −135° and −125° were added because they keep the camera off the floor at 0.40 m.</p>
+          </article>
+          <article class="card reveal">
+            <h4>Retry found nothing</h4>
+            <p><strong>Cause:</strong> after a missed grasp, the re-look demanded all 5 sightings within 5 cm, and the gripper often hid part of the plushie, so retries failed before they started.</p>
+            <p><strong>Fix:</strong> 3 of 5 sightings must agree, with more slack far away, and the planner re-grasps at the last position it found (up to 2 min old) if it can't see the plushie.</p>
+          </article>
+          <article class="card reveal">
+            <h4>SLAM built no map</h4>
+            <p><strong>Cause:</strong> slam_toolbox needs the same number of beams in every scan, but the LDS-02 gives 290–294, so it dropped the scans.</p>
+            <p><strong>Fix:</strong> a small node (<code>scan_resampler</code>) bins every scan into a fixed 360 beams.</p>
+          </article>
+          <article class="card reveal">
+            <h4>YOLO saw a plushie in the gripper</h4>
+            <p><strong>Cause:</strong> the gripper jaws sit in the same spot of every image, and YOLO-World scored the fixed jaw's screw heads as a "plush toy".</p>
+            <p><strong>Fix:</strong> mask out boxes centered on the jaws (with the gripper open, which is why it opens before tracking).</p>
+          </article>
+          <article class="card reveal">
+            <h4>The jaw covered the target</h4>
+            <p><strong>Cause:</strong> while backing in, the moving jaw's tip hid the bottom of the plushie, so its box was too short and the range read short.</p>
+            <p><strong>Fix:</strong> the tracking holds the plushie 9° above the image center and 14° left of it, clear of the jaw, by tilting and panning the arm.</p>
           </article>
         </div>
       </div>

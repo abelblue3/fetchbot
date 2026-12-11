@@ -37,6 +37,7 @@
             <ul>
               <li>Built the <code>mobile_manipulation</code> package: the mission state machine, Nav2 parking (standoff) math and client, the SO-101 arm planner, and the unit tests</li>
               <li>Reworked the TurtleBot behavior to follow the course labs' Nav2/MoveIt patterns</li>
+              <li>Person tracking for the hand-off: Nav2 + computer vision to find the person, give them the object and return (in progress on the <code>abel-carry-pose</code> branch)</li>
               <li>Built this website</li>
               <li><span class="todo">confirm / add</span></li>
             </ul>
@@ -52,6 +53,7 @@
               <li>Turned vision into a ROS node publishing a TF, fixed the camera pose and TF tree, tuned HSV for the plushie</li>
               <li>Moved the arm to the back: LiDAR filter, staging + Spin + BackUp approach, loose drop-off tolerance</li>
               <li>Debugged the full robot on real runs: whole system on ROS 2 Humble, ChArUco camera calibration, level search pose, closed-loop approach (re-measure, re-aim, check), tilted grasps, gripper closing, and delivery back to the start</li>
+              <li>Dec 8: camera-guided backup (visual servoing) as the default approach; carry pose and hand-off; collision-checked arm moves with the trailer and camera in MoveIt; SLAM with a scan resampler; YOLO-World tuned out to 5 m; camera pitch calibration tool; the three-computer setup</li>
               <li><span class="todo">confirm / add</span></li>
             </ul>
             <a class="contact" href="mailto:charles_ballentine@berkeley.edu">charles_ballentine@berkeley.edu</a>
@@ -64,6 +66,8 @@
               <li>Wrote the block-pose estimation node: HSV detection, pixel ray, floor-plane intersection</li>
               <li>Built the webcam color-threshold tuning tool and the arm-camera test procedure</li>
               <li>Added the YOLO-World open-vocabulary detector and its lab distractor classes</li>
+              <li>Raised the grasp retry count to 6</li>
+              <li>Hand-off to an orange shoe as a stand-in for the person (in progress on the <code>shoe-handover</code> branch)</li>
               <li><span class="todo">confirm / add</span></li>
             </ul>
             <a class="contact" href="mailto:gloria.li@berkeley.edu">gloria.li@berkeley.edu</a>
@@ -75,7 +79,8 @@
             <ul>
               <li>Measured the arm-mount, wrist-camera and Nav2 footprint transforms from the CAD model</li>
               <li>Wrote the multi-candidate HSV detector (size, range and apparent-size filters, debug view) with offline tests</li>
-              <li>Started grasp-reliability work: straight-line descents, retries and a multi-sample grasp check (in progress on a branch)</li>
+              <li>Grasp monitoring and automatic retries: watches the gripper angle from the grasp to the drive home and re-grasps after a confirmed miss (merged)</li>
+              <li>More grasp-reliability work: straight-line descents and reliability tests (on the <code>corey-grasping-improvements</code> branch)</li>
               <li><span class="todo">Hardware work isn't in git: the arm mount / caster platform design and build, CAD, printing?</span></li>
               <li><span class="todo">confirm / add</span></li>
             </ul>
@@ -91,7 +96,7 @@
         <div class="section-head reveal">
           <span class="eyebrow">Who did what</span>
           <h2>Contributions</h2>
-          <p><span style="color:var(--accent)">●</span> lead &nbsp; <span style="color:var(--text-2)">○</span> contributed &nbsp; ? unknown. Pre-filled from the git history (commits through Dec 7) and the proposal. <span class="todo">Each person: confirm your row</span></p>
+          <p><span style="color:var(--accent)">●</span> lead &nbsp; <span style="color:var(--text-2)">○</span> contributed &nbsp; ? unknown. Pre-filled from the git history (commits through Dec 8) and the proposal. <span class="todo">Each person: confirm your row</span></p>
         </div>
         <div class="table-wrap reveal">
           <table class="matrix">
@@ -103,6 +108,9 @@
               <tr><td>Vision (HSV node, tuning, YOLO-World)</td><td>–</td><td class="help">○</td><td class="lead">●</td><td class="help">○</td></tr>
               <tr><td>Mission state machine, parking, arm planner</td><td class="lead">●</td><td class="help">○</td><td>–</td><td>–</td></tr>
               <tr><td>Back-mount integration (Spin/BackUp, LiDAR filter)</td><td class="help">○</td><td class="lead">●</td><td>–</td><td>–</td></tr>
+              <tr><td>Camera-guided approach, carry &amp; hand-off</td><td>–</td><td class="lead">●</td><td>–</td><td>–</td></tr>
+              <tr><td>Grasp monitoring &amp; retries</td><td>–</td><td class="help">○</td><td class="help">○</td><td class="lead">●</td></tr>
+              <tr><td>Finding the person (branches)</td><td class="lead">●</td><td>–</td><td class="lead">●</td><td>–</td></tr>
               <tr><td>Real-robot tuning (approach, grasp, calibration)</td><td>?</td><td class="lead">●</td><td>?</td><td class="help">○</td></tr>
               <tr><td>Testing &amp; data collection</td><td>?</td><td>?</td><td>?</td><td>?</td></tr>
               <tr><td>Website, video &amp; slides</td><td class="lead">●</td><td>?</td><td>?</td><td>?</td></tr>

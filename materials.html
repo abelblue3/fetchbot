@@ -34,10 +34,10 @@
         <div class="section-head reveal">
           <span class="eyebrow">Code</span>
           <h2>Repositories</h2>
-          <p>Our code, launch files and URDF configuration. The working branch is <code>corey-cad-transforms</code>: the full <code>mobile_manipulation</code> pipeline with the CAD-measured transforms and the fixes from our real runs. <code>main</code> has only the arm bringup and camera work so far. <span class="todo">switch the links to main once it's merged</span></p>
+          <p>Our code, launch files and URDF configuration. The working branch is <code>servo-backup</code>: the full <code>mobile_manipulation</code> pipeline with the camera-guided approach, grasp monitoring and retries, carry and hand-off, and the fixes from our real runs (it builds on <code>corey-cad-transforms</code>). <code>main</code> has only the arm bringup and camera work so far. <span class="todo">switch the links to main once it's merged</span></p>
         </div>
         <div class="grid-2">
-          <a class="card card-link reveal" data-site="repo" href="#"><span class="eyebrow">ROS 2 workspace</span><h3>eecs-206-final-project-ws</h3><p>Mission pipeline (<code>mobile_manipulation</code>): state machine, Nav2 parking, arm planner, launch files, tests. Also the vendored SO-101 stack with our calibration and camera pipeline.</p><span class="arrow">Open ↗</span></a>
+          <a class="card card-link reveal" data-site="repo" href="#"><span class="eyebrow">ROS 2 workspace</span><h3>eecs-206-final-project-ws</h3><p>Mission pipeline (<code>mobile_manipulation</code>): state machine, Nav2 parking, visual servoing, arm planner, grip and hand-off monitors, launch files, tests. Also the vendored SO-101 stack with our calibration and camera pipeline.</p><span class="arrow">Open ↗</span></a>
           <a class="card card-link reveal" data-site="visionRepo" href="#"><span class="eyebrow">Perception</span><h3>autonomous_mobile_manipulation</h3><p><code>block_perception</code>: the HSV block-pose node, the YOLO-World node, the multi-candidate HSV backup, configs, the HSV tuning tool and the camera test procedure.</p><span class="arrow">Open ↗</span></a>
           <a class="card card-link reveal" data-site="upstreamArm" href="#"><span class="eyebrow">Upstream</span><h3>so101-ros-physical-ai</h3><p>The SO-101 ROS 2 stack we built on: bringup, ros2_control, MoveIt config, description.</p><span class="arrow">Open ↗</span></a>
           <a class="card card-link reveal" data-site="websiteRepo" href="#"><span class="eyebrow">This site</span><h3>fetchbot (website)</h3><p>Source for this website: plain HTML/CSS/JS, the interactive widgets, and the 3D arm model.</p><span class="arrow">Open ↗</span></a>
@@ -45,12 +45,17 @@
         <div class="subsection table-wrap reveal"><table>
           <thead><tr><th>Key file</th><th>What it is</th></tr></thead>
           <tbody>
-            <tr><td><a data-code="mobile_manipulation/launch/mission.launch.py" href="#"><code>mission.launch.py</code></a> · <a data-code="mobile_manipulation/launch/robot_bringup.launch.py" href="#"><code>robot_bringup.launch.py</code></a></td><td>Laptop and Pi launch files</td></tr>
+            <tr><td><a data-code="mobile_manipulation/launch/mission.launch.py" href="#"><code>mission.launch.py</code></a> · <a data-code="mobile_manipulation/launch/robot_bringup.launch.py" href="#"><code>robot_bringup.launch.py</code></a></td><td>Laptop and arm Pi launch files</td></tr>
+            <tr><td><a data-code="mobile_manipulation/mobile_manipulation/servo_backup.py" href="#"><code>servo_backup.py</code></a></td><td>The camera-guided backup: control law and tilt path</td></tr>
+            <tr><td><a data-code="mobile_manipulation/mobile_manipulation/grip_monitor.py" href="#"><code>grip_monitor.py</code></a> · <a data-code="mobile_manipulation/mobile_manipulation/handoff.py" href="#"><code>handoff.py</code></a></td><td>Did we grab it? Did someone take it?</td></tr>
+            <tr><td><a data-code="mobile_manipulation/mobile_manipulation/so101_arm_planner.py" href="#"><code>so101_arm_planner.py</code></a> · <a data-code="mobile_manipulation/meshes/trailer.stl" href="#"><code>trailer.stl</code></a></td><td>IK, collision-checked moves, and the trailer plate in MoveIt's world</td></tr>
+            <tr><td><a data-code="mobile_manipulation/mobile_manipulation/scan_resampler.py" href="#"><code>scan_resampler.py</code></a> · <a data-code="mobile_manipulation/launch/arm_scene.launch.py" href="#"><code>arm_scene.launch.py</code></a> · <a data-code="mobile_manipulation/tools/camera_pitch_cal.py" href="#"><code>camera_pitch_cal.py</code></a></td><td>SLAM scan fix, collision-world preview, camera pitch calibration</td></tr>
             <tr><td><a data-code="mobile_manipulation/config/pipeline.yaml" href="#"><code>pipeline.yaml</code></a></td><td>Every tunable value of the mission and the arm planner</td></tr>
             <tr><td><a data-code="mobile_manipulation/mobile_manipulation/state_machine.py" href="#"><code>state_machine.py</code></a> · <a data-code="mobile_manipulation/mobile_manipulation/geometry.py" href="#"><code>geometry.py</code></a></td><td>Mission logic and the parking/grasp math</td></tr>
             <tr><td><a data-code="so101-ros-physical-ai/so101_bringup/launch/follower_split.launch.py" href="#"><code>follower_split.launch.py</code></a></td><td>Arm bringup with the wrist-camera frame in the URDF (CAD-measured pose)</td></tr>
             <tr><td><a data-code="so101-ros-physical-ai/so101_bringup/config/cameras/calibrations/cam_wrist.yaml" href="#"><code>cam_wrist.yaml</code></a></td><td>Wrist-camera calibration (ChArUco, 640×360)</td></tr>
             <tr><td><a data-code="vision:block_perception/block_pose_node.py" href="#"><code>block_pose_node.py</code></a> · <a data-code="vision:hsv_candidate_node.py" href="#"><code>hsv_candidate_node.py</code></a></td><td>The default color detector and the multi-candidate backup</td></tr>
+            <tr><td><a data-code="vision:block_perception/yolo_world_node.py" href="#"><code>yolo_world_node.py</code></a> · <a data-code="vision:config/yolo_world.yaml" href="#"><code>yolo_world.yaml</code></a></td><td>The YOLO-World detector our runs use, and its settings</td></tr>
             <tr><td><a data-code="so101-ros-physical-ai/so101_description" href="#"><code>so101_description/</code></a></td><td>SO-101 URDF + meshes (also <a href="simulation.html">in 3D here</a>)</td></tr>
             <tr><td><a data-code="mobile_manipulation/README.md" href="#"><code>mobile_manipulation/README.md</code></a></td><td>Pipeline docs and the tuning table</td></tr>
           </tbody>
@@ -64,29 +69,33 @@
         <div class="section-head reveal">
           <span class="eyebrow">Reproduce it</span>
           <h2>Run it</h2>
-          <p>The team's run sheet (<a data-code="magic_words.txt" href="#"><code>magic_words.txt</code></a>), on ROS 2 Humble. Both machines: same <code>ROS_DOMAIN_ID</code>, <code>export TURTLEBOT3_MODEL=burger</code>, clocks synced.</p>
+          <p>The team's run sheet (<a data-code="magic_words.txt" href="#"><code>magic_words.txt</code></a>), on ROS 2 Humble, for our current three-computer setup. Every terminal on every machine: <code>export ROS_DOMAIN_ID=21</code> and <code>export TURTLEBOT3_MODEL=burger</code>, with the arm Pi's clock synced to the laptop (NTP).</p>
         </div>
         <div class="code-block reveal">
           <div class="code-head"><span>bash</span></div>
 <pre><code class="language-bash"># Build (colcon workspace; the repo is src/)
 source /opt/ros/humble/setup.bash
-colcon build && source install/setup.bash
+colcon build &amp;&amp; source install/setup.bash
 
-# One-time map (laptop, while driving with teleop)
-ros2 launch turtlebot3_cartographer cartographer.launch.py
-ros2 run turtlebot3_teleop teleop_keyboard
-ros2 run nav2_map_server map_saver_cli -f ~/maps/lab_map
-
-# 1. Raspberry Pi: TurtleBot3 base (motors, LiDAR, odom)
+# 1. TurtleBot Pi: base (motors, LDS-02 LiDAR, odom)
+export LDS_MODEL=LDS-02
 ros2 launch turtlebot3_bringup robot.launch.py
-# 2. Raspberry Pi: SO-101 arm + wrist camera + arm mount TF (arm on the back by default)
+
+# 2. Arm Pi: arm + wrist camera + arm mount TF, inside the ros-humble distrobox
+#    (the host's ROS 2 Jazzy nodes break the Humble ones)
+distrobox enter ros-humble
+source /opt/ros/humble/setup.bash
+source &lt;workspace&gt;/install_humble/setup.bash
 ros2 launch mobile_manipulation robot_bringup.launch.py
-# 3. Laptop: Nav2 + vision + move_group + arm planner + state machine + RViz
-ros2 launch mobile_manipulation mission.launch.py map:=$HOME/maps/lab_map.yaml
-#    (options: detector:=yolo  object_diameter:=0.10  drop_pose:="[x, y, yaw]")
-# 4. Laptop: click "2D Pose Estimate" in RViz, then
+
+# 3. Laptop: SLAM + Nav2 + YOLO-World + MoveIt + arm planner + state machine + RViz
+ros2 launch mobile_manipulation mission.launch.py slam:=true     detector:=yolo yolo_target:="yellow plush toy"
+#    (no SLAM: map:=$HOME/maps/lab_map.yaml, then "2D Pose Estimate" in RViz)
+
+# 4. Laptop, second terminal: run / stop / watch
 ros2 service call /state_machine/start std_srvs/srv/Trigger
-ros2 topic echo /state_machine/state           # watch
+ros2 topic echo /state_machine/state
+ros2 service call /state_machine/release std_srvs/srv/Trigger  # let go during the hand-off
 ros2 service call /state_machine/cancel std_srvs/srv/Trigger   # stop
 
 # No hardware at all: Gazebo + mock arm + fake target
@@ -126,9 +135,9 @@ ros2 launch mobile_manipulation dry_run.launch.py</code></pre>
           <thead><tr><th>Component</th><th>Used for</th><th>Reference</th></tr></thead>
           <tbody>
             <tr><td>TurtleBot3 Burger</td><td>Mobile base</td><td><a href="https://emanual.robotis.com/docs/en/platform/turtlebot3/features/">ROBOTIS e-Manual: specifications ↗</a></td></tr>
-            <tr><td>LDS-01 / LDS-02 LiDAR</td><td>Mapping, AMCL, obstacles</td><td><a href="https://emanual.robotis.com/docs/en/platform/turtlebot3/appendix_lds_01/">LDS-01 ↗</a> · <a href="https://emanual.robotis.com/docs/en/platform/turtlebot3/appendix_lds_02/">LDS-02 ↗</a> <span class="todo">which one</span></td></tr>
+            <tr><td>LDS-02 LiDAR</td><td>Mapping (SLAM), obstacles</td><td><a href="https://emanual.robotis.com/docs/en/platform/turtlebot3/appendix_lds_02/">ROBOTIS e-Manual: LDS-02 ↗</a></td></tr>
             <tr><td>OpenCR 1.0</td><td>Motor control, IMU</td><td><a href="https://emanual.robotis.com/docs/en/parts/controller/opencr10/">ROBOTIS e-Manual ↗</a></td></tr>
-            <tr><td>Raspberry Pi <span class="todo">model</span></td><td>Onboard computer</td><td><a href="https://www.raspberrypi.com/documentation/computers/raspberry-pi.html">Raspberry Pi docs ↗</a></td></tr>
+            <tr><td>Raspberry Pi ×2 <span class="todo">models</span></td><td>Onboard computers (base; arm and camera)</td><td><a href="https://www.raspberrypi.com/documentation/computers/raspberry-pi.html">Raspberry Pi docs ↗</a></td></tr>
             <tr><td>SO-101 arm</td><td>Manipulator</td><td><a href="https://huggingface.co/docs/lerobot/so101">LeRobot SO-101 guide ↗</a> · <a href="https://github.com/TheRobotStudio/SO-ARM100">SO-ARM100 ↗</a></td></tr>
             <tr><td>Feetech STS3215 servo</td><td>Arm joints (6×)</td><td><span class="todo">link to the STS3215 data sheet from the vendor</span></td></tr>
             <tr><td>130° UVC wrist camera</td><td>Perception</td><td><span class="todo">model + data sheet</span></td></tr>
@@ -167,6 +176,7 @@ ros2 launch mobile_manipulation dry_run.launch.py</code></pre>
           <li>S. Macenski, F. Martín, R. White, J. Clavero. "The Marathon 2: A Navigation System." IROS 2020. · <a href="https://docs.nav2.org/">Nav2 documentation</a></li>
           <li>S. Macenski, T. Foote, B. Gerkey, C. Lalancette, W. Woodall. "Robot Operating System 2: Design, architecture, and uses in the wild." <em>Science Robotics</em>, 2022.</li>
           <li>W. Hess, D. Kohler, H. Rapp, D. Andor. "Real-Time Loop Closure in 2D LIDAR SLAM." ICRA 2016. (Cartographer)</li>
+          <li>S. Macenski, I. Jambrecic. "SLAM Toolbox: SLAM for the dynamic world." <em>Journal of Open Source Software</em>, 6(61), 2783, 2021.</li>
           <li>T. Cheng, L. Song, Y. Ge, W. Liu, X. Wang, Y. Shan. "YOLO-World: Real-Time Open-Vocabulary Object Detection." CVPR 2024.</li>
           <li>D. Fox, W. Burgard, F. Dellaert, S. Thrun. "Monte Carlo Localization: Efficient Position Estimation for Mobile Robots." AAAI 1999. (AMCL)</li>
           <li><a href="https://moveit.picknik.ai/">MoveIt 2 documentation</a> · <a href="https://github.com/ros-perception/laser_filters">laser_filters</a> · <a href="https://emanual.robotis.com/docs/en/platform/turtlebot3/overview/">TurtleBot3 e-Manual</a></li>

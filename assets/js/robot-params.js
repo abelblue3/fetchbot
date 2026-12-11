@@ -1,7 +1,7 @@
 /* =========================================================================
    ROBOT PARAMETERS — shared by every interactive widget, the home-page robot
    and the 3D arm model. Where a value comes from the team workspace
-   (github.com/pitothepi/eecs-206-final-project-ws, branch corey-cad-transforms) the file is named.
+   (github.com/pitothepi/eecs-206-final-project-ws, branch servo-backup) the file is named.
    ⚠ Values marked "estimate" are not measured yet.
 
    Robot frame (top-down): origin at the center of the wheel axle (base_footprint),
@@ -33,6 +33,9 @@ window.ROBOT = {
     minReach: 0.08, // closest the gripper can get to its own base (self-collision)
     // Farthest floor grasp from the arm base (pick_ik on the real config, commit 07491a1/da2efb4):
     // straight down ~0.30 m; tilted outward 30° → 0.38 m, 45° → 0.40 m; 0.45 m fails.
+    // Measured for tilts ≤ 45°; the planner now tries 75°, 60°, 45°, 30° (pipeline.yaml).
+    carryJoints: [0.0, -1.57, 1.3, 0.27, 0.0], // ~/carry: gripper level, ~0.20 m up
+    presentJoints: [0.0, -0.25, -1.3, -0.05, 0.0], // ~/present: arm straight up for the hand-off
     reach: { down: 0.30, tilt30: 0.38, tilt45: 0.40 },
     holdHeight: 0.02, // fingertip height above the floor while carrying (tip-over widget)
     // masses for the stability widget (estimates)
@@ -55,7 +58,7 @@ window.ROBOT = {
     cx: 328.91,
     cy: 185.9,
     k1: -0.444, // radial distortion (plumb_bob); the real node undistorts, the widget doesn't
-    mountXyz: [0.002669, 0.068404, -0.004105], // cam_wrist_xyz on gripper_link (m)
+    mountXyz: [0.002669, 0.068404, 0.002895], // cam_wrist_xyz on gripper_link (m)
     mountRpy: [-90, 65, -90], // cam_wrist_rpy (deg): -π/2, 1.134464 rad, -π/2
     // The three arm poses the camera looks from (pipeline.yaml; heights and tilts from the
     // team's forward kinematics, approximate)
@@ -66,9 +69,9 @@ window.ROBOT = {
     },
   },
 
-  // Target: yellow plushie. mission.launch.py object_diameter (0.10 default: an estimate,
-  // not measured yet); vision intersects the floor-parallel plane at half this height.
-  objectHeight: 0.10,
+  // Target: yellow plushie, 10 × 6.3 cm. mission.launch.py object_height (0.063): vision
+  // intersects the floor-parallel plane at half this height, and it sets the grasp height.
+  objectHeight: 0.063,
 
   // Mission / Nav2 numbers (config/pipeline.yaml, mission.launch.py)
   mission: {
@@ -76,5 +79,7 @@ window.ROBOT = {
     staging: 0.7, // staging pose distance before the Spin + BackUp
     xyTol: 0.15, // Nav2 xy_goal_tolerance
     deliverTol: 0.35, // drop-off counts as reached within this distance
+    approachMode: "servo", // pipeline.yaml approach_mode: camera-guided backup (or "staged")
+    servoVmax: 0.12, // m/s, servo backing speed
   },
 };
