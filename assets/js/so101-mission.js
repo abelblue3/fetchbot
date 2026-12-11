@@ -15,7 +15,7 @@
    Numbers come from window.ROBOT (robot-params.js), each tagged with its pipeline.yaml key.
    window.SO101Mission exposes hooks for tests. */
 import * as THREE from "three";
-import { sim } from "./so101-sim.js";
+import { sim } from "./so101-sim.js?v=20261210"; // same URL as simulation.html's script tag: one shared instance
 
 const R = window.ROBOT;
 const M = R.mission, SV = R.servo, PO = R.poses, VI = R.vision, CAM = R.camera, G = R.gripper;
