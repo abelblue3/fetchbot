@@ -41,7 +41,7 @@
         <div class="grid-4">
           <div class="card reveal"><span class="eyebrow">Base</span><h4>TurtleBot3 Burger</h4><p>A small two-wheeled robot with a 360° LiDAR, a motor board (OpenCR) and its own Raspberry Pi.</p></div>
           <div class="card reveal"><span class="eyebrow">Arm</span><h4>LeRobot SO-101 (follower)</h4><p>Five joints plus a gripper, each a Feetech STS3215 servo motor, controlled through ROS 2 (ros2_control and <code>feetech_ros2_driver</code>). Provided by Chase.</p></div>
-          <div class="card reveal"><span class="eyebrow">Camera</span><h4>130° UVC wrist camera</h4><p>Mounted on the gripper with TheRobotStudio's wrist bracket. Sends 640×360 images, 10 per second, with its color correction locked so colors stay steady. <span class="todo">camera model</span></p></div>
+          <div class="card reveal"><span class="eyebrow">Camera</span><h4>130° UVC wrist camera</h4><p>Mounted on the gripper with TheRobotStudio's wrist bracket. Sends 640×360 images, 10 per second, with its color correction locked so colors stay steady.</p></div>
           <div class="card reveal"><span class="eyebrow">Compute</span><h4>Two Pis + a laptop</h4><p>The TurtleBot's Pi runs the base and LiDAR. A second Pi runs the arm and camera, in a container with the same ROS version (Humble) as the TurtleBot, because the two versions can't talk to each other. The laptop's GPU runs mapping, navigation, YOLO-World, arm planning and the mission. All clocks sync to the laptop.</p></div>
         </div>
         <div class="subsection grid-2">
@@ -57,7 +57,7 @@
         <div class="section-head reveal">
           <span class="eyebrow">Mechanical</span>
           <h2>Back mount &amp; caster platform</h2>
-          <p>The arm sits behind the TurtleBot on a custom 3D-printed <strong>trailer</strong> (see <a href="design.html#stability">why</a>). It keeps the arm low, its widely spaced casters keep it from tipping sideways, and curved cutouts save weight and filament. To the software, the mount is just one fixed offset from the TurtleBot's frame (<code>base_link</code>) to the arm's (<code>follower/base_link</code>): 0.167 m behind, 0.012 m up, turned 180° so the arm faces backward. The height and angle come from our CAD model. The distance behind was measured on the robot, because the CAD value (0.102 m) made the camera's estimates land about 6.5 cm short. <span class="todo">How the trailer attaches to the TurtleBot; filament and print settings</span></p>
+          <p>The arm sits behind the TurtleBot on a custom 3D-printed <strong>trailer</strong> (see <a href="design.html#stability">why</a>). It keeps the arm low, its widely spaced casters keep it from tipping sideways, and curved cutouts save weight and filament. To the software, the mount is just one fixed offset from the TurtleBot's frame (<code>base_link</code>) to the arm's (<code>follower/base_link</code>): 0.167 m behind, 0.012 m up, turned 180° so the arm faces backward. The height and angle come from our CAD model. The distance behind was measured on the robot, because the CAD value (0.102 m) made the camera's estimates land about 6.5 cm short.</p>
         </div>
         <div class="split">
           <div class="reveal">
@@ -99,7 +99,7 @@
               <thead><tr><th>Item</th><th class="num">Qty</th><th>Owner</th></tr></thead>
               <tbody>
                 <tr><td>LeRobot SO-101 follower arm (6 × STS3215)</td><td class="num">1</td><td>Charles Ballentine</td></tr>
-                <tr><td>130° UVC wrist camera</td><td class="num">1</td><td><span class="todo">owner</span></td></tr>
+                <tr><td>130° UVC wrist camera</td><td class="num">1</td><td>Team</td></tr>
               </tbody>
             </table></div>
           </div>
@@ -108,9 +108,9 @@
             <div class="table-wrap"><table>
               <thead><tr><th>Item</th><th class="num">Qty</th><th>Purpose</th></tr></thead>
               <tbody>
-                <tr><td>Caster platform + arm mount</td><td class="num">1</td><td>3D-printed trailer that carries the back-mounted arm (<span class="todo">filament</span>)</td></tr>
-                <tr><td>Caster</td><td class="num"><span class="todo">qty</span></td><td>Keeps the robot from tipping backward</td></tr>
-                <tr><td>Mounting hardware</td><td class="num"><span class="todo">qty</span></td><td>Screws, nuts, standoffs</td></tr>
+                <tr><td>Caster platform + arm mount</td><td class="num">1</td><td>3D-printed trailer that carries the back-mounted arm</td></tr>
+                <tr><td>Casters</td><td class="num">–</td><td>Keeps the robot from tipping backward</td></tr>
+                <tr><td>Mounting hardware</td><td class="num">–</td><td>Screws, nuts, standoffs</td></tr>
                 <tr><td>Phone battery bank</td><td class="num">1</td><td>Powers the arm (12 V through a USB-C Power Delivery trigger cable) and the arm's Raspberry Pi (standard USB cable)</td></tr>
                 <tr><td>USB-C PD trigger cable</td><td class="num">1</td><td>Asks the battery bank for 12 V DC for the arm's servos</td></tr>
                 <tr><td>Target: yellow plushie</td><td class="num">1</td><td>The object to fetch. We chose it because it acts like a small sandbag: it stays put when the gripper presses down, which made it easier to grasp.</td></tr>

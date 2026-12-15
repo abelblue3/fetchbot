@@ -27,7 +27,6 @@
 
     <section>
       <div class="container">
-        <div class="placeholder ratio-16x9 reveal" data-todo="Group photo with the robot" style="margin-bottom:48px"></div>
         <!-- To use a photo: replace the initials inside .avatar with <img src="assets/img/team/abel.jpg" alt="Abel Cisneros"> -->
         <div class="grid-2">
           <article class="card team-card reveal" id="abel">
@@ -39,7 +38,6 @@
               <li>Reworked the TurtleBot behavior to follow the course labs' Nav2/MoveIt patterns</li>
               <li>Person-finding extension: a YOLO-World person detector, states to search for the person, drive to them, hand over the object and return, and its own carry pose, with tests (not yet combined with the main pipeline)</li>
               <li>Built this website</li>
-              <li><span class="todo">confirm / add</span></li>
             </ul>
             <a class="contact" href="mailto:acisneros0030@berkeley.edu">acisneros0030@berkeley.edu</a>
           </article>
@@ -55,7 +53,6 @@
               <li>Debugged the full robot on real runs: whole system on ROS 2 Humble, ChArUco camera calibration, level search pose, closed-loop approach (re-measure, re-aim, check), tilted grasps, gripper closing, and delivery back to the start</li>
               <li>Camera-guided backup (visual servoing) as the default approach; carry pose and hand-off; collision-checked arm moves with the trailer and camera in MoveIt; SLAM with a scan resampler; YOLO-World tuned out to 5 m; camera pitch calibration tool; the three-computer setup</li>
               <li>Measured the arm mount on the robot; direct approach mode (no staging drive); Nav2 start check; RViz right-click menu for the state machine</li>
-              <li><span class="todo">confirm / add</span></li>
             </ul>
             <a class="contact" href="mailto:charles_ballentine@berkeley.edu">charles_ballentine@berkeley.edu</a>
           </article>
@@ -68,21 +65,18 @@
               <li>Built the webcam color-threshold tuning tool and the arm-camera test procedure</li>
               <li>Added the YOLO-World open-vocabulary detector, and tried lab distractor classes (dropped after testing: none worked best)</li>
               <li>Raised the grasp retry count to 6</li>
-              <li><span class="todo">confirm / add</span></li>
             </ul>
             <a class="contact" href="mailto:gloria.li@berkeley.edu">gloria.li@berkeley.edu</a>
           </article>
           <article class="card team-card reveal" id="corey">
             <div class="avatar">CW</div>
-            <div><h3>Corey Won</h3><span class="role">Hardware &amp; CAD <span class="todo">confirm</span> · ME graduate student</span></div>
+            <div><h3>Corey Won</h3><span class="role">Hardware &amp; CAD · ME graduate student</span></div>
             <p>Corey is an ME graduate student who runs a small business selling electromechanical products, with experience in CAD, PCB design and 3D printing, and a particular interest in robotics and autonomous systems.</p>
             <ul>
               <li>Measured the arm-mount, wrist-camera and Nav2 footprint transforms from the CAD model</li>
               <li>Wrote the multi-candidate HSV detector (size, range and apparent-size filters, debug view) with offline tests: a backup run by hand, not part of the launched pipeline</li>
               <li>Grasp monitoring and automatic retries: watches the gripper angle from the grasp to the drive home and re-grasps after a confirmed miss</li>
               <li>More grasp-reliability work: straight-line descents and reliability tests</li>
-              <li><span class="todo">Hardware work isn't in git: the arm mount / caster platform design and build, CAD, printing?</span></li>
-              <li><span class="todo">confirm / add</span></li>
             </ul>
             <a class="contact" href="mailto:corey_won@berkeley.edu">corey_won@berkeley.edu</a>
           </article>
@@ -90,36 +84,12 @@
       </div>
     </section>
 
-    <!-- ================= CONTRIBUTION MATRIX ================= -->
-    <section id="contributions">
+    <!-- ================= ACKNOWLEDGMENTS ================= -->
+    <section id="acknowledgments">
       <div class="container">
-        <div class="section-head reveal">
-          <span class="eyebrow">Who did what</span>
-          <h2>Contributions</h2>
-          <p><span style="color:var(--accent)">●</span> lead &nbsp; <span style="color:var(--text-2)">○</span> contributed &nbsp; ? unknown. <span class="todo">Each person: confirm your row</span></p>
-        </div>
-        <div class="table-wrap reveal">
-          <table class="matrix">
-            <thead><tr><th>Area</th><th>Abel</th><th>Chase</th><th>Gloria</th><th>Corey</th></tr></thead>
-            <tbody>
-              <tr><td>Arm mount &amp; caster platform (CAD, build)</td><td>?</td><td>○</td><td>?</td><td class="lead">●</td></tr>
-              <tr><td>SO-101 stack, calibration &amp; bringup</td><td>–</td><td class="lead">●</td><td>–</td><td>?</td></tr>
-              <tr><td>Wrist camera &amp; calibration</td><td>–</td><td class="lead">●</td><td>–</td><td>?</td></tr>
-              <tr><td>Vision (HSV node, tuning, YOLO-World)</td><td>–</td><td class="help">○</td><td class="lead">●</td><td class="help">○</td></tr>
-              <tr><td>Mission state machine, parking, arm planner</td><td class="lead">●</td><td class="help">○</td><td>–</td><td>–</td></tr>
-              <tr><td>Back-mount integration (Spin/BackUp, LiDAR filter)</td><td class="help">○</td><td class="lead">●</td><td>–</td><td>–</td></tr>
-              <tr><td>Camera-guided approach, carry &amp; hand-off</td><td>–</td><td class="lead">●</td><td>–</td><td>–</td></tr>
-              <tr><td>Grasp monitoring &amp; retries</td><td>–</td><td class="help">○</td><td class="help">○</td><td class="lead">●</td></tr>
-              <tr><td>Finding the person (extension)</td><td class="lead">●</td><td>–</td><td>–</td><td>–</td></tr>
-              <tr><td>Real-robot tuning (approach, grasp, calibration)</td><td>?</td><td class="lead">●</td><td>?</td><td class="help">○</td></tr>
-              <tr><td>Testing &amp; data collection</td><td>?</td><td>?</td><td>?</td><td>?</td></tr>
-              <tr><td>Website, video &amp; slides</td><td class="lead">●</td><td>?</td><td>?</td><td>?</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="callout reveal" style="margin-top:40px">
+        <div class="callout reveal">
           <h4>Acknowledgments</h4>
-          <p>Thanks to the EECS C106A course staff and lab TAs. <span class="todo">Name anyone who helped</span></p>
+          <p>Thanks to the EECS C106A course staff and lab TAs.</p>
         </div>
       </div>
     </section>

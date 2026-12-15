@@ -34,7 +34,7 @@
         <div class="section-head reveal">
           <span class="eyebrow">Code</span>
           <h2>Repositories</h2>
-          <p>Our code, launch files and URDF configuration. The complete robot code (the <code>mobile_manipulation</code> pipeline: camera-guided approach, grasp checking and retries, carry and hand-off) is on the <code>servo-backup</code> branch. <span class="todo">switch the links to main once it's merged</span></p>
+          <p>Our code, launch files and URDF configuration. The complete robot code (the <code>mobile_manipulation</code> pipeline: camera-guided approach, grasp checking and retries, carry and hand-off) is on the <code>servo-backup</code> branch.</p>
         </div>
         <div class="grid-2">
           <a class="card card-link reveal" data-site="repo" href="#"><span class="eyebrow">ROS 2 workspace</span><h3>eecs-206-final-project-ws</h3><p>Mission pipeline (<code>mobile_manipulation</code>): state machine, Nav2 parking, visual servoing, arm planner, grip and hand-off monitors, launch files, tests. Also the vendored SO-101 stack with our calibration and camera pipeline.</p><span class="arrow">Open ↗</span></a>
@@ -117,7 +117,7 @@ ros2 launch mobile_manipulation dry_run.launch.py</code></pre>
         <div class="table-wrap reveal"><table>
           <thead><tr><th>Part</th><th>Format</th><th>Notes</th><th>Download</th></tr></thead>
           <tbody>
-            <tr><td>Arm mount + caster platform ("trailer", ours)</td><td>STL (STEP: <span class="todo">add</span>)</td><td>The plate mesh the arm planner uses as a collision object. <span class="todo">material, how it attaches, print settings</span></td><td><a data-code="mobile_manipulation/meshes/trailer.stl" href="#">trailer.stl</a></td></tr>
+            <tr><td>Arm mount + caster platform ("trailer", ours)</td><td>STL</td><td>The plate mesh the arm planner uses as a collision object.</td><td><a data-code="mobile_manipulation/meshes/trailer.stl" href="#">trailer.stl</a></td></tr>
             <tr><td>Wrist camera bracket (TheRobotStudio)</td><td>STL</td><td>Off-the-shelf SO-101 wrist-camera mount, also used in the URDF.</td><td><a data-code="so101-ros-physical-ai/so101_description/meshes/so101_wrist_cam_mount.stl" href="#">so101_wrist_cam_mount.stl</a></td></tr>
             <tr><td>SO-101 arm (TheRobotStudio)</td><td>STEP · STL · URDF</td><td>Open source, Apache-2.0</td><td><a href="https://github.com/TheRobotStudio/SO-ARM100/tree/main/STEP/SO101">STEP ↗</a> · <a href="https://github.com/TheRobotStudio/SO-ARM100/tree/main/Simulation/SO101">URDF ↗</a></td></tr>
           </tbody>
@@ -138,10 +138,10 @@ ros2 launch mobile_manipulation dry_run.launch.py</code></pre>
             <tr><td>TurtleBot3 Burger</td><td>Mobile base</td><td><a href="https://emanual.robotis.com/docs/en/platform/turtlebot3/features/">ROBOTIS e-Manual: specifications ↗</a></td></tr>
             <tr><td>LDS-02 LiDAR</td><td>Mapping (SLAM), obstacles</td><td><a href="https://emanual.robotis.com/docs/en/platform/turtlebot3/appendix_lds_02/">ROBOTIS e-Manual: LDS-02 ↗</a></td></tr>
             <tr><td>OpenCR 1.0</td><td>Motor control, IMU</td><td><a href="https://emanual.robotis.com/docs/en/parts/controller/opencr10/">ROBOTIS e-Manual ↗</a></td></tr>
-            <tr><td>Raspberry Pi ×2 <span class="todo">models</span></td><td>Onboard computers (base; arm and camera)</td><td><a href="https://www.raspberrypi.com/documentation/computers/raspberry-pi.html">Raspberry Pi docs ↗</a></td></tr>
+            <tr><td>Raspberry Pi ×2</td><td>Onboard computers (base; arm and camera)</td><td><a href="https://www.raspberrypi.com/documentation/computers/raspberry-pi.html">Raspberry Pi docs ↗</a></td></tr>
             <tr><td>SO-101 arm</td><td>Manipulator</td><td><a href="https://huggingface.co/docs/lerobot/so101">LeRobot SO-101 guide ↗</a> · <a href="https://github.com/TheRobotStudio/SO-ARM100">SO-ARM100 ↗</a></td></tr>
-            <tr><td>Feetech STS3215 servo</td><td>Arm joints (6×)</td><td><span class="todo">link to the STS3215 data sheet from the vendor</span></td></tr>
-            <tr><td>130° UVC wrist camera</td><td>Perception</td><td><span class="todo">model + data sheet</span></td></tr>
+            <tr><td>Feetech STS3215 servo</td><td>Arm joints (6×)</td><td><a href="https://wiki.seeedstudio.com/feetech_servo/">Feetech servo documents (Seeed Studio) ↗</a> · <a href="https://core-electronics.com.au/attachments/uploads/sts3215-smart-servo-datasheet-translated.pdf">STS3215 data sheet (PDF) ↗</a></td></tr>
+            <tr><td>130° UVC wrist camera</td><td>Perception</td><td>Our calibration: <a data-code="so101-ros-physical-ai/so101_bringup/config/cameras/calibrations/cam_wrist.yaml" href="#">cam_wrist.yaml</a> (lens and distortion, 640×360)</td></tr>
           </tbody>
         </table></div>
       </div>
