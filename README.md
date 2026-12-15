@@ -66,7 +66,7 @@ Use a local server like this. If you open the HTML files directly, the 3D model 
 
 ## After editing CSS or JavaScript: bump the version
 
-Each page loads the CSS and JS with a version tag, like `style.css?v=20261215`. Browsers keep old copies, so **after changing a `.css` or `.js` file, change the tag on every page** (any new value works, e.g. today's date). Otherwise visitors may see the old version.
+Each page loads the CSS and JS with a version tag, like `style.css?v=20261216`. Browsers keep old copies, so **after changing a `.css` or `.js` file, change the tag on every page** (any new value works, e.g. today's date). Otherwise visitors may see the old version.
 
 `so101-mission.js` also imports `./so101-sim.js?v=…` near its top. That tag must match the one in `simulation.html`, or the simulation loads two separate copies and breaks.
 

@@ -481,3 +481,8 @@ pre code { background: none; padding: 0; font-size: inherit; }
 .slides-count { min-width: 64px; text-align: center; color: var(--text-2); }
 /* still image shown in a 3D model frame until the .glb exists */
 .model-fallback { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff; }
+/* team group photos: equal heights side by side, stacked on phones */
+.team-photos { display: flex; gap: 20px; margin-bottom: 48px; align-items: flex-start; }
+.team-photos figure { flex-basis: 0; margin: 0; }
+.team-photos img { display: block; width: 100%; height: auto; }
+@media (max-width: 620px) { .team-photos { flex-direction: column; } .team-photos figure { flex-basis: auto; } }
