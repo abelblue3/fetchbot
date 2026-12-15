@@ -66,7 +66,7 @@ Use a local server like this. If you open the HTML files directly, the 3D model 
 
 ## After editing CSS or JavaScript: bump the version
 
-Each page loads the CSS and JS with a version tag, like `style.css?v=20261211`. Browsers keep old copies, so **after changing a `.css` or `.js` file, change the tag on every page** (any new value works, e.g. today's date). Otherwise visitors may see the old version.
+Each page loads the CSS and JS with a version tag, like `style.css?v=20261215`. Browsers keep old copies, so **after changing a `.css` or `.js` file, change the tag on every page** (any new value works, e.g. today's date). Otherwise visitors may see the old version.
 
 `so101-mission.js` also imports `./so101-sim.js?v=…` near its top. That tag must match the one in `simulation.html`, or the simulation loads two separate copies and breaks.
 
@@ -102,12 +102,13 @@ grep -rn --include=*.html -E 'class="todo"|data-todo' .
 grep -n 'kind: "none"' assets/js/media.js
 ```
 
-**Before submitting, fill in or remove every orange item.** (The home page's background video, `heroLoop`, is optional: when it's empty, nothing shows.)
+**Before submitting, fill in or remove every orange item.**
 
 ## Adding media
 
-- **Videos:** our videos are on Google Drive. Set the file to "anyone with the link can view", copy the ID from its link (`drive.google.com/file/d/ID/view`), and set `{ kind: "drive", id: "ID", title: "…" }` in `media.js`. YouTube also works (`{ kind: "youtube", id: "…" }`), and short clips can go in `assets/video/` as `.mp4` (`{ kind: "mp4", src: "assets/video/clip.mp4" }`).
-- **Home-page background video:** a 10–20 s silent loop under ~10 MB, saved as `.mp4` and set as `heroLoop` in `media.js`.
+- **Videos:** our videos live in `assets/video/` as H.264 `.mp4` files, each with a `.jpg` poster frame, and are listed in `media.js` as `{ kind: "mp4", src: "assets/video/clip.mp4", poster: "assets/video/clip.jpg", title: "…" }`. Phone videos (`.MOV`, often HEVC) don't play in every browser and can be huge, so convert them first, e.g. `ffmpeg -i in.mov -vf "scale=-2:720,fps=30" -c:v libx264 -crf 26 -pix_fmt yuv420p -c:a aac -b:a 96k -movflags +faststart out.mp4`. Keep each file well under GitHub's 100 MB limit. YouTube (`{ kind: "youtube", id: "…" }`) and Google Drive (`{ kind: "drive", id: "…" }`) embeds also work.
+- **Slides:** the Materials page shows `assets/slides/slide-01.jpg`, `slide-02.jpg`, … and links `fetchbot-showcase-slides.pdf`. To update them, download the deck as PDF (File → Download → PDF), save each page as a 1600-px-wide JPG with the same names, and update the slide titles in `data-titles` in `materials.html` (one per slide, separated by `|`).
+- **Home-page background video (optional):** a 10–20 s silent loop under ~10 MB, saved as `.mp4` and added as `heroLoop` in `media.js`.
 - **Photos:** WebP or JPG under ~500 KB in `assets/img/`. Replace the placeholder box with `<figure><img src="assets/img/x.webp" alt="…"><figcaption>…</figcaption></figure>`.
 - **3D mount model:** export the platform and mount CAD as `.glb` and save it as `assets/models/mount.glb`. The viewer on the Implementation page shows it automatically.
 - **Size limits:** GitHub rejects files over 100 MB, and the whole site should stay under 1 GB.

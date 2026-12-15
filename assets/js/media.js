@@ -14,30 +14,24 @@
    The course report needs at least one video of our own (demoMain).
    ========================================================================= */
 window.MEDIA = {
-  // Full-bleed looping background on the home hero. Use a short (10–20 s),
-  // muted, H.264 .mp4 under ~10 MB. Until then the animated grid is shown.
-  heroLoop: { kind: "none", todo: "10–20 s muted loop of the robot backing up to the plushie and grabbing it" },
+  // Optional: a full-bleed looping background on the home hero. Add
+  //   heroLoop: { kind: "mp4", src: "assets/video/….mp4" }
+  // (10–20 s, muted, H.264, under ~10 MB). Without it the animated grid is shown.
 
   // Main end-to-end demo (home + results). REQUIRED for the report.
+  // Source: Autonomous_Mobile_Manipulator.MOV (Gloria), also in the slides.
   demoMain: {
-    kind: "drive",
-    id: "1kt_IjGq-M9MLYWVJx6mfGrr4xUdJIvud", // Autonomous_Mobile_Manipulator.MOV (Gloria), also in the slides
+    kind: "mp4",
+    src: "assets/video/fetchbot-main.mp4",
+    poster: "assets/video/fetchbot-main.jpg",
     title: "Full run, direct approach (1:24): reaches the plushie ~0:40, grips it ~0:50, hand-off ~1:22",
   },
 
-  // Results video grid
-  demoStartPoses: { kind: "none", todo: "Montage: runs from 3+ different starting poses" },
-  demoPerception: { kind: "none", todo: "Screen capture: /block_detector/debug_image while the arm scans and searches" },
-  demoRviz:       { kind: "none", todo: "RViz: map, costmap, staging goal, Spin, the camera-guided backup, state markers" },
-  demoGrasp:      { kind: "drive", id: "1ltO6HIGJV5Z_xqKmbnI7Ia3fUps5qQqr", title: "Grasping (2× speed)" }, // grasping.mov, slides
-  demoTracking:   { kind: "drive", id: "1RWmSnqGGu8jL2KSeezovUfOfFWhqzud_", title: "Camera tracking: the arm follows the plushie as we move it (3× speed)" }, // DynamicTrackingVid.mov, slides
-  demoHandoff:    { kind: "drive", id: "1GuSZoNOBa7jJSjXbtNeDRV2JFG9Vvwj4", title: "Hand-off: the arm holds the plushie up until someone takes it" }, // arm reach up.mov, slides
-
-  // Failure reel (results → failure modes)
-  failDetect: { kind: "none", todo: "Clip: missed / false detection" },
-  failNav:    { kind: "none", todo: "Clip: Nav2 circling the goal, or parking out of reach" },
-  failGrasp:  { kind: "none", todo: "Clip: gripper closes on air / plushie slips" },
-
-  // Implementation page
-  mountTest: { kind: "none", todo: "Clip: arm sweeping its range on the back mount, LiDAR still clear" },
+  // Results → More videos (clips from the slides)
+  demoTracking: { kind: "mp4", src: "assets/video/fetchbot-tracking.mp4", poster: "assets/video/fetchbot-tracking.jpg",
+    title: "Camera tracking: the arm follows the plushie as we move it (3× speed)" }, // DynamicTrackingVid.mov
+  demoGrasp:    { kind: "mp4", src: "assets/video/fetchbot-grasp.mp4", poster: "assets/video/fetchbot-grasp.jpg",
+    title: "Grasping (2× speed)" }, // grasping.mov
+  demoHandoff:  { kind: "mp4", src: "assets/video/fetchbot-handoff.mp4", poster: "assets/video/fetchbot-handoff.jpg",
+    title: "Hand-off: the arm holds the plushie up until someone takes it" }, // arm reach up.mov
 };

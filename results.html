@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261211">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261215">
 </head>
 <body id="top">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -34,7 +34,7 @@
         <div class="section-head reveal">
           <span class="eyebrow">Demo</span>
           <h2>End-to-end run</h2>
-          <p>The full mission with no human input until the hand-off: search, detect, back in, grasp, carry it back to the start, and hold it out to be taken. In this 1 min 24 s recording (direct approach), FetchBot starts backing in early on, reaches the plushie around 0:40, grips it around 0:50 and hands it off around 1:22.</p>
+          <p>The whole mission with no human help until the hand-off: find the plushie, back up to it, pick it up, bring it back and hold it out. In this 1:24 run, FetchBot reaches the plushie around 0:40, grips it around 0:50 and hands it off around 1:22.</p>
         </div>
         <div class="reveal" data-media="demoMain"></div>
       </div>
@@ -48,8 +48,8 @@
           <h2>How the showcase went</h2>
         </div>
         <div class="grid-2 subsection" style="margin-top:0">
-          <div class="card reveal"><span class="eyebrow">Showcase demo · staged approach</span><h3>Full fetch worked</h3><p>FetchBot detected the plushie, parked with the staged approach (drive to 0.7 m, turn around, re-measure, back up), picked it up, returned home and recognized when a person took it. The camera-guided approach (servo and direct mode) has since worked at shorter ranges. We didn't count a success rate.</p></div>
-          <div class="card reveal"><span class="eyebrow">Initial detection distance</span><h3>≈ 9 ft (2.7 m)</h3><p>A reliable distance for the first detection in our showcase runs. Each started with the wrist camera aimed at the plushie, so the search wasn't tested. Detection got less reliable farther away. We saw one detection at about 10 ft, but didn't measure a maximum range, and 9 ft isn't a measured limit for the direct approach either.</p></div>
+          <div class="card reveal"><span class="eyebrow">Showcase demo · staged approach</span><h3>Full fetch worked</h3><p>FetchBot found the plushie, parked next to it, picked it up, came back and noticed when a person took it. This demo used our staged approach (drive close, turn around, measure again, reverse). The camera-guided approach also worked from shorter distances. We didn't measure a success rate.</p></div>
+          <div class="card reveal"><span class="eyebrow">Initial detection distance</span><h3>≈ 9 ft (2.7 m)</h3><p>How far away the robot could reliably spot the plushie at the start of our showcase runs. Each run started with the camera already aimed at it, so searching wasn't tested. Beyond 9 ft, detection got less reliable; we saw one at about 10 ft but didn't measure a maximum.</p></div>
         </div>
         <div class="callout reveal" style="margin-bottom:32px"><p><strong>Next test:</strong> vary the starting distance and arm angle, and score initial detection and full retrieval separately.</p></div>
       </div>
@@ -62,13 +62,10 @@
           <span class="eyebrow">Media</span>
           <h2>More videos</h2>
         </div>
-        <div class="grid-2">
+        <div class="grid-3">
           <div class="reveal" data-media="demoTracking"></div>
           <div class="reveal" data-media="demoGrasp"></div>
           <div class="reveal" data-media="demoHandoff"></div>
-          <div class="reveal" data-media="demoStartPoses"></div>
-          <div class="reveal" data-media="demoPerception"></div>
-          <div class="reveal" data-media="demoRviz"></div>
         </div>
       </div>
     </section>
@@ -79,41 +76,38 @@
         <div class="section-head reveal">
           <span class="eyebrow">Failure reel</span>
           <h2>What went wrong (and what we did about it)</h2>
-          <p>Failures teach us more than successes. Each clip comes with its root cause and the fix we tried.</p>
+          <p>Failures taught us more than successes. Each one comes with its root cause and the fix we tried.</p>
         </div>
         <div class="grid-3">
           <article class="card reveal">
-            <div data-media="failDetect"></div>
-            <h4 style="margin-top:18px">Missed or wrong detection</h4>
+            <h4>Missed or wrong detection</h4>
             <p><strong>Cause:</strong> auto white balance shifted the plushie's color between scenes, and the first thresholds caught only about half of the pale yellow.</p>
-            <p><strong>Fix:</strong> white balance locked at 2800 K, HSV range retuned on measured S/V values. Our runs now use YOLO-World, which finds the plushie by name. <span class="todo">add a clip, and anything else we saw</span></p>
+            <p><strong>Fix:</strong> white balance locked at 2800 K, HSV range retuned on measured S/V values. Our runs now use YOLO-World, which finds the plushie by name.</p>
           </article>
           <article class="card reveal">
-            <div data-media="failNav"></div>
-            <h4 style="margin-top:18px">Circling the goal / parking off</h4>
-            <p><strong>Cause:</strong> below about 0.1 m goal tolerance, Nav2's DWB controller circles the goal on the Burger, and a loose tolerance leaves the arm out of reach.</p>
-            <p><strong>Fix:</strong> a loose staging goal and a Nav2 Spin, then our own camera-guided backup to the exact standoff. The tracking clip under <a href="#videos">More videos</a> shows the camera-guided approach following the plushie.</p>
+            <h4>Circling the goal / parking off</h4>
+            <p><strong>Cause:</strong> asked to park more precisely than about 10 cm, Nav2 kept circling the goal. Parking less precisely left the plushie out of the arm's reach.</p>
+            <p><strong>Fix:</strong> let Nav2 get roughly close and turn around, then finish with our own camera-guided backup to the exact distance. The tracking clip under <a href="#videos">More videos</a> shows the camera-guided approach following the plushie.</p>
           </article>
           <article class="card reveal">
             <h4>Backed over the target / parked short</h4>
-            <p><strong>Cause:</strong> the first position comes from the level search camera, where 1° of pitch error moves a target 1.7 m away by about 0.2 m. This was the most common problem in development: in staged runs a range overestimate sent the base past the toy, so after it turned around, the camera faced away from it. One run backed up on that estimate and drove over the plushie. Later runs stopped 0.10–0.22 m short (range error, wheel slip with the platform), and one arrived 14 cm off-center because BackUp drives straight along a slightly wrong heading.</p>
-            <p><strong>Fix:</strong> first, re-measuring before and after the BackUp (still there as <code>approach_mode: staged</code>). Then the real fix: back in with the camera on the plushie the whole way, steering by what it sees, so the estimate improves as the robot gets closer (Dec 8). <code>d_standoff</code> went from 0.35 to 0.40 m to clear the platform. On Dec 10 we re-measured the arm mount (<code>mount_x</code> −0.102 → −0.167 m): the old value had the camera's estimates about 6.5 cm short, so the setting became 0.465 m for the same real parking spot.</p>
+            <p><strong>Cause:</strong> the first position estimate comes from far away, where a camera tilted just 1° off misplaces a target 1.7 m away by about 20 cm. This was our most common problem: the robot thought the plushie was farther than it was, drove past it, and after turning around the camera faced away. One run reversed onto the plushie. Others stopped 10–22 cm short, and one ended 14 cm off to the side.</p>
+            <p><strong>Fix:</strong> first, measuring again before and after reversing (the staged approach). Then the real fix: keep the camera on the plushie the whole way in and steer by what it sees, so the estimate improves as the robot gets closer. We also measured the arm's mounting position on the robot, because the CAD value had been putting the camera's estimates about 6.5 cm short.</p>
           </article>
           <article class="card reveal">
             <h4>Turn aborted halfway</h4>
-            <p><strong>Cause:</strong> Nav2's Spin stops with "Collision Ahead" if anything in the local costmap is inside the robot's turning circle (about 0.38 m, because the platform sticks out the back). One run stopped 5 s into a 176° turn, nearly done.</p>
-            <p><strong>Fix:</strong> after an aborted Spin, check the heading: within 15° counts as done, otherwise retry once from where it stopped. RViz now shows the local costmap, so we can see what blocked it.</p>
+            <p><strong>Cause:</strong> Nav2 cancels a turn if it sees anything inside the robot's turning circle, which is wide (about 0.38 m) because the trailer sticks out the back. One run stopped 5 s into a 176° turn, nearly done.</p>
+            <p><strong>Fix:</strong> after a cancelled turn, check which way the robot faces: within 15° counts as done; otherwise try once more. Our visualization (RViz) now shows the nearby obstacles, so we can see what blocked it.</p>
           </article>
           <article class="card reveal">
-            <div data-media="failGrasp"></div>
-            <h4 style="margin-top:18px">Missed grasp</h4>
-            <p><strong>Cause:</strong> several in a row. A plushie 0.36 m from the arm base had no straight-down IK solution. The moving jaw ended up on the far side, where it can't grasp on a tilted approach. Closing to −0.75 rad left the jaws apart (the fingertips touch at −0.917). And the gripper-angle check rejected real grasps, because a squashed plushie closes almost as far as an empty jaw: the robot sometimes picked the plushie up, then let go to try again.</p>
-            <p><strong>Fix:</strong> tilt the gripper (now 75° down to 30°), trying sideways grips (roll ±90°) first because they held best, then rolls that put the moving jaw on the robot's side; grasp 2.5 cm below the center; close to −0.95 rad. The grasp check was off for a while, then came back with a measured threshold (−0.899 holding vs. −0.919 empty) and up to 6 attempts.</p>
+            <h4>Missed grasp</h4>
+            <p><strong>Cause:</strong> several problems in a row. A plushie 0.36 m from the arm's base was out of reach straight down. The moving jaw sometimes ended up on the wrong side. The gripper didn't close far enough to hold anything. And the grip check rejected real grasps, because a squashed plushie lets the jaws close almost as far as on nothing: the robot sometimes picked the plushie up, then let go to try again.</p>
+            <p><strong>Fix:</strong> tilt the gripper (75° down to 30°) to reach farther, trying sideways grips first because they held best; grab 2.5 cm below the plushie's center; close the jaws all the way. For the grip check, we measured how far the jaws close when holding versus empty and set the cutoff between them, with up to 6 attempts.</p>
           </article>
           <article class="card reveal">
             <h4>Delivered to where it picked up</h4>
-            <p><strong>Cause:</strong> the drop-off was a placeholder map pose, (1, 0), that happened to be within the 0.35 m delivery tolerance of the pick spot, so the robot "arrived" immediately and set the plushie back down.</p>
-            <p><strong>Fix:</strong> deliver to the pose where the run started (<code>drop_at_start</code>, the default), and hold the plushie up there until someone takes it. Finding the actual person is in progress on separate branches.</p>
+            <p><strong>Cause:</strong> the drop-off spot was a placeholder that happened to be close to where the plushie was picked up, so the robot "arrived" right away and set it back down.</p>
+            <p><strong>Fix:</strong> deliver to where the run started, and hold the plushie up there until someone takes it. Finding the actual person is in progress.</p>
           </article>
           <article class="card reveal">
             <h4>Dragged the plushie home</h4>
@@ -122,13 +116,13 @@
           </article>
           <article class="card reveal">
             <h4>Camera hit the floor or the robot</h4>
-            <p><strong>Cause:</strong> the arm moved straight between joint goals, and MoveIt only knew about the arm itself. Some grasp orientations swung the wrist camera into the floor or the trailer plate.</p>
-            <p><strong>Fix:</strong> added the floor, the trailer (from our CAD) and the camera to MoveIt's world; every move is now checked and planned around obstacles if needed. The rolls −135° and −125° were added because they keep the camera off the floor at 0.40 m.</p>
+            <p><strong>Cause:</strong> the arm moved its joints straight to their targets, and the planner only knew about the arm itself. Some grasp angles swung the wrist camera into the floor or the trailer.</p>
+            <p><strong>Fix:</strong> told the planner where the floor, the trailer and the camera are. Every move is now checked and routed around obstacles if needed, and we added gripper angles that keep the camera off the floor.</p>
           </article>
           <article class="card reveal">
             <h4>Retry found nothing</h4>
-            <p><strong>Cause:</strong> after a missed grasp, the re-look demanded all 5 sightings within 5 cm, and the gripper often hid part of the plushie, so retries failed before they started.</p>
-            <p><strong>Fix:</strong> 3 of 5 sightings must agree, with more slack far away, and the planner re-grasps at the last position it found (up to 2 min old) if it can't see the plushie.</p>
+            <p><strong>Cause:</strong> after a missed grasp, the second look required all 5 sightings to agree within 5 cm. The gripper often hid part of the plushie, so retries failed before they started.</p>
+            <p><strong>Fix:</strong> now 3 of 5 sightings must agree, with more slack far away. If the robot can't see the plushie, it grabs at the last position it found (if under 2 minutes old).</p>
           </article>
           <article class="card reveal">
             <h4>SLAM built no map</h4>
@@ -153,7 +147,7 @@
   </main>
 
   <footer id="site-footer"></footer>
-  <script src="assets/js/media.js?v=20261211"></script>
-  <script src="assets/js/site.js?v=20261211"></script>
+  <script src="assets/js/media.js?v=20261215"></script>
+  <script src="assets/js/site.js?v=20261215"></script>
 </body>
 </html>

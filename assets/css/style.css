@@ -472,3 +472,12 @@ pre code { background: none; padding: 0; font-size: inherit; }
   p, li, td { color: #222; }
   .js .reveal { opacity: 1; transform: none; }
 }
+
+/* slide viewer (materials.html) */
+.slides-viewer { outline: none; }
+.slides-viewer:focus-visible .media { border-color: var(--accent); }
+.slides-viewer .media-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.slides-controls { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 14px; }
+.slides-count { min-width: 64px; text-align: center; color: var(--text-2); }
+/* still image shown in a 3D model frame until the .glb exists */
+.model-fallback { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff; }

@@ -336,13 +336,40 @@ Site.slider = function (id, onInput, fmt = (v) => v) {
 function initModelViewer() {
   document.querySelectorAll(".model-wrap").forEach((wrap) => {
     const mv = wrap.querySelector("model-viewer");
-    const fallback = wrap.querySelector(".placeholder");
+    const fallback = wrap.querySelector(".placeholder, .model-fallback");
     if (mv && fallback) mv.addEventListener("load", () => (fallback.hidden = true));
+  });
+}
+
+/* ---------- slide viewer ([data-slides]: image prefix; data-titles: "|"-separated) ---------- */
+function initSlides() {
+  document.querySelectorAll("[data-slides]").forEach((root) => {
+    const prefix = root.dataset.slides;
+    const titles = (root.dataset.titles || "").split("|");
+    const img = root.querySelector("img");
+    const count = root.querySelector(".slides-count");
+    const n = titles.length;
+    const src = (i) => `${prefix}${String(i + 1).padStart(2, "0")}.jpg`;
+    let i = 0;
+    const show = (k) => {
+      i = (k + n) % n;
+      img.src = src(i);
+      img.alt = `Slide ${i + 1}: ${titles[i]}`;
+      count.textContent = `${i + 1} / ${n}`;
+      new Image().src = src((i + 1) % n); // preload the next one
+    };
+    root.querySelectorAll("[data-slide-step]").forEach((b) =>
+      b.addEventListener("click", () => show(i + Number(b.dataset.slideStep))));
+    root.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") { show(i + 1); e.preventDefault(); }
+      if (e.key === "ArrowLeft") { show(i - 1); e.preventDefault(); }
+    });
   });
 }
 
 renderChrome();
 renderMedia();
+initSlides();
 initTabs();
 initReveal();
 initCopy();

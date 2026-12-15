@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261211">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261215">
   <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
 </head>
 <body id="top" data-math>
@@ -22,7 +22,7 @@
         <span class="page-num" aria-hidden="true">03</span>
         <span class="eyebrow">03 · Implementation</span>
         <h1>Implementation</h1>
-        <p class="lede">How we built it: the hardware, the ROS 2 software stage by stage with its math and real code, the launch files and robot description, and how a full run goes from power-on to delivery.</p>
+        <p class="lede">How we built FetchBot: the hardware, then the software stage by stage (sense, plan, act) with the math and real code behind each, and finally how a full run goes from power-on to hand-off.</p>
         <nav class="toc" aria-label="On this page">
           <a href="#hardware">Hardware</a><a href="#mount">Arm mount</a><a href="#bom">Parts</a><a href="#software">Software</a><a href="#launch">Launch files &amp; URDF</a>
           <a href="#perception">Perception</a><a href="#navigation">Navigation</a><a href="#manipulation">Manipulation</a><a href="#mission">Mission</a><a href="#run">Full run</a><a href="#testing">Testing</a>
@@ -36,17 +36,17 @@
         <div class="section-head reveal">
           <span class="eyebrow">Hardware</span>
           <h2>The robot</h2>
-          <p>A stock TurtleBot3 Burger, an SO-101 follower arm on the back on a caster platform, and a wide-angle camera on the arm's wrist.</p>
+          <p>An off-the-shelf TurtleBot3 Burger, a low-cost SO-101 arm on a custom trailer behind it, and a wide-angle camera on the arm's wrist.</p>
         </div>
         <div class="grid-4">
-          <div class="card reveal"><span class="eyebrow">Base</span><h4>TurtleBot3 Burger</h4><p>Differential drive, 360° LDS-02 LiDAR, OpenCR board, its own Raspberry Pi.</p></div>
-          <div class="card reveal"><span class="eyebrow">Arm</span><h4>LeRobot SO-101 (follower)</h4><p>5 joints + gripper on 6 Feetech STS3215 serial servos, driven through ros2_control and <code>feetech_ros2_driver</code>; the gripper uses a <code>GripperCommand</code> controller. Provided by Chase.</p></div>
-          <div class="card reveal"><span class="eyebrow">Camera</span><h4>130° UVC wrist camera</h4><p>Mounted on the gripper with TheRobotStudio's wrist bracket. Streams 640×360 @ 10 fps through gscam, with white balance locked at 2800 K. <span class="todo">camera model</span></p></div>
-          <div class="card reveal"><span class="eyebrow">Compute</span><h4>Two Pis + a laptop</h4><p>The TurtleBot's Pi runs the base and LiDAR. A second Pi runs the arm and wrist camera inside a ROS 2 Humble distrobox (its host runs Jazzy, and Jazzy nodes break Humble ones). The laptop, with a GPU, runs mapping, Nav2, YOLO-World, MoveIt and the mission. Clocks sync to the laptop over NTP.</p></div>
+          <div class="card reveal"><span class="eyebrow">Base</span><h4>TurtleBot3 Burger</h4><p>A small two-wheeled robot with a 360° LiDAR, a motor board (OpenCR) and its own Raspberry Pi.</p></div>
+          <div class="card reveal"><span class="eyebrow">Arm</span><h4>LeRobot SO-101 (follower)</h4><p>Five joints plus a gripper, each a Feetech STS3215 servo motor, controlled through ROS 2 (ros2_control and <code>feetech_ros2_driver</code>). Provided by Chase.</p></div>
+          <div class="card reveal"><span class="eyebrow">Camera</span><h4>130° UVC wrist camera</h4><p>Mounted on the gripper with TheRobotStudio's wrist bracket. Sends 640×360 images, 10 per second, with its color correction locked so colors stay steady. <span class="todo">camera model</span></p></div>
+          <div class="card reveal"><span class="eyebrow">Compute</span><h4>Two Pis + a laptop</h4><p>The TurtleBot's Pi runs the base and LiDAR. A second Pi runs the arm and camera, in a container with the same ROS version (Humble) as the TurtleBot, because the two versions can't talk to each other. The laptop's GPU runs mapping, navigation, YOLO-World, arm planning and the mission. All clocks sync to the laptop.</p></div>
         </div>
         <div class="subsection grid-2">
-          <figure class="reveal"><div class="placeholder ratio-4x3" data-todo="Photo: the full robot, side view, arm tucked on the back"></div></figure>
-          <figure class="reveal"><div class="placeholder ratio-4x3" data-todo="Photo: the wrist camera on the gripper, and the wiring (servo bus, USB, power)"></div></figure>
+          <figure class="media reveal"><img src="assets/img/robot-top.jpg" alt="FetchBot from above: the TurtleBot3 with its LiDAR on the left, and behind it the trailer carrying the tucked SO-101 arm, the arm's Raspberry Pi and the battery bank" loading="lazy" style="display:block;width:100%;height:auto"><figcaption>FetchBot from above, arm tucked. Left: the TurtleBot3 and its LiDAR. Right: the trailer with the SO-101 arm, the arm's Raspberry Pi (top) and the battery bank (bottom) that powers both.</figcaption></figure>
+          <figure class="media reveal"><img src="assets/img/wrist-camera-view.jpg" alt="Wrist camera view of the lab floor: YOLO-World draws a green box labeled yellow plush toy 0.86 around the plushie far away; the gripper jaw fills the lower right corner" loading="lazy" style="display:block;width:100%;height:auto"><figcaption>What the wrist camera sees: YOLO-World boxes the plushie from across the room ("yellow plush toy", 0.86). The gripper jaw always sits in the lower right, so that area is masked.</figcaption></figure>
         </div>
       </div>
     </section>
@@ -57,13 +57,13 @@
         <div class="section-head reveal">
           <span class="eyebrow">Mechanical</span>
           <h2>Back mount &amp; caster platform</h2>
-          <p>The arm sits behind the TurtleBot on a custom 3D-printed <strong>trailer</strong> (see <a href="design.html#stability">why</a>). It keeps the arm low, its widely spaced casters improve stability side to side, and curved cutouts save weight and filament. To ROS, the mount is just a static transform from the TurtleBot's <code>base_link</code> to the arm's <code>follower/base_link</code>: <code>mount_x</code> −0.167 m, <code>mount_z</code> 0.012 m and <code>mount_yaw</code> π (the arm faces backward). <code>mount_z</code> and the yaw come from our CAD model. <code>mount_x</code> was re-measured on Dec 10 with the jaw tip on the wheel-axle line: the CAD value (−0.102 m) had the camera's estimates landing about 6.5 cm short. <span class="todo">How the trailer attaches to the TurtleBot; filament and print settings</span></p>
+          <p>The arm sits behind the TurtleBot on a custom 3D-printed <strong>trailer</strong> (see <a href="design.html#stability">why</a>). It keeps the arm low, its widely spaced casters keep it from tipping sideways, and curved cutouts save weight and filament. To the software, the mount is just one fixed offset from the TurtleBot's frame (<code>base_link</code>) to the arm's (<code>follower/base_link</code>): 0.167 m behind, 0.012 m up, turned 180° so the arm faces backward. The height and angle come from our CAD model. The distance behind was measured on the robot, because the CAD value (0.102 m) made the camera's estimates land about 6.5 cm short. <span class="todo">How the trailer attaches to the TurtleBot; filament and print settings</span></p>
         </div>
         <div class="split">
           <div class="reveal">
             <div class="model-wrap">
               <model-viewer src="assets/models/mount.glb" alt="3D model of the arm mount and caster platform" camera-controls auto-rotate shadow-intensity="1" exposure="1.1"></model-viewer>
-              <div class="placeholder" data-todo="Export the platform/mount CAD as assets/models/mount.glb (drag to rotate once it's there)"></div>
+              <img class="model-fallback" src="assets/img/trailer-cad.jpg" alt="CAD render of the SO-101 arm on the custom rear trailer, labeled: SO-101 arm (five degrees of freedom), wrist camera mount, gripper, custom rear trailer (keeps the arm low), curved cutouts (save weight and filament), wide caster spacing (improves lateral stability)" loading="lazy">
             </div>
           </div>
           <div class="reveal">
@@ -74,7 +74,7 @@
               <li>Carry the arm's weight on its own caster, so the robot can't tip backward.</li>
               <li>Stay out of the LiDAR's view as much as possible. The remaining rear window (π ± 22.5°) is filtered out in software.</li>
             </ul>
-            <p class="muted">These are the defaults in <code>robot_bringup.launch.py</code> (<code>mount_x</code> −0.1665, <code>mount_y</code> 0.0005, <code>mount_z</code> 0.01161, <code>mount_yaw</code> π) and can be overridden as launch arguments. The same CAD model gives Nav2's footprint: 0.110 m in front of the axle to 0.365 m behind it, 0.24 m wide.</p>
+            <p class="muted">Exact values (defaults in <code>robot_bringup.launch.py</code>, changeable at launch): <code>mount_x</code> −0.1665, <code>mount_y</code> 0.0005, <code>mount_z</code> 0.01161, <code>mount_yaw</code> π. The CAD model also gives the robot's outline for navigation: 0.110 m in front of the wheel axle to 0.365 m behind it, 0.24 m wide.</p>
           </div>
         </div>
       </div>
@@ -127,7 +127,7 @@
         <div class="section-head reveal">
           <span class="eyebrow">Software</span>
           <h2>ROS 2 packages &amp; nodes</h2>
-          <p>A colcon workspace on ROS 2 Humble. See the <a href="design.html#architecture">architecture diagram</a> for how the nodes connect, and <a data-site="repo" href="#">the repository</a> for everything below.</p>
+          <p>All our software is ROS 2 (Humble). The tables below list the packages and the programs (nodes) we wrote; the <a href="design.html#architecture">architecture diagram</a> shows how they connect, and <a data-site="repo" href="#">the repository</a> has the code.</p>
         </div>
         <div class="table-wrap reveal"><table>
           <thead><tr><th>Package</th><th>What it does</th><th>Ours?</th></tr></thead>
@@ -212,20 +212,20 @@
         <div class="section-head reveal">
           <span class="eyebrow">Stage 1 · Sense</span>
           <h2>Perception: from a pixel to a position</h2>
-          <p>The wrist camera gives a 2D image with no depth. Because the plushie rests on the floor, its center lies on a known plane, and that's enough to recover its 3D position from one pixel.</p>
+          <p>The wrist camera gives a flat image with no depth. But the plushie rests on the floor, so its center is at a known height, and that's enough to work out its 3D position from a single image.</p>
         </div>
 
         <div class="split">
           <div class="reveal">
             <h3>1 · Find it</h3>
-            <p><strong>In our runs: YOLO-World</strong> (<code>detector:=yolo</code>, prompt "yellow plush toy") on the laptop's GPU at 10 Hz. Boxes centered on the gripper jaws, which sit fixed in the image, are masked out (YOLO-World scored the fixed jaw's screw heads as a plush toy). We also tried distractor classes (other objects in the room, to cut false hits), but after testing, using none worked best. Confidence ≥ 0.15, and a box as small as 40 px² still counts, so small, far-away boxes still count. In our demo trials, starting about 9 ft (2.7 m) away with the camera aimed at the plushie was reliable; we saw one detection at about 10 ft but didn't measure the maximum range. We first tried YOLO-World on a laptop webcam.</p>
+            <p><strong>In our runs: YOLO-World</strong> (<code>detector:=yolo</code>, prompt "yellow plush toy") on the laptop's GPU at 10 Hz. The gripper jaws always appear in the same spot in the image, so detections there are ignored (YOLO-World mistook the jaw's screw heads for a plush toy). We also tried listing other objects in the room to reduce false detections, but listing none worked best. A detection counts from 15% confidence and a box as small as 40 pixels, so the plushie can still be found far away. Starting about 9 ft (2.7 m) away with the camera aimed at the plushie was reliable in our demo; we saw one detection at about 10 ft but didn't measure the maximum range. We first tried YOLO-World on a laptop webcam.</p>
             <p><strong>Default: HSV color</strong> (<code>block_pose_node</code>):</p>
             <ol>
               <li>Convert to HSV and keep pixels in <code>[27, 30, 110]</code>–<code>[37, 100, 255]</code>, the plushie's pale yellow (tuned with <code>tools/hsv_tune.py</code>).</li>
               <li>Morphological open, then close, to remove specks and fill holes.</li>
               <li>Keep the largest blob above <code>min_area_px</code>, and take its centroid $(u, v)$ from image moments.</li>
             </ol>
-            <p class="muted">Both publish the same TF, so <code>detector:=</code> picks one at launch. The mission then averages 5 fresh sightings and accepts the median of the ones that agree (at least 3 of 5) within $0.05 + 0.03\,d^2$ m at range $d$ (12 cm at 2 m): far detections flicker, and one bad box shouldn't throw away the rest.</p>
+            <p class="muted">Both detectors publish the position the same way, so either can be picked at launch. The mission then takes 5 fresh sightings and uses the middle value of those that agree: at least 3 of 5 within $0.05 + 0.03\,d^2$ m at range $d$ (12 cm at 2 m). Far-away detections jump around, and one bad one shouldn't spoil the rest.</p>
             <p class="muted">Backup: <a data-code="vision:hsv_candidate_node.py" href="#"><code>hsv_candidate_node.py</code></a> scores <em>every</em> yellow blob instead of taking the largest. It rejects blobs that are too small, too large (a wall or door), out of range, or the wrong apparent size for the plushie, and its debug image shows why each blob was kept or dropped. It's tested offline and only run by hand: <code>detector:=</code> starts either the default color node or YOLO-World, and our runs use YOLO-World.</p>
           </div>
           <div class="reveal">
@@ -238,10 +238,10 @@
 
         <div class="subsection reveal">
           <h3>3 · Undistort, cast a ray, hit the plane</h3>
-          <p>Take the center of the detection box, undistort that pixel and turn it into a ray, then rotate it into the robot frame using the camera pose $g_{bc} = (R_{bc}, \mathbf{o}_b)$ from TF <strong>at the image's own timestamp</strong> (the camera moves with the arm). Finally, intersect it with the horizontal plane through the target's center, $z = h/2$ (the plushie is $h$ = 6.3 cm tall, <code>object_height</code>):</p>
+          <p>Take the center of the detection box and correct it for lens distortion. Turn that pixel into a ray (a line out of the camera), and rotate the ray into the robot's frame using where the camera was <strong>at the moment the image was taken</strong> ($g_{bc} = (R_{bc}, \mathbf{o}_b)$, from TF), since the camera moves with the arm. Then find where the ray crosses the height of the plushie's center, $z = h/2$ (the plushie is $h$ = 6.3 cm tall):</p>
           <div class="math-block">$$\mathbf{d}_c = \frac{\text{undistort}(u, v)}{\lVert\cdot\rVert},\qquad \mathbf{d}_b = R_{bc}\,\mathbf{d}_c,\qquad \mathbf{p}(s) = \mathbf{o}_b + s\,\mathbf{d}_b$$
           $$s^\ast = \frac{h/2 - o_z}{d_z}\quad(s^\ast > 0),\qquad \mathbf{p}_{\text{target}} = \mathbf{o}_b + s^\ast\,\mathbf{d}_b$$</div>
-          <div class="callout"><p><strong>Error grows with distance squared.</strong> For a camera at height $h_c$ seeing a point at range $r$, a pixel error $\Delta v$ becomes a range error of about $\Delta r \approx \dfrac{h_c^2 + r^2}{h_c}\cdot\dfrac{\Delta v}{f_y}$. At the level search pose, 1° of camera pitch error moved a target 1.7 m away by about 0.2 m, and one run backed right over the plushie. That's why the robot now keeps the camera on the plushie all the way in (below), so the estimate improves as it gets close.</p></div>
+          <div class="callout"><p><strong>Error grows with distance squared.</strong> For a camera at height $h_c$ seeing a point at range $r$, a pixel error $\Delta v$ becomes a range error of about $\Delta r \approx \dfrac{h_c^2 + r^2}{h_c}\cdot\dfrac{\Delta v}{f_y}$. From the level search pose, a camera tilted just 1° off misplaced a target 1.7 m away by about 0.2 m, and one run backed right over the plushie. That's why the robot keeps the camera on the plushie all the way in (below): the estimate improves as it gets closer.</p></div>
         </div>
 
         <div class="widget reveal" id="camera-demo">
@@ -290,12 +290,12 @@ hit = ray_plane_intersection(origin, d_tgt, plane_z)</code></pre>
         <div class="section-head reveal">
           <span class="eyebrow">Stage 2 · Plan</span>
           <h2>Navigation: parking with your back to the target</h2>
-          <p>Either we map the lab once with Cartographer and localize on that map with AMCL, or (what we run now) <code>slam:=true</code> maps as the robot goes with slam_toolbox, so no saved map or initial pose is needed. Nav2's stock TurtleBot parameters are patched at launch (<a data-code="mobile_manipulation/mobile_manipulation/nav2_params.py" href="#"><code>nav2_params.py</code></a>): a footprint polygon that includes the platform and tucked arm, 0.15 m / 0.10 rad goal tolerances, reversing allowed, the filtered scan topic, and a <code>behavior_server</code> for Spin and BackUp.</p>
+          <p>The robot builds its map as it drives (SLAM, with slam_toolbox, <code>slam:=true</code>), so it needs no saved map and no one has to tell it where it starts. (The alternative also works: map the lab once with Cartographer, then localize on it with AMCL.) We adjust Nav2's standard TurtleBot settings at launch (<a data-code="mobile_manipulation/mobile_manipulation/nav2_params.py" href="#"><code>nav2_params.py</code></a>): an outline that includes the trailer and tucked arm, goal tolerances of 0.15 m and 0.10 rad, reversing allowed, the filtered LiDAR scan, and the in-place turn behavior.</p>
         </div>
         <div class="split">
           <div class="reveal">
             <h3>Where to park</h3>
-            <p>We want the target to end up at $\mathbf{p}_{des}$ in the robot's own frame. For a back-mounted arm that's straight behind, $\mathbf{p}_{des} = (-d, 0)$ with $d$ = 0.465 m (the target is then about 0.30 m from the arm's base, clear of the platform). Keeping the target's current bearing $\beta$ from the robot, solve for the base pose $(\mathbf{r}, \psi)$:</p>
+            We want the target to end up at a set spot $\mathbf{p}_{des}$ relative to the robot. For a back-mounted arm that's straight behind, $\mathbf{p}_{des} = (-d, 0)$ with $d$ = 0.465 m, which puts the target about 0.30 m from the arm's base, clear of the trailer. Keeping the target's current bearing $\beta$ from the robot, solve for the base pose $(\mathbf{r}, \psi)$:</p>
             <div class="math-block">$$\psi = \beta - \operatorname{atan2}(p_y, p_x),\qquad \mathbf{r} = \mathbf{b} - R(\psi)\,\mathbf{p}_{des}$$</div>
             <p>With $p_x &lt; 0$, $\psi = \beta - \pi$, so the robot parks facing away from the target.</p>
           </div>
@@ -303,32 +303,32 @@ hit = ray_plane_intersection(origin, d_tgt, plane_z)</code></pre>
             <h3>How to get there</h3>
             <p>In the default <code>servo</code> mode:</p>
             <ol>
-              <li><strong>Staging:</strong> <code>NavigateToPose</code> to 0.7 m from the target, facing it (room to turn, loose tolerance).</li>
-              <li><strong>Spin:</strong> Nav2 turns in place so the back points at the target from where the robot actually stopped. Within 15° counts as done; otherwise one retry.</li>
-              <li><strong>Servo backup:</strong> one closed-loop reverse to exactly $d$ with the camera on the plushie the whole way (below).</li>
+              <li><strong>Staging:</strong> Nav2 drives to a spot 0.7 m from the target, facing it, leaving room to turn around.</li>
+              <li><strong>Spin:</strong> Nav2 turns the robot in place so its back points at the target. Within 15° counts as done; otherwise it tries once more.</li>
+              <li><strong>Camera-guided backup:</strong> reverse to exactly $d$, steering by the camera the whole way (below).</li>
             </ol>
-            <p><strong>Direct mode</strong> (<code>approach_mode:=direct</code>, added Dec 10) skips step 1. The far estimate only sets the heading: the Spin turns the back toward the plushie from where the search found it, and the servo backup runs the whole way, with the camera tilting up to the level search view until it first sees the plushie. Nav2 then only drives home.</p>
-            <p class="muted">The older open-loop sequence (re-measure, re-aim, Nav2 <code>BackUp</code>, check, back up the rest) is still there as <code>approach_mode: staged</code>; our showcase runs used it. Its BackUps landed 0.10–0.22 m short.</p>
+            <p><strong>Direct mode</strong> (<code>approach_mode:=direct</code>) skips step 1. A far-away distance estimate isn't reliable, so only its direction is used: the robot turns its back to the plushie right where it found it, and the camera-guided backup covers the whole distance. Nav2 is then used only for the drive home.</p>
+            <p class="muted">A third mode, <code>staged</code>, reverses without watching: measure, turn, reverse a set distance, check, finish. Our showcase runs used it. Its reversing moves stopped 0.10–0.22 m short.</p>
           </div>
         </div>
 
         <div class="subsection split">
           <div class="reveal">
             <h3>Backing in with the camera (visual servoing)</h3>
-            <p>A 10 Hz loop in the state machine drives <code>/cmd_vel</code> directly. Each new sighting of the plushie (in <code>odom</code>, at the image's time, with jumps over 15 cm ignored) gives its distance $d$ and bearing error $e_\beta$ (0 when it's straight behind). The base turns to center it and backs in, slowing only in the last few centimeters:</p>
+            <p>This is visual servoing: 10 times a second, the state machine sends wheel commands (<code>/cmd_vel</code>) based on the latest sighting. Each sighting gives the plushie's distance $d$ and how far it is off-center, $e_\beta$ (0 when straight behind). Sudden jumps over 15 cm are ignored as bad detections. The robot turns to center the plushie and backs in, slowing only in the last few centimeters:</p>
             <div class="math-block">$$\omega = \operatorname{clip}(k_\omega\, e_\beta,\ \pm 0.4),\qquad v = -\operatorname{clip}\big(k_v\,(d - d^\ast),\ 0.03,\ 0.12\big)\ \text{if}\ |e_\beta| \le 0.35,\ \text{else}\ 0$$</div>
-            <p>At the same time the arm keeps the plushie in view. A tilt parameter $s$ walks the arm through the search → approach → scan → close-up poses, and a pan offset $\phi$ turns it sideways. Both are driven by where the plushie sits in the image (angles $\alpha_v, \alpha_h$ from their targets):</p>
+            <p>Meanwhile the arm keeps the plushie in view. A tilt setting $s$ moves the arm smoothly from the level search pose down to a close-up, and a pan $\phi$ turns it sideways. Both follow where the plushie appears in the image (its angles $\alpha_v, \alpha_h$ from the target spot):</p>
             <div class="math-block">$$\dot s = \operatorname{clip}(k_s\, \alpha_v,\ \pm 0.8),\qquad \dot\phi = \operatorname{clip}(k_\phi\, \alpha_h,\ \pm 0.5)$$</div>
-            <p>The targets are 9° above the image center and 14° left of it, because the gripper jaws are fixed in the lower right of the image and covered the plushie's bottom, which made the range read short. As the robot closes in, the camera tilts down and the range estimate keeps getting better (its error grows with distance squared).</p>
+            <p>The target spot is 9° above and 14° left of the image center, because the gripper jaws sit in the lower right of the image and hid the bottom of the plushie, which made the distance read short. As the robot closes in, the camera tilts down and the estimate keeps improving.</p>
           </div>
           <div class="reveal">
             <h3>When it loses sight</h3>
             <ul>
               <li>Unseen for 0.8 s: the base stops and the arm sweeps its pan, first toward where the plushie was last seen.</li>
               <li>Unseen for 6 s (and at least one full sweep): fail, unless already within 10 cm of $d^\ast$. Then grasp anyway.</li>
-              <li>Before tracking starts, the planner collision-checks the whole tilt × pan range (<code>~/track_start</code>). At the end it fixes the plushie's position from the last view (<code>~/remember_target</code>).</li>
+              <li>Before tracking starts, the planner checks every tilt and pan the tracking might use for collisions. At the end, it saves the plushie's position from the last view for the grasp.</li>
             </ul>
-            <p class="muted">Because the target is re-measured all the way in, it can even move: in a demo we pushed the plushie during the approach, and the robot turned and followed it. Tested first against a fake robot and detector: from 1.3 m behind and 25 cm to the side, it stopped 0.37 m away with 0.0° bearing error. Speed: up to 0.12 m/s. The TurtleBot's servo wheels stop almost instantly; the limit is the camera (10 Hz, 0.1–0.3 s latency).</p>
+            <p class="muted">Because the robot keeps measuring all the way in, the target can even move: in a demo we pushed the plushie during the approach, and the robot turned and followed it (see the tracking video on the <a href="results.html#videos">Results page</a>). In a simulated test starting 1.3 m behind and 25 cm to the side, it stopped 0.37 m from the plushie with no angle error. Top speed is 0.12 m/s. The wheels stop almost instantly; the limit is the camera, which updates 10 times a second with a 0.1–0.3 s delay.</p>
           </div>
         </div>
 
@@ -362,7 +362,7 @@ hit = ray_plane_intersection(origin, d_tgt, plane_z)</code></pre>
               <dl class="readout" id="reach-readout"></dl>
             </div>
           </div>
-          <p class="widget-note">The lime band is where the gripper can grasp on the floor from the parked robot: the brighter inner part straight down, the outer part only with a tilted gripper (reach limits from the team's IK tests up to a 45° tilt; the planner now also tries 60° and 75°). The default $d$ is <code>pipeline.yaml</code>'s 0.40 m. Drag the error to Nav2's 0.15 m tolerance to see why the servo backup, not Nav2, does the last part.</p>
+          <p class="widget-note">The lime band is where the gripper can grasp on the floor from the parked robot: the brighter inner part straight down, the outer part only with a tilted gripper (reach limits from the team's arm tests up to a 45° tilt; the planner also tries 60° and 75°). The default $d$ is <code>pipeline.yaml</code>'s 0.465 m. Drag the error up to Nav2's 0.15 m tolerance to see why the camera-guided backup, not Nav2, does the last part.</p>
         </div>
 
         <div class="code-block reveal">
@@ -395,16 +395,16 @@ hit = ray_plane_intersection(origin, d_tgt, plane_z)</code></pre>
         <div class="section-head reveal">
           <span class="eyebrow">Stage 3 · Act</span>
           <h2>Manipulation: a tilted grasp with five joints</h2>
-          <p>The arm planner finds the target in the arm's own frame, builds pre-grasp and grasp poses, asks MoveIt's <code>/compute_ik</code> (group <code>manipulator</code>, tip <code>gripper_frame_link</code> at the fingertips) for joint angles, and sends them to <code>arm_trajectory_controller</code> as a FollowJointTrajectory goal. If an orientation has no solution, it tries the next one.</p>
-          <p><strong>Every arm move is collision-checked.</strong> MoveIt's world holds the floor, the trailer plate (meshed from our CAD) and the wrist camera's collision boxes. The planner checks the straight joint path every 0.05 rad; if it's blocked, it plans around with OMPL (RRTConnect); if there's no path, the arm doesn't move. Before this, the camera sometimes hit the floor or the robot while grasping.</p>
+          <p>The arm planner converts the target's position into the arm's own frame and plans two poses: just above the plushie (pre-grasp) and around it (grasp). It asks MoveIt to solve the joint angles for each (inverse kinematics, <code>/compute_ik</code>, for the fingertips), then sends the motion to the arm. If a gripper angle has no solution, it tries the next.</p>
+          <p><strong>Every arm move is collision-checked.</strong> MoveIt's world holds the floor, the trailer plate (meshed from our CAD) and the wrist camera's collision boxes. The planner checks the direct joint motion every 0.05 rad. If it's blocked, it plans a path around the obstacle (OMPL, RRTConnect). If there's no safe path, the arm doesn't move. Without this, the camera sometimes hit the floor or the robot while grasping.</p>
         </div>
 
         <div class="split">
           <div class="reveal">
             <h3>Orientation: pan, tilt, down, roll</h3>
-            <p>A 6-DOF arm could point its gripper anywhere. The SO-101 has five joints, so the gripper's heading follows the shoulder pan $\varphi = \operatorname{atan2}(y, x)$. We start from "gripper down" ($\pi$ about $y$), lean the approach outward by a tilt $\theta$, and turn the gripper about its own axis by a roll $\rho$:</p>
+            <p>An arm with six joints could point its gripper any way it likes. The SO-101 has five, so the gripper always faces the way the shoulder points, $\varphi = \operatorname{atan2}(y, x)$. We start from "gripper down" ($\pi$ about $y$), lean the approach outward by a tilt $\theta$, and turn the gripper about its own axis by a roll $\rho$:</p>
             <div class="math-block">$$q_{grasp} = q_z(\varphi)\otimes q_y(-\theta)\otimes q_{down}\otimes q_z(\rho),\qquad q_{down} = \big(0,\ \sin\tfrac{\pi}{2},\ 0,\ \cos\tfrac{\pi}{2}\big)$$</div>
-            <p><strong>Tilt:</strong> straight down only reaches about 0.30 m from the arm's base; 30° reaches 0.38 m and 45° about 0.40 m. After the runs, the planner tries steep, nearly sideways approaches first: 75°, 60°, 45°, then 30°.</p>
+            <p><strong>Tilt:</strong> straight down only reaches about 0.30 m from the arm's base; 30° reaches 0.38 m and 45° about 0.40 m. The planner tries the steepest tilts first: 75°, 60°, 45°, then 30°.</p>
             <p><strong>Roll:</strong> the jaws close along the tool's $x$ axis, with the moving jaw on $-x$. <strong>Sideways grips</strong> ($\rho = \pm 90°$) succeeded most often on the plushie, so they're tried at every tilt first (each failed IK call costs about 1 s). Then rolls that put the moving jaw toward the robot: ±155° ($\pi$ is past the wrist-roll limit), and −135° / −125°, which keep the camera off the floor at about 0.40 m.</p>
           </div>
           <div class="reveal">
@@ -424,11 +424,11 @@ hit = ray_plane_intersection(origin, d_tgt, plane_z)</code></pre>
         <div class="subsection split">
           <div class="reveal">
             <h3>Did we grab it? Watch the gripper the whole time</h3>
-            <p>After closing, a grip monitor reads the gripper angle on every fresh joint-state message: through the lift, a 1 s window that must stay "holding" (5+ samples), the move to the carry pose, and a second window before the base drives off. Three or more "empty" samples over 0.5 s means the plushie is gone; missing or stale readings mean "uncertain".</p>
+            <p>After closing, a grip monitor reads the gripper angle every time the arm reports its joints. It checks through the lift, for 1 s afterward (the reading must stay "holding"), through the move to the carry pose, and once more before the robot drives off. Three or more "empty" readings within 0.5 s mean the plushie is gone; missing or old readings mean "uncertain".</p>
           </div>
           <div class="reveal">
             <h3>Missed it? Try again</h3>
-            <p>A confirmed miss sends the robot back to COMPUTE_ARM_IK without moving the base: open, look from the scan pose, and grasp at the fresh position, up to <strong>6 attempts</strong>. If the plushie can't be seen (the gripper may hide it), the planner re-grasps at the last position it found, if that's under 2 minutes old. An "uncertain" reading fails the mission instead of guessing.</p>
+            <p>After a confirmed miss, the robot tries again without moving its wheels: open, take a fresh close-up look, and grasp at the new position, up to <strong>6 attempts</strong>. If the plushie can't be seen (the gripper may hide it), the planner re-grasps at the last position it found, if that's under 2 minutes old. An "uncertain" reading fails the mission instead of guessing.</p>
           </div>
         </div>
 
@@ -474,7 +474,7 @@ def _tilted_ik(self, xy, z_pre, z_low):
         <div class="section-head reveal">
           <span class="eyebrow">Integration</span>
           <h2>Mission control: states as step queues</h2>
-          <p>Each state is a list of steps. A 10 Hz timer polls the current step's future, advances on success, and fails the state on a false result or a timeout, so no callback ever blocks. See the <a href="design.html#state-machine">interactive state diagram</a>.</p>
+          <p>Each state is a list of steps. Ten times a second, the state machine checks whether the current step has finished: on success it moves on, and on a failure or timeout it stops. It never sits waiting on one step, so the robot always stays responsive. See the <a href="design.html#state-machine">interactive state diagram</a>.</p>
         </div>
         <div class="code-block reveal">
           <div class="code-head"><span>mobile_manipulation/state_machine.py · real code</span><a data-code="mobile_manipulation/mobile_manipulation/state_machine.py" href="#">full source →</a></div>
@@ -565,7 +565,7 @@ def _tilted_ik(self, xy, z_pre, z_low):
         <div class="section-head reveal">
           <span class="eyebrow">Testing</span>
           <h2>Testing without the full robot</h2>
-          <p>Lab time with the robot was limited, so each part can run on its own.</p>
+          <p>Lab time with the robot was limited, so each part can be tested on its own, some with no hardware at all.</p>
         </div>
         <div class="table-wrap reveal"><table>
           <thead><tr><th>How</th><th>Needs</th><th>Tests</th></tr></thead>
@@ -586,9 +586,9 @@ def _tilted_ik(self, xy, z_pre, z_low):
   </main>
 
   <footer id="site-footer"></footer>
-  <script src="assets/js/media.js?v=20261211"></script>
-  <script src="assets/js/robot-params.js?v=20261211"></script>
-  <script src="assets/js/site.js?v=20261211"></script>
+  <script src="assets/js/media.js?v=20261215"></script>
+  <script src="assets/js/robot-params.js?v=20261215"></script>
+  <script src="assets/js/site.js?v=20261215"></script>
   <script src="assets/js/camera-demo.js"></script>
   <script src="assets/js/reach-demo.js"></script>
 </body>

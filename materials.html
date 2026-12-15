@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261211">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261215">
 </head>
 <body id="top">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -34,7 +34,7 @@
         <div class="section-head reveal">
           <span class="eyebrow">Code</span>
           <h2>Repositories</h2>
-          <p>Our code, launch files and URDF configuration. The working branch is <code>servo-backup</code>: the full <code>mobile_manipulation</code> pipeline with the camera-guided approach, grasp monitoring and retries, carry and hand-off, and the fixes from our real runs (it builds on <code>corey-cad-transforms</code>). <code>main</code> has only the arm bringup and camera work so far. <span class="todo">switch the links to main once it's merged</span></p>
+          <p>Our code, launch files and URDF configuration. The complete robot code (the <code>mobile_manipulation</code> pipeline: camera-guided approach, grasp checking and retries, carry and hand-off) is on the <code>servo-backup</code> branch. <span class="todo">switch the links to main once it's merged</span></p>
         </div>
         <div class="grid-2">
           <a class="card card-link reveal" data-site="repo" href="#"><span class="eyebrow">ROS 2 workspace</span><h3>eecs-206-final-project-ws</h3><p>Mission pipeline (<code>mobile_manipulation</code>): state machine, Nav2 parking, visual servoing, arm planner, grip and hand-off monitors, launch files, tests. Also the vendored SO-101 stack with our calibration and camera pipeline.</p><span class="arrow">Open ↗</span></a>
@@ -153,15 +153,18 @@ ros2 launch mobile_manipulation dry_run.launch.py</code></pre>
         <div class="section-head reveal">
           <span class="eyebrow">Presentation</span>
           <h2>Showcase slides</h2>
+          <p>The 18-slide deck from our showcase, including the Q&amp;A appendix. Use the arrows (or your arrow keys) to flip through it, or <a href="assets/slides/fetchbot-showcase-slides.pdf" download>download the PDF</a> (2.7 MB).</p>
         </div>
-        <!--
-          To embed Google Slides: File → Share → Publish to web → Embed → copy the src URL,
-          then replace the placeholder div below with:
+        <div class="slides-viewer reveal" data-slides="assets/slides/slide-" data-titles="FetchBot: autonomous mobile manipulation|Mechanical design|Detecting the plushie|Locating the plushie on the floor|Approach and return|Dynamic visual tracking|Grasping and handoff|What changed after testing?|Extensions|Let's play fetch! (live demo)|Q&amp;A index|Target selection|Navigation and obstacles|How is FetchBot powered?|Depth and visual tracking|Grasp and handoff|Tests and limitations|Website" tabindex="0" aria-label="Showcase slides. Use the left and right arrow keys to change slides.">
           <div class="media"><div class="media-frame">
-            <iframe src="PASTE_SRC_HERE" title="FetchBot final presentation" allowfullscreen loading="lazy"></iframe>
+            <img src="assets/slides/slide-01.jpg" alt="Slide 1: FetchBot: autonomous mobile manipulation" loading="lazy">
           </div></div>
-        -->
-        <div class="placeholder ratio-16x9 reveal" data-todo="Embed the Google Slides deck (instructions in an HTML comment here)"></div>
+          <div class="slides-controls">
+            <button type="button" class="btn btn-ghost btn-sm" data-slide-step="-1" aria-label="Previous slide">← Prev</button>
+            <span class="slides-count mono" aria-live="polite">1 / 18</span>
+            <button type="button" class="btn btn-ghost btn-sm" data-slide-step="1" aria-label="Next slide">Next →</button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -191,7 +194,7 @@ ros2 launch mobile_manipulation dry_run.launch.py</code></pre>
   </main>
 
   <footer id="site-footer"></footer>
-  <script src="assets/js/media.js?v=20261211"></script>
-  <script src="assets/js/site.js?v=20261211"></script>
+  <script src="assets/js/media.js?v=20261215"></script>
+  <script src="assets/js/site.js?v=20261215"></script>
 </body>
 </html>

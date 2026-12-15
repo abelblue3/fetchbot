@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261211">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261215">
   <script type="importmap">
     {
       "imports": {
@@ -120,8 +120,9 @@
         <div class="reveal">
           <span class="eyebrow">Full mission</span>
           <h2>The whole mission, seen through the camera</h2>
-          <p>In <strong>Full mission</strong> mode the robot runs our state machine (<code>state_machine.py</code> on the <code>servo-backup</code> branch) step by step, with the numbers from <code>pipeline.yaml</code>. It searches (the search pose, then left and right, then five 60° turns), samples the plushie until 3 of 5 fixes agree, drives to a staging pose 0.7 m away (skipped in <strong>direct</strong> mode, which turns from wherever it found the plushie), spins to put the arm side toward it, backs in to 0.465 m while the camera tracks it, grasps, checks the grip, drives home and holds the plushie up for you to take. After 60 s with no taker it puts the plushie on the floor instead.</p>
-          <p><strong>The robot never reads where the plushie is.</strong> A virtual camera rides on the wrist-camera box with our calibrated intrinsics and renders the scene 10 times a second. The detector boxes the plushie's visible pixels and applies the rules from <code>yolo_world.yaml</code>: the jaw masks, the size and shape limits, and the range. The box center is projected onto the plane at half the plushie's height using the camera pose at that frame, as <code>yolo_world_node</code> does. Everything after that uses only these estimates. So the plushie can be hidden behind the jaws, out of frame or too far to see, and the estimate gets worse with distance. Move it while the robot backs in and the servo follows it. Drag it out of view and the arm sweeps, then gives up after 6 s. Set the camera's calibration off by a degree or two and the first estimate misses; watch the close-up views correct it.</p>
+          <p>In <strong>Full mission</strong> mode the robot runs the same mission as the real one (<code>state_machine.py</code>), with the same settings (<code>pipeline.yaml</code>). It searches for the plushie and checks that 3 of 5 sightings agree. It drives to a spot 0.7 m away (skipped in <strong>direct</strong> mode) and turns its back to the plushie. Then it backs in to 0.465 m while the camera tracks it, grabs the plushie and checks its grip. Finally it drives home and holds the plushie up for you to take; after 60 s with no taker, it sets it down instead.</p>
+          <p><strong>The simulated robot never peeks at where the plushie is.</strong> Like the real one, it only knows what its wrist camera sees. A virtual camera with our real camera's lens settings sits on the wrist and renders the scene 10 times a second. The detector boxes the plushie in that image using the same rules as our real detector (<code>yolo_world.yaml</code>), and the position is worked out the same way, from the box and the floor.</p>
+          <p>So the same things go wrong as on the real robot: the plushie can hide behind the jaws, leave the frame or be too far to see, and far-away estimates are worse. Try it: move the plushie while the robot backs in and it follows. Drag it out of view and the arm searches, then gives up after 6 s. Set the camera calibration off by a degree or two and watch the close-up views correct the first estimate.</p>
           <div class="table-wrap"><table>
             <thead><tr><th>Part</th><th>On the robot</th><th>In this simulation</th></tr></thead>
             <tbody>
@@ -205,10 +206,10 @@
   </main>
 
   <footer id="site-footer"></footer>
-  <script src="assets/js/media.js?v=20261211"></script>
-  <script src="assets/js/robot-params.js?v=20261211"></script>
-  <script src="assets/js/site.js?v=20261211"></script>
-  <script type="module" src="assets/js/so101-sim.js?v=20261211"></script>
-  <script type="module" src="assets/js/so101-mission.js?v=20261211"></script>
+  <script src="assets/js/media.js?v=20261215"></script>
+  <script src="assets/js/robot-params.js?v=20261215"></script>
+  <script src="assets/js/site.js?v=20261215"></script>
+  <script type="module" src="assets/js/so101-sim.js?v=20261215"></script>
+  <script type="module" src="assets/js/so101-mission.js?v=20261215"></script>
 </body>
 </html>

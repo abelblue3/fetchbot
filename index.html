@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261211">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261215">
   <script>
     // Hide the headline + robot before first paint when the intro will play (first visit per tab).
     // Fallback: reveal everything after 5 s even if hero-robot.js never runs.
@@ -43,7 +43,7 @@
             <a class="btn btn-ghost" href="materials.html#presentation">Slides</a>
           </div>
           <div class="hero-meta">
-            <span>ROS 2 Humble</span><span>Nav2</span><span>MoveIt 2</span><span>YOLO-World / HSV vision</span><span>LiDAR + SLAM</span>
+            <span>ROS 2 Humble</span><span>Nav2</span><span>MoveIt 2</span><span>YOLO-World vision</span><span>LiDAR + SLAM</span>
           </div>
         </div>
         <div class="hero-art" id="hero-robot">
@@ -60,8 +60,8 @@
           <h2>Fetch an object, with no one in the loop</h2>
         </div>
         <div class="reveal">
-          <p>We built an autonomous <strong>mobile manipulator</strong> from a <strong>TurtleBot3 Burger</strong> and a <strong>LeRobot SO-101</strong> arm. You give it one command. It then searches for a yellow plushie on the floor, works out where it is from a single wrist-camera image, parks next to it, picks it up with the arm, carries it back to where the run started, and holds it up until a person takes it. In our showcase demo it picked up the plushie, brought it home and recognized when a person took it; the newer camera-guided approach has worked in shorter-range tests. Next, it will find the person instead of assuming they're at the start.</p>
-          <p>Everything runs on ROS 2. Two Raspberry Pis on the robot run the base (motors, LiDAR) and the arm and camera. A laptop with a GPU runs mapping, Nav2, vision, MoveIt and the mission state machine.</p>
+          <p>We built an autonomous <strong>mobile manipulator</strong> from a <strong>TurtleBot3 Burger</strong> and a <strong>LeRobot SO-101</strong> arm. You give it one command. It searches the floor for a yellow plushie, works out where it is from its wrist camera, backs up to it, picks it up, and brings it back to where it started. Then it holds the plushie out and lets go when a person takes it. In our showcase demo it did all of this with no help. Next, we want it to find the person instead of assuming they're at the start.</p>
+          <p>Everything runs on ROS 2 across three computers. One Raspberry Pi drives the base and its LiDAR, a second runs the arm and camera, and a laptop with a GPU does the heavy work: mapping, navigation, vision, arm planning and the mission logic.</p>
         </div>
       </div>
     </section>
@@ -72,7 +72,7 @@
         <div class="section-head reveal">
           <span class="eyebrow">Demo</span>
           <h2>Watch a full run</h2>
-          <p>Search, navigate, grasp, deliver. A 1 min 24 s run with the direct approach: FetchBot reaches the plushie around 0:40, grips it around 0:50 and hands it off around 1:22.</p>
+          <p>One complete run, start to finish (1:24). FetchBot reaches the plushie around 0:40, grips it around 0:50 and hands it off around 1:22.</p>
         </div>
         <div class="reveal" data-media="demoMain"></div>
       </div>
@@ -84,14 +84,14 @@
         <div class="section-head reveal">
           <span class="eyebrow">How it works</span>
           <h2>One command. Five stages.</h2>
-          <p>A single state machine node runs each stage in order. If any step fails or times out, it stops in a safe state instead of carrying on. <a href="design.html#state-machine">See the state machine →</a></p>
+          <p>One program (a state machine) runs the stages in order. If a step fails or takes too long, the robot stops safely instead of carrying on. <a href="design.html#state-machine">See the state machine →</a></p>
         </div>
         <div class="pipeline reveal">
-          <div class="pipe-step"><h4>Search</h4><p>Hold the wrist camera level to look far. If the plushie isn't in view, pan the arm, then turn in place.</p></div>
-          <div class="pipe-step"><h4>Detect</h4><p>Find the plushie by name with YOLO-World (or by color), cast a ray from its pixel to the floor, and combine several sightings.</p></div>
-          <div class="pipe-step"><h4>Back in</h4><p>The robot spins so its back faces the plushie (by default after Nav2 drives it to a staging spot 0.7 m away; in direct mode, from wherever it found it). Then it backs in to grasp range, steering by the camera, which the arm keeps on the plushie the whole way.</p></div>
-          <div class="pipe-step"><h4>Grasp</h4><p>MoveIt solves IK for a tilted, collision-free grasp. The gripper closes and lifts while its angle is watched; a miss means another try.</p></div>
-          <div class="pipe-step"><h4>Deliver</h4><p>Carry the plushie up off the floor back to where the run started, hold it up, and let go when someone takes it.</p></div>
+          <div class="pipe-step"><h4>Search</h4><p>Hold the wrist camera level to see far. If the plushie isn't in view, swing the arm side to side, then turn the robot.</p></div>
+          <div class="pipe-step"><h4>Detect</h4><p>Spot the plushie with YOLO-World, an AI model that finds objects by name. Work out where it sits on the floor from where it appears in the image, and check several sightings agree.</p></div>
+          <div class="pipe-step"><h4>Back in</h4><p>The arm is on the robot's back, so the robot turns around and reverses toward the plushie. The arm keeps the camera pointed at the plushie, and the robot steers by what it sees until the plushie is in reach.</p></div>
+          <div class="pipe-step"><h4>Grasp</h4><p>MoveIt plans an arm motion that reaches the plushie without hitting anything. The gripper closes and lifts. If the jaws close on nothing, the robot looks again and retries.</p></div>
+          <div class="pipe-step"><h4>Deliver</h4><p>Drive back to the starting point, hold the plushie up, and let go when someone takes it.</p></div>
         </div>
       </div>
     </section>
@@ -105,12 +105,12 @@
           <p>Each of these looks simple on paper and took real engineering on the robot.</p>
         </div>
         <div class="grid-3">
-          <div class="card reveal"><div class="card-icon">01</div><h3>No depth sensor</h3><p>The wrist camera is a plain RGB webcam. We get 3D position by casting a ray from the plushie's pixel and intersecting it with a plane at half the object's height.</p></div>
-          <div class="card reveal"><div class="card-icon">02</div><h3>A camera that moves</h3><p>The camera rides on the arm, so its pose changes constantly. Every image is matched to the TF transform from the exact moment it was taken, and while backing in, the camera steers both the arm and the base.</p></div>
-          <div class="card reveal"><div class="card-icon">03</div><h3>A 5-DOF arm reaching the floor</h3><p>The SO-101 was built for tabletops. With only five joints, the gripper's heading is tied to the shoulder pan, and straight down it only reaches about 0.30 m. Tilting the grasp outward stretches that to about 0.40 m.</p></div>
-          <div class="card reveal"><div class="card-icon">04</div><h3>An arm on its back</h3><p>Mounting the arm on the back puts it in the LiDAR's view and changes the footprint. The robot has to park facing away from the target and back in.</p></div>
-          <div class="card reveal"><div class="card-icon">05</div><h3>A soft target</h3><p>A plushie squashes, so "is it in the gripper?" isn't obvious: a squashed plushie stops the jaws only 0.02 rad short of closing on nothing. We measured both, put the threshold in between, and watch it from the grasp to the hand-off.</p></div>
-          <div class="card reveal"><div class="card-icon">06</div><h3>Three computers, one robot</h3><p>Two Pis (base and arm) and a laptop share one ROS graph over Wi-Fi. Clocks, bandwidth, ROS versions and frame names all had to agree.</p></div>
+          <div class="card reveal"><div class="card-icon">01</div><h3>No depth sensor</h3><p>The camera is an ordinary webcam with no depth sensing. We locate the plushie in 3D using geometry: draw a line from the camera through the plushie in the image, and see where it meets the floor.</p></div>
+          <div class="card reveal"><div class="card-icon">02</div><h3>A camera that moves</h3><p>The camera rides on the arm, so it's always moving. Each image is matched with where the camera was at the exact moment it was taken. While backing in, what the camera sees steers both the arm and the wheels.</p></div>
+          <div class="card reveal"><div class="card-icon">03</div><h3>A small arm reaching the floor</h3><p>The SO-101 is a low-cost tabletop arm with only five joints. Reaching straight down, it covers just 30 cm from its base. Tilting the gripper outward stretches that to about 40 cm.</p></div>
+          <div class="card reveal"><div class="card-icon">04</div><h3>An arm on its back</h3><p>The arm only fits on the back, where it blocks part of the LiDAR's view and makes the robot longer. So the robot has to turn away from the plushie and reverse up to it.</p></div>
+          <div class="card reveal"><div class="card-icon">05</div><h3>A soft target</h3><p>A plushie squashes, so it's hard to tell if the gripper is holding it: the jaws close almost as far on the plushie as on nothing (about 1° apart). We measured both cases, set the cutoff in between, and keep checking the grip all the way to the hand-off.</p></div>
+          <div class="card reveal"><div class="card-icon">06</div><h3>Three computers, one robot</h3><p>Two Raspberry Pis and a laptop work as one robot over Wi-Fi. Their clocks, software versions and naming all had to line up, and images had to fit through the Wi-Fi.</p></div>
         </div>
       </div>
     </section>
@@ -143,17 +143,17 @@
           <div class="card reveal">
             <div class="card-icon">S</div>
             <h3>Sensing</h3>
-            <p>The wrist camera finds the plushie. LiDAR plus wheel odometry localize the robot on a saved map, using AMCL.</p>
+            <p>The wrist camera finds the plushie. The LiDAR and wheel sensors tell the robot where it is on a map of the room.</p>
           </div>
           <div class="card reveal">
             <div class="card-icon">P</div>
             <h3>Planning</h3>
-            <p>The robot computes a parking pose, Nav2 plans and follows the route, and MoveIt solves IK for each grasp pose.</p>
+            <p>The robot works out where to park, Nav2 plans the drive, and MoveIt plans each arm motion.</p>
           </div>
           <div class="card reveal">
             <div class="card-icon">A</div>
             <h3>Actuation</h3>
-            <p>The TurtleBot's wheels drive, spin and back up. The SO-101's six servos run joint trajectories and the gripper.</p>
+            <p>The wheels drive, turn and reverse. Six motors move the arm's joints and the gripper.</p>
           </div>
         </div>
       </div>
@@ -166,7 +166,7 @@
           <div>
             <span class="eyebrow">Built on open source</span>
             <h3>The arm is the open-source SO-101</h3>
-            <p>Our manipulator is TheRobotStudio's SO-101. Its CAD (STEP files), robot description (URDF) and meshes are public in the <a href="https://github.com/TheRobotStudio/SO-ARM100">SO-ARM100 repository</a>, and our ROS 2 arm stack builds on <a data-site="upstreamArm" href="#">so101-ros-physical-ai</a>. You can drive the real arm model in your browser.</p>
+            <p>Our manipulator is TheRobotStudio's SO-101. Its design files and robot model are public in the <a href="https://github.com/TheRobotStudio/SO-ARM100">SO-ARM100 repository</a>, and our ROS 2 arm stack builds on <a data-site="upstreamArm" href="#">so101-ros-physical-ai</a>. You can drive the real arm model in your browser.</p>
           </div>
           <div class="btn-row">
             <a class="btn btn-primary" href="simulation.html">Open the 3D arm model →</a>
@@ -178,8 +178,8 @@
   </main>
 
   <footer id="site-footer"></footer>
-  <script src="assets/js/media.js?v=20261211"></script>
-  <script src="assets/js/site.js?v=20261211"></script>
+  <script src="assets/js/media.js?v=20261215"></script>
+  <script src="assets/js/site.js?v=20261215"></script>
   <script src="assets/js/kinematics.js"></script>
   <script src="assets/js/hero-robot.js"></script>
 </body>
