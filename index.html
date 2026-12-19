@@ -61,7 +61,7 @@
         </div>
         <div class="reveal">
           <p>We built an autonomous <strong>mobile manipulator</strong> from a <strong>TurtleBot3 Burger</strong> and a <strong>LeRobot SO-101</strong> arm. You give it one command. It searches the floor for a yellow plushie, works out where it is from its wrist camera, backs up to it, picks it up, and brings it back to where it started. Then it holds the plushie out and lets go when a person takes it. In our showcase demo it did all of this with no help. Next, we want it to find the person instead of assuming they're at the start.</p>
-          <p>Everything runs on ROS 2 across three computers. One Raspberry Pi drives the base and its LiDAR, a second runs the arm and camera, and a laptop with a GPU does the heavy work: mapping, navigation, vision, arm planning and the mission logic.</p>
+          <p>Everything runs on ROS 2 across three computers. One Raspberry Pi drives the base and its LiDAR, a second runs the arm and camera, and a desktop with a GPU does the heavy work: mapping, navigation, vision, arm planning and the mission logic.</p>
         </div>
       </div>
     </section>
@@ -110,7 +110,7 @@
           <div class="card reveal"><div class="card-icon">03</div><h3>A small arm reaching the floor</h3><p>The SO-101 is a low-cost tabletop arm with only five joints. Reaching straight down, it covers just 30 cm from its base. Tilting the gripper outward stretches that to about 40 cm.</p></div>
           <div class="card reveal"><div class="card-icon">04</div><h3>An arm on its back</h3><p>The arm only fits on the back, where it blocks part of the LiDAR's view and makes the robot longer. So the robot has to turn away from the plushie and reverse up to it.</p></div>
           <div class="card reveal"><div class="card-icon">05</div><h3>A soft target</h3><p>A plushie squashes, so it's hard to tell if the gripper is holding it: the jaws close almost as far on the plushie as on nothing (about 1° apart). We measured both cases, set the cutoff in between, and keep checking the grip all the way to the hand-off.</p></div>
-          <div class="card reveal"><div class="card-icon">06</div><h3>Three computers, one robot</h3><p>Two Raspberry Pis and a laptop work as one robot over Wi-Fi. Their clocks, software versions and naming all had to line up, and images had to fit through the Wi-Fi.</p></div>
+          <div class="card reveal"><div class="card-icon">06</div><h3>Three computers, one robot</h3><p>Two Raspberry Pis and a desktop work as one robot over Wi-Fi. Their clocks, software versions and naming all had to line up, and images had to fit through the Wi-Fi.</p></div>
         </div>
       </div>
     </section>
