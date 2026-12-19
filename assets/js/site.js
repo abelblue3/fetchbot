@@ -10,8 +10,8 @@ const SITE = {
   // submodule there is pinned to corey-hsv-improvements. Switch both to main once merged.
   repo: "https://github.com/pitothepi/eecs-206-final-project-ws/tree/servo-backup",
   repoBlob: "https://github.com/pitothepi/eecs-206-final-project-ws/blob/servo-backup/",
-  visionRepo: "https://github.com/gloli3/autonomous_mobile_manipulation/tree/corey-hsv-improvements",
-  visionBlob: "https://github.com/gloli3/autonomous_mobile_manipulation/blob/corey-hsv-improvements/",
+  visionRepo: "https://github.com/gloli3/autonomous_mobile_manipulation/tree/main",
+  visionBlob: "https://github.com/gloli3/autonomous_mobile_manipulation/blob/main/",
   upstreamArm: "https://github.com/legalaspro/so101-ros-physical-ai",
   websiteRepo: "https://github.com/abelblue3/fetchbot",
   slides: "materials.html#presentation",
