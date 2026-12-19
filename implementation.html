@@ -42,7 +42,7 @@
           <div class="card reveal"><span class="eyebrow">Base</span><h4>TurtleBot3 Burger</h4><p>A small two-wheeled robot with a 360° LiDAR, a motor board (OpenCR) and its own Raspberry Pi.</p></div>
           <div class="card reveal"><span class="eyebrow">Arm</span><h4>LeRobot SO-101 (follower)</h4><p>Five joints plus a gripper, each a Feetech STS3215 servo motor, controlled through ROS 2 (ros2_control and <code>feetech_ros2_driver</code>). Provided by Chase.</p></div>
           <div class="card reveal"><span class="eyebrow">Camera</span><h4>130° UVC wrist camera</h4><p>Mounted on the gripper with TheRobotStudio's wrist bracket. Sends 640×360 images, 10 per second, with its color correction locked so colors stay steady.</p></div>
-          <div class="card reveal"><span class="eyebrow">Compute</span><h4>Two Pis + a laptop</h4><p>The TurtleBot's Pi runs the base and LiDAR. A second Pi runs the arm and camera, in a container with the same ROS version (Humble) as the TurtleBot, because the two versions can't talk to each other. The laptop's GPU runs mapping, navigation, YOLO-World, arm planning and the mission. All clocks sync to the laptop.</p></div>
+          <div class="card reveal"><span class="eyebrow">Compute</span><h4>Two Pis + a desktop</h4><p>The TurtleBot's Pi runs the base and LiDAR. A second Pi runs the arm and camera, in a container with the same ROS version (Humble) as the TurtleBot, because the two versions can't talk to each other. The desktop's GPU runs mapping, navigation, YOLO-World, arm planning and the mission. All clocks sync to the desktop.</p></div>
         </div>
         <div class="subsection grid-2">
           <figure class="media reveal"><img src="assets/img/robot-top.jpg" alt="FetchBot from above: the TurtleBot3 with its LiDAR on the left, and behind it the trailer carrying the tucked SO-101 arm, the arm's Raspberry Pi and the battery bank" loading="lazy" style="display:block;width:100%;height:auto"><figcaption>FetchBot from above, arm tucked. Left: the TurtleBot3 and its LiDAR. Right: the trailer with the SO-101 arm, the arm's Raspberry Pi (top) and the battery bank (bottom) that powers both.</figcaption></figure>
@@ -92,7 +92,7 @@
             <h4>Lab resources</h4>
             <div class="table-wrap"><table>
               <thead><tr><th>Item</th><th class="num">Qty</th></tr></thead>
-              <tbody><tr><td>TurtleBot3 Burger (Raspberry Pi, OpenCR, LDS-02 LiDAR)</td><td class="num">1</td></tr><tr><td>Raspberry Pi for the arm and camera (ROS 2 Humble distrobox)</td><td class="num">1</td></tr><tr><td>Laptop with a GPU, running ROS 2 Humble</td><td class="num">1</td></tr></tbody>
+              <tbody><tr><td>TurtleBot3 Burger (Raspberry Pi, OpenCR, LDS-02 LiDAR)</td><td class="num">1</td></tr><tr><td>Raspberry Pi for the arm and camera (ROS 2 Humble distrobox)</td><td class="num">1</td></tr><tr><td>Desktop with a GPU, running ROS 2 Humble</td><td class="num">1</td></tr></tbody>
             </table></div>
             <h4 style="margin-top:28px">Team-provided</h4>
             <div class="table-wrap"><table>
@@ -184,10 +184,10 @@
           <tbody>
             <tr><td><code>turtlebot3_bringup robot.launch.py</code></td><td>TurtleBot Pi</td><td>Stock TurtleBot3 stack: motors, LiDAR, odometry.</td></tr>
             <tr><td><a data-code="mobile_manipulation/launch/robot_bringup.launch.py" href="#"><code>robot_bringup.launch.py</code></a></td><td>Arm Pi (distrobox)</td><td>The SO-101 via <code>follower_split.launch.py</code> (ros2_control, <code>follower/</code> TF prefix), the wrist camera only, and the arm mount transform.</td></tr>
-            <tr><td><a data-code="mobile_manipulation/launch/mission.launch.py" href="#"><code>mission.launch.py</code></a></td><td>Laptop</td><td>LiDAR filter, Nav2 with patched parameters (map + AMCL), image relay, the detector, <code>move_group</code>, <code>so101_arm_planner</code>, <code>state_machine</code>, RViz. Modes <code>full | arm_only | nav_only</code>, plus <code>bench:=true</code>. Useful arguments: <code>slam:=true</code> (map as it goes with slam_toolbox instead of a saved map + AMCL), <code>detector:=hsv|yolo</code>, <code>object_height:=</code> (target height, default 0.063 m), <code>drop_pose:=[x, y, yaw]</code> (default: back to the start pose).</td></tr>
-            <tr><td><a data-code="mobile_manipulation/launch/dry_run.launch.py" href="#"><code>dry_run.launch.py</code></a></td><td>Laptop</td><td>The whole mission in Gazebo with a mock arm and a fake target: no hardware needed.</td></tr>
-            <tr><td><a data-code="mobile_manipulation/launch/record.launch.py" href="#"><code>record.launch.py</code></a></td><td>Laptop</td><td>Records a trial to a rosbag (<code>~/bags/&lt;name&gt;</code>).</td></tr>
-            <tr><td><a data-code="mobile_manipulation/launch/arm_scene.launch.py" href="#"><code>arm_scene.launch.py</code></a></td><td>Laptop</td><td>Previews the arm's MoveIt world in RViz: floor, the trailer plate (from our CAD) and the wrist camera's collision boxes.</td></tr>
+            <tr><td><a data-code="mobile_manipulation/launch/mission.launch.py" href="#"><code>mission.launch.py</code></a></td><td>Desktop</td><td>LiDAR filter, Nav2 with patched parameters (map + AMCL), image relay, the detector, <code>move_group</code>, <code>so101_arm_planner</code>, <code>state_machine</code>, RViz. Modes <code>full | arm_only | nav_only</code>, plus <code>bench:=true</code>. Useful arguments: <code>slam:=true</code> (map as it goes with slam_toolbox instead of a saved map + AMCL), <code>detector:=hsv|yolo</code>, <code>object_height:=</code> (target height, default 0.063 m), <code>drop_pose:=[x, y, yaw]</code> (default: back to the start pose).</td></tr>
+            <tr><td><a data-code="mobile_manipulation/launch/dry_run.launch.py" href="#"><code>dry_run.launch.py</code></a></td><td>Desktop</td><td>The whole mission in Gazebo with a mock arm and a fake target: no hardware needed.</td></tr>
+            <tr><td><a data-code="mobile_manipulation/launch/record.launch.py" href="#"><code>record.launch.py</code></a></td><td>Desktop</td><td>Records a trial to a rosbag (<code>~/bags/&lt;name&gt;</code>).</td></tr>
+            <tr><td><a data-code="mobile_manipulation/launch/arm_scene.launch.py" href="#"><code>arm_scene.launch.py</code></a></td><td>Desktop</td><td>Previews the arm's MoveIt world in RViz: floor, the trailer plate (from our CAD) and the wrist camera's collision boxes.</td></tr>
           </tbody>
         </table></div>
         <div class="subsection split">
@@ -218,7 +218,7 @@
         <div class="split">
           <div class="reveal">
             <h3>1 · Find it</h3>
-            <p><strong>In our runs: YOLO-World</strong> (<code>detector:=yolo</code>, prompt "yellow plush toy") on the laptop's GPU at 10 Hz. The gripper jaws always appear in the same spot in the image, so detections there are ignored (YOLO-World mistook the jaw's screw heads for a plush toy). We also tried listing other objects in the room to reduce false detections, but listing none worked best. A detection counts from 15% confidence and a box as small as 40 pixels, so the plushie can still be found far away. Starting about 9 ft (2.7 m) away with the camera aimed at the plushie was reliable in our demo; we saw one detection at about 10 ft but didn't measure the maximum range. We first tried YOLO-World on a laptop webcam.</p>
+            <p><strong>In our runs: YOLO-World</strong> (<code>detector:=yolo</code>, prompt "yellow plush toy") on the desktop's GPU at 10 Hz. The gripper jaws always appear in the same spot in the image, so detections there are ignored (YOLO-World mistook the jaw's screw heads for a plush toy). We also tried listing other objects in the room to reduce false detections, but listing none worked best. A detection counts from 15% confidence and a box as small as 40 pixels, so the plushie can still be found far away. Starting about 9 ft (2.7 m) away with the camera aimed at the plushie was reliable in our demo; we saw one detection at about 10 ft but didn't measure the maximum range. We first tried YOLO-World on a laptop webcam.</p>
             <p><strong>Default: HSV color</strong> (<code>block_pose_node</code>):</p>
             <ol>
               <li>Convert to HSV and keep pixels in <code>[27, 30, 110]</code>–<code>[37, 100, 255]</code>, the plushie's pale yellow (tuned with <code>tools/hsv_tune.py</code>).</li>
@@ -528,7 +528,7 @@ def _tilted_ik(self, xy, z_pre, z_low):
         <div class="section-head reveal">
           <span class="eyebrow">The complete system</span>
           <h2>A full run, step by step</h2>
-          <p>From <a data-code="magic_words.txt" href="#"><code>magic_words.txt</code></a>, the team's run sheet. All three computers use <code>ROS_DOMAIN_ID=21</code> and <code>TURTLEBOT3_MODEL=burger</code>; the arm Pi syncs its clock to the laptop over NTP.</p>
+          <p>From <a data-code="magic_words.txt" href="#"><code>magic_words.txt</code></a>, the team's run sheet. All three computers use <code>ROS_DOMAIN_ID=21</code> and <code>TURTLEBOT3_MODEL=burger</code>; the arm Pi syncs its clock to the desktop over NTP.</p>
         </div>
         <div class="grid-2">
           <div class="reveal">
@@ -536,8 +536,8 @@ def _tilted_ik(self, xy, z_pre, z_low):
             <ol>
               <li><strong>TurtleBot Pi:</strong> <code>export LDS_MODEL=LDS-02</code>, then <code>ros2 launch turtlebot3_bringup robot.launch.py</code></li>
               <li><strong>Arm Pi</strong>, inside the <code>ros-humble</code> distrobox: <code>ros2 launch mobile_manipulation robot_bringup.launch.py</code> (arm, wrist camera, mount TF)</li>
-              <li><strong>Laptop:</strong> <code>ros2 launch mobile_manipulation mission.launch.py slam:=true detector:=yolo yolo_target:="yellow plush toy"</code>. With SLAM there's no saved map and no <em>2D Pose Estimate</em>. (Without it: <code>map:=…/lab_map.yaml</code>, built once with Cartographer, then set the pose in RViz.)</li>
-              <li><strong>Approach mode</strong> (optional): add <code>approach_mode:=direct</code> (or <code>staged</code>) to the laptop launch, or switch between runs from the RViz right-click menu (the blue ball above the robot), which also has Start, Cancel and Release.</li>
+              <li><strong>Desktop:</strong> <code>ros2 launch mobile_manipulation mission.launch.py slam:=true detector:=yolo yolo_target:="yellow plush toy"</code>. With SLAM there's no saved map and no <em>2D Pose Estimate</em>. (Without it: <code>map:=…/lab_map.yaml</code>, built once with Cartographer, then set the pose in RViz.)</li>
+              <li><strong>Approach mode</strong> (optional): add <code>approach_mode:=direct</code> (or <code>staged</code>) to the desktop launch, or switch between runs from the RViz right-click menu (the blue ball above the robot), which also has Start, Cancel and Release.</li>
               <li><strong>Go:</strong> <code>ros2 service call /state_machine/start std_srvs/srv/Trigger</code></li>
               <li><strong>Take it:</strong> grab the plushie from the gripper, or <code>ros2 service call /state_machine/release std_srvs/srv/Trigger</code>.</li>
             </ol>
@@ -571,10 +571,10 @@ def _tilted_ik(self, xy, z_pre, z_low):
           <thead><tr><th>How</th><th>Needs</th><th>Tests</th></tr></thead>
           <tbody>
             <tr><td><code>mission.launch.py bench:=true</code> (<code>arm_only</code>)</td><td>Arm + camera on a table</td><td>Scan → IK (with tilts) → grasp → place in front → tuck.</td></tr>
-            <tr><td><code>arm_scene.launch.py</code></td><td>Just a laptop</td><td>Shows the arm's collision world in RViz (floor, trailer, camera) to check it matches the robot.</td></tr>
+            <tr><td><code>arm_scene.launch.py</code></td><td>Just a desktop</td><td>Shows the arm's collision world in RViz (floor, trailer, camera) to check it matches the robot.</td></tr>
             <tr><td><a data-code="mobile_manipulation/tools/camera_pitch_cal.py" href="#"><code>tools/camera_pitch_cal.py</code></a></td><td>Arm + camera, a ruler on the floor</td><td>Compares where the camera thinks the plushie is with ruler-measured distances, to find a camera pitch error. A 2.75° correction it suggested was tried and reverted: it fixed the image center but overshot about 1 m at the edge.</td></tr>
             <tr><td><code>mode:=nav_only fake_block_xy:="[1.5, 0.3]"</code></td><td>TurtleBot, no arm</td><td>Park by a fake target, pause, deliver.</td></tr>
-            <tr><td><code>dry_run.launch.py</code></td><td>Just a laptop (Gazebo)</td><td>The whole mission with a mock arm and a fake target.</td></tr>
+            <tr><td><code>dry_run.launch.py</code></td><td>Just a desktop (Gazebo)</td><td>The whole mission with a mock arm and a fake target.</td></tr>
             <tr><td><code>colcon test --packages-select mobile_manipulation</code></td><td>Nothing</td><td><code>test_geometry.py</code> (parking math for front/back mounts, grasp orientation including tilt and roll, floor clamp, outlier rejection), <code>test_pipeline_math.py</code> (back-projection, floor-ray depth, standoff, turn controller, search order), <code>test_nav2_params.py</code> (footprint, tolerances, reversing, scan topic, initial pose), <code>test_servo_backup.py</code> (control law, plus a closed-loop run against a simulated base and detector), <code>test_grip_monitor.py</code>, <code>test_handoff.py</code>, <code>test_scan_resampler.py</code>.</td></tr>
             <tr><td><code>record.launch.py name:=trial01</code></td><td>Full robot</td><td>Records every trial to a rosbag for later analysis.</td></tr>
           </tbody>
