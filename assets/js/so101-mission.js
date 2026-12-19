@@ -1026,6 +1026,7 @@ sim.whenReady(() => {
   sim.camBox.add(camOpt);
   if (!bindUI()) return;
   ui.modeMission.disabled = false;
+  enterMission(); // open in Full mission mode; the Arm tab switches back
 });
 
 /* ---------- test hooks ---------- */

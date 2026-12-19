@@ -21,7 +21,7 @@
         <span class="page-num" aria-hidden="true">05</span>
         <span class="eyebrow">05 · Conclusion</span>
         <h1>Conclusion</h1>
-        <p class="lede">It works: on the real robot, FetchBot finds the plushie, backs up to it while watching it, picks it up (retrying if it misses), brings it back and holds it out until someone takes it. Next, we'd teach it to find the person, and test it from many more starting positions.</p>
+        <p class="lede">It works: on the real robot, FetchBot finds the plushie, backs up to it while watching it, picks it up (retrying if it misses), brings it back and holds it out until someone takes it. Next, we'd teach it to find the person, and make its search smarter.</p>
         <nav class="toc" aria-label="On this page">
           <a href="#criteria">Criteria</a><a href="#challenges">Challenges</a><a href="#flaws">Flaws &amp; hacks</a><a href="#future">Future work</a>
         </nav>
@@ -43,9 +43,9 @@
               <tr><td>End-to-end task completion</td><td>Fetch and hand over the plushie with no human help</td><td>Worked in our showcase demo, from detection to hand-off, starting about 9 ft away with the camera aimed at the plushie. The camera-guided approach also worked from shorter distances. We didn't measure a success rate.</td><td>✓ (in the demo)</td></tr>
               <tr><td>Grasp success after parking</td><td>Pick up the plushie once parked</td><td>Picked it up in our showcase demo, retrying automatically after a miss. Success rate not measured.</td><td>✓ (in the demo)</td></tr>
               <tr><td>Object localization error</td><td>Locate the plushie accurately enough to grasp it</td><td>Close up, accurate enough to grasp. From far away, estimates were off by up to 0.2 m, which the camera-guided approach corrects on the way in. Not measured against a tape.</td><td>Partly</td></tr>
-              <tr><td>Starting-pose variety</td><td>Work from different robot and plushie starting positions</td><td>Not tested: every demo run started about 9 ft away with the camera aimed at the plushie.</td><td>✗ (not tested)</td></tr>
+              <tr><td>Starting-pose variety</td><td>Work from different robot and plushie starting positions</td><td>Tested with the plushie placed all over the room: the robot found it wherever we put it.</td><td>✓</td></tr>
               <tr><td>Time per run</td><td>No number set</td><td>About 1.5 min from start to hand-off in our demo video (1:24).</td><td>–</td></tr>
-              <tr><td>Reach goal: autonomous search</td><td>Find a target not initially in view</td><td>Search built (swing the arm, then turn the robot) and tested in software, but not in the demo runs, which all started with the camera aimed at the plushie.</td><td>Built; not shown on the robot</td></tr>
+              <tr><td>Reach goal: autonomous search</td><td>Find a target not initially in view</td><td>Worked on the robot with the camera pointed away from the plushie: it swung the arm and turned until it found it. The search is simple, a fixed sweep and turn rather than looking where the object is likely to be (see <a href="#future">future work</a>).</td><td>✓ (basic)</td></tr>
               <tr><td>Reach goal: everyday objects</td><td>Detect objects by name, not color</td><td>YOLO-World found the plushie by name ("yellow plush toy") in all our demo runs, reliably from about 9 ft (2.7 m).</td><td>✓ (for the plushie)</td></tr>
             </tbody>
           </table>
@@ -102,7 +102,7 @@
           <div class="callout warn reveal"><h4>A tiny grip margin</h4><p>"Holding" and "empty" differ by only about 1° of gripper angle, and the cutoff sits in the middle. A different or flatter object, or a worn motor, could flip the answer. We also only control where the jaws go; we never measured how hard they squeeze.</p></div>
           <div class="callout warn reveal"><h4>Camera tilt only checked near the center</h4><p>A ruler test suggested correcting the camera's tilt by 2.75°. That fixed the middle of the image but threw the edges off by about 1 m, so we undid it. Far-away, off-center estimates are still the weakest; the camera-guided backup works around that.</p></div>
           <div class="callout warn reveal"><h4>"The person" is the start pose</h4><p>The robot delivers to where the run started and holds the plushie up, assuming the person is there. It doesn't look for them yet.</p></div>
-          <div class="callout warn reveal"><h4>Demo runs, one setup</h4><p>The full fetch worked in our demo runs, but they all used the staged approach and started about 9 ft away with the camera already aimed at the plushie. The camera-guided approach was tested at shorter distances. We don't yet have a success rate across approaches, starting positions or distances.</p></div>
+          <div class="callout warn reveal"><h4>Demo runs, one setup</h4><p>The full fetch worked in our showcase runs, but they all used the staged approach and started about 9 ft away with the camera already aimed at the plushie. Finding the plushie, including searching for it, worked from positions all over the room, and the camera-guided approach was tested at shorter distances. We don't yet have a success rate across approaches, starting positions or distances.</p></div>
         </div>
       </div>
     </section>
