@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Design · FetchBot</title>
-  <meta name="description" content="FetchBot design: criteria, requirements, the Pi/laptop ROS 2 architecture, the mission state machine, trade-offs, robustness, and arm stability.">
+  <meta name="description" content="FetchBot design: criteria, requirements, the Pi/desktop ROS 2 architecture, the mission state machine, trade-offs, robustness, and arm stability.">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -96,7 +96,7 @@
               <li><strong>Sensor clearance:</strong> the arm must not blind the LiDAR or show up as an obstacle.</li>
               <li><strong>Stability:</strong> the arm puts mass outside the Burger's small wheelbase (see <a href="#stability">stability</a>).</li>
               <li><strong>Removable mount:</strong> the TurtleBot belongs to the lab and has to go back to its original state.</li>
-              <li><strong>Wi-Fi bandwidth:</strong> camera images have to travel over Wi-Fi from the robot to the laptop.</li>
+              <li><strong>Wi-Fi bandwidth:</strong> camera images have to travel over Wi-Fi from the robot to the desktop.</li>
             </ul>
           </div>
         </div>
@@ -109,10 +109,10 @@
         <div class="section-head reveal">
           <span class="eyebrow">Architecture</span>
           <h2>System architecture</h2>
-          <p>The two Raspberry Pis on the robot only talk to hardware: one runs the base, the other runs the arm and camera. Everything heavy runs on a laptop with a GPU. All three act as one ROS 2 system over Wi-Fi. <strong>Lime boxes are the programs we wrote</strong>; the rest are existing ROS packages.</p>
+          <p>The two Raspberry Pis on the robot only talk to hardware: one runs the base, the other runs the arm and camera. Everything heavy runs on a desktop with a GPU. All three act as one ROS 2 system over Wi-Fi. <strong>Lime boxes are the programs we wrote</strong>; the rest are existing ROS packages.</p>
         </div>
         <figure class="diagram reveal">
-          <svg viewBox="0 0 1140 590" role="img" aria-label="ROS 2 architecture split across three computers. TurtleBot Pi: TurtleBot3 bringup (motors, LDS-02 LiDAR, odometry). Arm Pi, in a ROS 2 Humble distrobox: the SO-101 follower arm driver, the wrist camera, and the arm mount transform. Laptop: a LiDAR filter, slam_toolbox or AMCL, Nav2, an image relay, the YOLO-World detector, the mission state machine, the arm planner, MoveIt's move_group, and RViz. The state machine calls Nav2 actions and arm planner services and drives the base directly while backing in; the arm planner asks move_group for inverse kinematics and collision-checked paths and sends joint trajectories to the arm Pi.">
+          <svg viewBox="0 0 1140 590" role="img" aria-label="ROS 2 architecture split across three computers. TurtleBot Pi: TurtleBot3 bringup (motors, LDS-02 LiDAR, odometry). Arm Pi, in a ROS 2 Humble distrobox: the SO-101 follower arm driver, the wrist camera, and the arm mount transform. Desktop: a LiDAR filter, slam_toolbox or AMCL, Nav2, an image relay, the YOLO-World detector, the mission state machine, the arm planner, MoveIt's move_group, and RViz. The state machine calls Nav2 actions and arm planner services and drives the base directly while backing in; the arm planner asks move_group for inverse kinematics and collision-checked paths and sends joint trajectories to the arm Pi.">
             <defs>
               <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#8790a0"/></marker>
             </defs>
@@ -121,7 +121,7 @@
             <rect x="16" y="150" width="336" height="396" rx="14" fill="none" stroke="#353c4a" stroke-dasharray="6 6"/>
             <text x="32" y="178" fill="#8790a0" font-size="12" font-weight="700" letter-spacing="1">ARM PI · ROS-HUMBLE DISTROBOX</text>
             <rect x="396" y="14" width="736" height="532" rx="14" fill="none" stroke="#353c4a" stroke-dasharray="6 6"/>
-            <text x="412" y="40" fill="#8790a0" font-size="12" font-weight="700" letter-spacing="1">LAPTOP · mission.launch.py</text>
+            <text x="412" y="40" fill="#8790a0" font-size="12" font-weight="700" letter-spacing="1">DESKTOP · mission.launch.py</text>
             <g stroke="#8790a0" stroke-width="1.5" fill="none" marker-end="url(#arr)">
               <path d="M336 84 H406"/><path d="M520 120 V156"/><path d="M336 108 H362 V184 H406"/><path d="M520 220 V252"/><path d="M410 336 H376 V116 H340"/><path d="M336 390 H406"/><path d="M520 432 V462"/><path d="M630 508 H822 V378"/><path d="M735 300 H634" marker-start="url(#arr)"/><path d="M910 296 H954"/><path d="M1041 342 V406"/><path d="M822 112 V222"/><path d="M1124 296 H1136 V574 H24 V229 H32"/>
             </g>
@@ -208,9 +208,9 @@
             <tbody>
               <tr><td>Arm mount</td><td>Top · front · back</td><td>On top, the arm makes the robot top-heavy. In front, it blocks the TurtleBot's own camera. On the back, on a trailer, it stays low and stable. The cost: the robot must reverse up to objects, the arm blocks part of the LiDAR's view (we filter that out), and the robot gets longer.</td><td><strong>Back, on a custom trailer</strong> with widely spaced casters</td></tr>
               <tr><td>Camera</td><td>Fixed body camera · wrist camera</td><td>The arm can aim a wrist camera: look around while searching, or take a close-up before grabbing. But the camera is always moving, so each image must be matched with exactly where the camera was when it was taken.</td><td><strong>Wrist camera</strong></td></tr>
-              <tr><td>Detector</td><td>HSV color threshold · YOLO-World (open vocabulary)</td><td>Color detection is fast and simple, but it depends on lighting, it also picked up other yellow things in the room, and a new object would need retuning. YOLO-World finds a "yellow plush toy" by name, reliably from about 9 ft (2.7 m). It needs the laptop's GPU, and we had to hide the gripper jaws from it because it mistook them for a plush toy.</td><td><strong>YOLO-World</strong> in our runs; color detection kept as a backup</td></tr>
+              <tr><td>Detector</td><td>HSV color threshold · YOLO-World (open vocabulary)</td><td>Color detection is fast and simple, but it depends on lighting, it also picked up other yellow things in the room, and a new object would need retuning. YOLO-World finds a "yellow plush toy" by name, reliably from about 9 ft (2.7 m). It needs the desktop's GPU, and we had to hide the gripper jaws from it because it mistook them for a plush toy.</td><td><strong>YOLO-World</strong> in our runs; color detection kept as a backup</td></tr>
               <tr><td>3D position</td><td>Depth camera · monocular + known plane</td><td>The robot has no depth sensor. But the object sits on the floor, so a single image is enough: the line from the camera through the object meets the floor at one point.</td><td><strong>Camera + floor geometry</strong> (no extra sensor)</td></tr>
-              <tr><td>Where compute runs</td><td>All on the Pi · Pi drivers + laptop · a second Pi for the arm</td><td>One Pi can't run vision, navigation and arm planning at once. Splitting the work adds Wi-Fi delay and needs synced clocks, so we shrank the camera stream from 31 to 6.9 MB/s. The arm got its own Pi, set up to run the same ROS version as the TurtleBot.</td><td><strong>Three computers</strong></td></tr>
+              <tr><td>Where compute runs</td><td>All on the Pi · Pi drivers + desktop · a second Pi for the arm</td><td>One Pi can't run vision, navigation and arm planning at once. Splitting the work adds Wi-Fi delay and needs synced clocks, so we shrank the camera stream from 31 to 6.9 MB/s. The arm got its own Pi, set up to run the same ROS version as the TurtleBot.</td><td><strong>Three computers</strong></td></tr>
               <tr><td>Arm motion</td><td>Direct joint moves · always plan · check, then plan if blocked</td><td>Moving the joints straight to their targets is simple and predictable, but the wrist camera sometimes hit the floor or the robot. Planning every move is slower and less predictable. So we check the straight move for collisions first and only plan a path around obstacles when it's blocked.</td><td><strong>Check first, plan only if blocked</strong></td></tr>
               <tr><td>Grasp orientation</td><td>Straight down only · tilted approaches</td><td>Grabbing straight down is simplest but only reaches about 0.30 m from the arm's base. Tilting the gripper outward reaches farther, but each angle that doesn't work costs about 1 s to rule out. Sideways grips held the plushie best in our runs.</td><td><strong>Sideways grips at tilts from 75° to 30° first</strong>, then other angles</td></tr>
               <tr><td>Final approach</td><td>Nav2 only · Nav2 + straight-line finish · closed loop</td><td>Nav2 alone can't park precisely: with a tight goal, the robot circles around it. Reversing a fixed distance is precise but drives blind on a far-away estimate, and it stopped 10–22 cm short. Steering by the camera the whole way fixes that, though those moves skip Nav2's obstacle checks. Skipping the staging drive too (direct mode) avoids relying on the far-away distance estimate at all.</td><td><strong>Camera-guided backup</strong> (default: after a staging drive; direct: from where it found the plushie). The blind "staged" version ran our showcase demo</td></tr>
