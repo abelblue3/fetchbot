@@ -62,15 +62,14 @@
           </article>
           <article class="card team-card reveal" id="gloria">
             <div class="avatar">GL</div>
-                        <div><h3>Gloria Li</h3><span class="role">Perception &amp; integration · 4th-year CS</span></div>
+            <div><h3>Gloria Li</h3><span class="role">Perception &amp; integration · 4th-year CS</span></div>
             <p>Gloria is a 4th-year computer science student with experience mainly in software engineering, and she is very interested in robotics.</p>
             <ul>
-              <li>Led perception: designed the pipeline from the wrist-camera image to a 3D grasp target, and wrote the block-pose estimation: a ray through the center of the detection box, intersected with a plane at half the object's height, to get its position relative to the robot</li>
-              <li>Added the YOLO-World detector, which finds the object through a specific prompt, with jaw-region rejection and confidence filtering, tested lab distractor classes</li>
-              <li>Worked on the block-position filtering and wrist-camera setup: outlier rejection when sampling, a spread limit that grows with distance, YOLO at 10 Hz, a dedicated TF listener thread, ChArUco intrinsic calibration, a ruler-based pitch calibration tool, the camera mount offset, and 640×360 at 10 fps</li>
-              <li>Worked on navigation for the rear-mounted arm: the LiDAR filter for the back of the robot, a staged approach with Nav2 Spin and BackUp, re-measuring and re-aiming before the final approach, a loose drop-off tolerance, and dropping off at the start pose</li>
-              <li>Worked on the closed-loop visual servoing: camera tracking of the object during the final approach, pan and tilt offsets that keep it clear of the gripper, speed and gain tuning, a pan search sweep when the object is out of view, and the stopping distance</li>
-              <li>Worked on the arm and grasping: collision-checked MoveIt moves with the trailer, floor and camera in the world model, tilted and rolled grasp attempts, gripper close and empty-jaw detection, the carry pose, and the handoff delivery</li>
+              <li>Led perception: designed the pipeline from the wrist-camera image to a 3D grasp target, and wrote the block-pose estimation: a ray through the center of the detection box, intersected with a plane at half the object's height</li>
+              <li>Added the YOLO-World detector, which finds the object from a text prompt, with jaw-region rejection and confidence filtering, and tested lab distractor classes</li>
+              <li>Worked on block-position filtering and wrist-camera calibration: outlier rejection when sampling, YOLO at 10 Hz, ChArUco intrinsics, a ruler-based pitch calibration tool, and the camera mount offset</li>
+              <li>Worked on navigation and visual servoing for the rear-mounted arm: the LiDAR filter, a staged Nav2 Spin and BackUp approach, closed-loop camera tracking with a pan search sweep, and speed and gain tuning</li>
+              <li>Worked on the arm and grasping: collision-checked MoveIt moves with the trailer and camera in the world model, tilted and rolled grasps, empty-jaw detection, the carry pose, and the handoff</li>
               <li>Debugged and tested full end-to-end runs on the robot in lab, tracing failures from detection through handoff</li>
             </ul>
             <a class="contact" href="mailto:gloria.li@berkeley.edu">gloria.li@berkeley.edu</a>
