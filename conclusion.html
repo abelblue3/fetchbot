@@ -58,19 +58,20 @@
       <div class="container">
         <div class="section-head reveal">
           <span class="eyebrow">Difficulties</span>
-          <h2>What was hard, and how we got past it</h2>
+          <h2>What was hard, and how we got past it</h2>
+
         </div>
         <div class="table-wrap reveal"><table>
           <thead><tr><th>Problem</th><th>What we did</th></tr></thead>
           <tbody>
             <tr><td>Asked to park precisely, Nav2 kept circling the goal.</td><td>Let Nav2 get roughly close (within 15 cm) and turn around, then use our own camera-guided control for the last, precise part.</td></tr>
-            <tr><td>The LiDAR saw the arm on the robot's back as an obstacle.</td><td>Filter out the 45° slice of the scan behind the robot. The filter runs on the laptop, so the TurtleBot's own software stays untouched.</td></tr>
+            <tr><td>The LiDAR saw the arm on the robot's back as an obstacle.</td><td>Filter out the 45° slice of the scan behind the robot. The filter runs on the desktop, so the TurtleBot's own software stays untouched.</td></tr>
             <tr><td>The camera's automatic color correction made the plushie's color drift, breaking color detection.</td><td>Locked the color correction and retuned the color range on measured values.</td></tr>
             <tr><td>1080p images saturated the Wi-Fi link (about 31 MB/s).</td><td>640×360 (an exact 3× downscale, full field of view) at 10 fps: about 6.9 MB/s.</td></tr>
             <tr><td>The arm and the TurtleBot both called their base frame <code>base_link</code>, so the two clashed.</td><td>Renamed the arm's frames (<code>follower/…</code>) and translated back for the arm planner.</td></tr>
             <tr><td>The mission program froze when it waited on navigation and the arm at the same time.</td><td>Rewrote it to never wait: 10 times a second it checks on every running step instead.</td></tr>
             <tr><td>The target's position was hard to use from a moving camera.</td><td>Publish it as a ROS coordinate frame (<code>block</code>) stamped with the image's time, so any part of the system can look it up relative to anything else.</td></tr>
-            <tr><td>The arm ran a newer ROS 2 version (Jazzy) than the TurtleBot and laptop (Humble). The two versions can't talk to each other, which stalled the TurtleBot and broke its localization.</td><td>Moved the arm onto its own Raspberry Pi running Humble in a container, and adapted the arm's controller and planner settings to Humble.</td></tr>
+            <tr><td>The arm ran a newer ROS 2 version (Jazzy) than the TurtleBot and desktop (Humble). The two versions can't talk to each other, which stalled the TurtleBot and broke its localization.</td><td>Moved the arm onto its own Raspberry Pi running Humble in a container, and adapted the arm's controller and planner settings to Humble.</td></tr>
             <tr><td>Far-away position estimates were off by up to 0.2 m (a 1° camera tilt error at 1.7 m), so reversing blind stopped short or ran over the target.</td><td>First, measuring again partway in. Then visual servoing: the arm keeps the camera on the plushie and the robot steers by it all the way in.</td></tr>
             <tr><td>YOLO-World mistook the gripper's own jaw for a plush toy, and the jaw hid the bottom of the plushie, so the distance read short.</td><td>Ignore the jaw's area of the image, and keep the plushie above and left of the image center, clear of the jaw.</td></tr>
             <tr><td>The wrist camera sometimes hit the floor or the robot during grasps.</td><td>Told the arm planner where the floor, trailer and camera are; every arm move is checked first and routed around obstacles if needed.</td></tr>
@@ -97,7 +98,7 @@
           <div class="callout warn reveal"><h4>Leftover names</h4><p>The target started as a block, then a tennis ball, then a plushie. The code still calls it <code>block</code>, and an unused 0.10 m size setting remains (it only sizes a marker in the visualization).</p></div>
           <div class="callout warn reveal"><h4>Our own driving isn't collision-checked</h4><p>The search turns and the camera-guided backup send wheel commands directly, without Nav2, so nothing stops them for an obstacle. Turns are slow, and the backup only drives toward the target it can see. But in direct mode the backup is the whole approach, it won't steer around something in the way, and the trailer blocks part of the LiDAR's rear view. So we demo in a clear area.</p></div>
           <div class="callout warn reveal"><h4>Camera position from CAD, not calibrated</h4><p>The camera's position on the gripper comes from our CAD model, and the arm mount was measured by hand; neither was calibrated on the assembled robot. Any build error shows up directly as a grasp offset.</p></div>
-          <div class="callout warn reveal"><h4>Detection needs care</h4><p>Color detection depends on the lighting and on nothing else in the room being the same yellow. YOLO-World, which our runs use, needs the laptop's GPU, a low confidence cutoff to see far, and a mask so it ignores the gripper's own jaws.</p></div>
+          <div class="callout warn reveal"><h4>Detection needs care</h4><p>Color detection depends on the lighting and on nothing else in the room being the same yellow. YOLO-World, which our runs use, needs the desktop's GPU, a low confidence cutoff to see far, and a mask so it ignores the gripper's own jaws.</p></div>
           <div class="callout warn reveal"><h4>A tiny grip margin</h4><p>"Holding" and "empty" differ by only about 1° of gripper angle, and the cutoff sits in the middle. A different or flatter object, or a worn motor, could flip the answer. We also only control where the jaws go; we never measured how hard they squeeze.</p></div>
           <div class="callout warn reveal"><h4>Camera tilt only checked near the center</h4><p>A ruler test suggested correcting the camera's tilt by 2.75°. That fixed the middle of the image but threw the edges off by about 1 m, so we undid it. Far-away, off-center estimates are still the weakest; the camera-guided backup works around that.</p></div>
           <div class="callout warn reveal"><h4>"The person" is the start pose</h4><p>The robot delivers to where the run started and holds the plushie up, assuming the person is there. It doesn't look for them yet.</p></div>
