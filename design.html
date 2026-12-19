@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Design · FetchBot</title>
-  <meta name="description" content="FetchBot design: criteria, requirements, the Pi/desktop ROS 2 architecture, the mission state machine, trade-offs, robustness, and arm stability.">
+  <meta name="description" content="FetchBot design: the Pi/desktop ROS 2 architecture, the mission state machine, criteria, requirements, trade-offs, robustness, and arm stability.">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,85 +23,11 @@
         <h1>Design</h1>
         <p class="lede">What FetchBot has to do, how its parts fit together, the choices we made along the way, and how well those choices hold up.</p>
         <nav class="toc" aria-label="On this page">
-          <a href="#goals">Criteria</a><a href="#requirements">Requirements</a><a href="#architecture">Architecture</a>
-          <a href="#state-machine">State machine</a><a href="#tradeoffs">Trade-offs</a><a href="#robustness">Robustness</a><a href="#stability">Stability</a>
+          <a href="#architecture">Architecture</a><a href="#state-machine">State machine</a><a href="#goals">Criteria</a>
+          <a href="#requirements">Requirements</a><a href="#tradeoffs">Trade-offs</a><a href="#robustness">Robustness</a><a href="#stability">Stability</a>
         </nav>
       </div>
     </header>
-
-    <!-- ================= GOALS / CRITERIA ================= -->
-    <section id="goals">
-      <div class="container">
-        <div class="section-head reveal">
-          <span class="eyebrow">Design criteria</span>
-          <h2>What success looks like</h2>
-          <p>After one start command, the robot must find an object, pick it up and deliver it with no human help, wherever the robot and the object start.</p>
-        </div>
-        <div class="grid-2">
-          <div class="card reveal">
-            <span class="eyebrow">Realistic goal</span>
-            <h3>Reliably fetch one known object</h3>
-            <p>Spot a yellow plushie on the floor, park within arm's reach, pick it up, bring it back to the start and hold it out for a person.</p>
-          </div>
-          <div class="card reveal">
-            <span class="eyebrow">Reach goals</span>
-            <h3>Search and generalize</h3>
-            <p>Search when the object isn't in view (<strong>built</strong>: swing the arm, then turn the robot). Recognize objects by name instead of by color (<strong>built</strong>: the YOLO-World detector). Find the person to hand the object to (<strong>in progress</strong>).</p>
-          </div>
-        </div>
-
-        <div class="subsection reveal">
-          <h3>Success criteria</h3>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Criterion</th><th>How we measure it</th></tr></thead>
-              <tbody>
-                <tr><td>End-to-end task completion</td><td>A trial succeeds when the plushie reaches the drop-off spot and is handed over (or placed), with no human help before that.</td></tr>
-                <tr><td>Grasp success after parking</td><td>Grasps that pass the gripper-angle check ÷ runs where the robot parked successfully.</td></tr>
-                <tr><td>Object localization error</td><td>Published position vs. tape-measured position at 5+ spots (the vision team's <a data-code="vision:docs/arm_camera_test.md" href="#">camera test procedure</a>).</td></tr>
-                <tr><td>Starting-pose variety</td><td>Robot and plushie starting positions spread across the test area.</td></tr>
-                <tr><td>Time per run</td><td>From <code>/state_machine/start</code> to the plushie held out at the drop-off.</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= REQUIREMENTS ================= -->
-    <section id="requirements">
-      <div class="container">
-        <div class="section-head reveal">
-          <span class="eyebrow">Requirements</span>
-          <h2>Requirements &amp; constraints</h2>
-        </div>
-        <div class="grid-2">
-          <div class="card reveal">
-            <h3>Functional</h3>
-            <ul>
-              <li>Spot the target in the wrist camera and work out where it is on the map.</li>
-              <li>Search when the target isn't in view.</li>
-              <li>Park with the target in the arm's reach, keeping it in view on the way in.</li>
-              <li>Grab it from above, tilting the gripper for targets too far to reach straight down, without hitting the floor or the robot.</li>
-              <li>Check that the grasp worked, and try again if it didn't.</li>
-              <li>Carry it back to the start and hand it to a person (or set it down if nobody takes it).</li>
-              <li>Fail safely: stop and report when a step fails or times out.</li>
-            </ul>
-          </div>
-          <div class="card reveal">
-            <h3>Constraints</h3>
-            <ul>
-              <li><strong>Lab time is scarce:</strong> the arm and the base must each be testable alone, and the software must run without the robot.</li>
-              <li><strong>Limited computing power:</strong> the TurtleBot's Raspberry Pi can't run vision, navigation and arm planning at once.</li>
-              <li><strong>Sensor clearance:</strong> the arm must not blind the LiDAR or show up as an obstacle.</li>
-              <li><strong>Stability:</strong> the arm puts mass outside the Burger's small wheelbase (see <a href="#stability">stability</a>).</li>
-              <li><strong>Removable mount:</strong> the TurtleBot belongs to the lab and has to go back to its original state.</li>
-              <li><strong>Wi-Fi bandwidth:</strong> camera images have to travel over Wi-Fi from the robot to the desktop.</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
 
     <!-- ================= ARCHITECTURE ================= -->
     <section id="architecture">
@@ -189,6 +115,80 @@
           </div>
           <div class="tab-panel" role="tabpanel" id="p-failed" aria-labelledby="t-failed" hidden>
             <h3>Failed</h3><p>If any step fails or runs out of time, the robot cancels navigation, stops, and reports why (for example "grasp attempts exhausted"). Starting again restarts from the beginning, and the mission can be cancelled at any time.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= GOALS / CRITERIA ================= -->
+    <section id="goals">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Design criteria</span>
+          <h2>What success looks like</h2>
+          <p>After one start command, the robot must find an object, pick it up and deliver it with no human help, wherever the robot and the object start.</p>
+        </div>
+        <div class="grid-2">
+          <div class="card reveal">
+            <span class="eyebrow">Realistic goal</span>
+            <h3>Reliably fetch one known object</h3>
+            <p>Spot a yellow plushie on the floor, park within arm's reach, pick it up, bring it back to the start and hold it out for a person.</p>
+          </div>
+          <div class="card reveal">
+            <span class="eyebrow">Reach goals</span>
+            <h3>Search and generalize</h3>
+            <p>Search when the object isn't in view (<strong>built</strong>: swing the arm, then turn the robot). Recognize objects by name instead of by color (<strong>built</strong>: the YOLO-World detector). Find the person to hand the object to (<strong>in progress</strong>).</p>
+          </div>
+        </div>
+
+        <div class="subsection reveal">
+          <h3>Success criteria</h3>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Criterion</th><th>How we measure it</th></tr></thead>
+              <tbody>
+                <tr><td>End-to-end task completion</td><td>A trial succeeds when the plushie reaches the drop-off spot and is handed over (or placed), with no human help before that.</td></tr>
+                <tr><td>Grasp success after parking</td><td>Grasps that pass the gripper-angle check ÷ runs where the robot parked successfully.</td></tr>
+                <tr><td>Object localization error</td><td>Published position vs. tape-measured position at 5+ spots (the vision team's <a data-code="vision:docs/arm_camera_test.md" href="#">camera test procedure</a>).</td></tr>
+                <tr><td>Starting-pose variety</td><td>Robot and plushie starting positions spread across the test area.</td></tr>
+                <tr><td>Time per run</td><td>From <code>/state_machine/start</code> to the plushie held out at the drop-off.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= REQUIREMENTS ================= -->
+    <section id="requirements">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="eyebrow">Requirements</span>
+          <h2>Requirements &amp; constraints</h2>
+        </div>
+        <div class="grid-2">
+          <div class="card reveal">
+            <h3>Functional</h3>
+            <ul>
+              <li>Spot the target in the wrist camera and work out where it is on the map.</li>
+              <li>Search when the target isn't in view.</li>
+              <li>Park with the target in the arm's reach, keeping it in view on the way in.</li>
+              <li>Grab it from above, tilting the gripper for targets too far to reach straight down, without hitting the floor or the robot.</li>
+              <li>Check that the grasp worked, and try again if it didn't.</li>
+              <li>Carry it back to the start and hand it to a person (or set it down if nobody takes it).</li>
+              <li>Fail safely: stop and report when a step fails or times out.</li>
+            </ul>
+          </div>
+          <div class="card reveal">
+            <h3>Constraints</h3>
+            <ul>
+              <li><strong>Lab time is scarce:</strong> the arm and the base must each be testable alone, and the software must run without the robot.</li>
+              <li><strong>Limited computing power:</strong> the TurtleBot's Raspberry Pi can't run vision, navigation and arm planning at once.</li>
+              <li><strong>Sensor clearance:</strong> the arm must not blind the LiDAR or show up as an obstacle.</li>
+              <li><strong>Stability:</strong> the arm puts mass outside the Burger's small wheelbase (see <a href="#stability">stability</a>).</li>
+              <li><strong>Removable mount:</strong> the TurtleBot belongs to the lab and has to go back to its original state.</li>
+              <li><strong>Wi-Fi bandwidth:</strong> camera images have to travel over Wi-Fi from the robot to the desktop.</li>
+            </ul>
           </div>
         </div>
       </div>
